@@ -1,7 +1,8 @@
 // src/app/(app)/clientes/page.tsx
 // Clientes con búsqueda por razón social o NIT, para todo el personal (decisión 2026-11-06): quien gestiona
 // clientes los crea; el resto abre la ficha para ver y agregar contactos (§2.9). La pestaña «Grupos» (?vista=grupos)
-// muestra los grupos empresariales con sus empresas (decisión 2026-11-17).
+// muestra los grupos empresariales con sus empresas (decisión 2026-11-17) y «Proveedores» (?vista=proveedores), los
+// proveedores, para ver y agregar sus contactos (decisión 2026-11-30).
 import { BookUser, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,6 +17,8 @@ import { CustomerGroupList } from "@/features/admin/components/customer-group-li
 import { CustomerTable } from "@/features/admin/components/customer-table";
 import { listCustomerGroups } from "@/features/admin/queries/list-customer-groups";
 import { listCustomers } from "@/features/admin/queries/list-customers";
+import { SupplierTable } from "@/features/customers/components/supplier-table";
+import { listSuppliers } from "@/features/customers/queries/list-suppliers";
 import {
   canBrowseContacts,
   canManageCustomers,
@@ -23,6 +26,27 @@ import {
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Clientes" };
+
+const VIEWS = [
+  {
+    key: "clientes",
+    label: "Clientes",
+    href: "/clientes",
+    placeholder: "Buscar por razón social o NIT",
+  },
+  {
+    key: "grupos",
+    label: "Grupos",
+    href: "/clientes?vista=grupos",
+    placeholder: "Buscar por grupo o por una de sus empresas",
+  },
+  {
+    key: "proveedores",
+    label: "Proveedores",
+    href: "/clientes?vista=proveedores",
+    placeholder: "Buscar proveedor por nombre o NIT",
+  },
+];
 
 export default function CustomersPage({
   searchParams,
@@ -43,7 +67,7 @@ async function Customers({
   if (!canBrowseContacts(user)) notFound();
   const { q, vista } = await searchParams;
   const search = typeof q === "string" ? q : "";
-  const byGroup = vista === "grupos";
+  const view = VIEWS.find((v) => v.key === vista) ?? VIEWS[0];
   return (
     <>
       <ModuleHeading
@@ -68,30 +92,24 @@ async function Customers({
         }
       />
       <GooeyNav
-        label="Clientes o grupos empresariales"
-        active={byGroup ? "grupos" : "clientes"}
-        items={[
-          { key: "clientes", label: "Clientes", href: "/clientes" },
-          {
-            key: "grupos",
-            label: "Grupos",
-            href: "/clientes?vista=grupos",
-          },
-        ]}
+        label="Clientes, grupos empresariales o proveedores"
+        active={view.key}
+        items={VIEWS.map((v) => ({ key: v.key, label: v.label, href: v.href }))}
       />
       <AdminSearch
         action="/clientes"
         defaultValue={search}
-        keep={byGroup ? { vista: "grupos" } : {}}
-        placeholder={
-          byGroup
-            ? "Buscar por grupo o por una de sus empresas"
-            : "Buscar por razón social o NIT"
-        }
+        keep={view.key === "clientes" ? {} : { vista: view.key }}
+        placeholder={view.placeholder}
       />
-      {byGroup ? (
+      {view.key === "grupos" ? (
         <CustomerGroupList
           groups={await listCustomerGroups(search)}
+          search={search}
+        />
+      ) : view.key === "proveedores" ? (
+        <SupplierTable
+          suppliers={await listSuppliers(search)}
           search={search}
         />
       ) : (

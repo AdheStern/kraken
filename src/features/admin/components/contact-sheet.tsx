@@ -62,13 +62,13 @@ export function ContactSheet({
       .map((s) => s.contactId),
   });
 
-  const { isPending, error, matches, save, pickMatch, createAnyway } =
-    useContactSave({
-      customerId,
-      contactId: contact?.id ?? null,
-      canTransfer: canManage,
-      onDone: () => setOpen(false),
-    });
+  const saving = useContactSave({
+    customerId,
+    contactId: contact?.id ?? null,
+    canTransfer: canManage,
+    onDone: () => setOpen(false),
+  });
+  const { isPending, error, matches, mustChoose, save } = saving;
   const form = { ...text, ...links };
 
   return (
@@ -161,15 +161,16 @@ export function ContactSheet({
             }
           />
         </form>
-        {matches && matches.length > 0 && (
+        {matches && mustChoose && (
           <div className="px-4">
             <DuplicateMatches
               customerId={customerId}
               matches={matches}
+              hiddenMatch={saving.hiddenMatch}
               canTransfer={canManage}
               isPending={isPending}
-              onPick={(match, mode) => pickMatch(match, form, mode)}
-              onCreateAnyway={() => createAnyway(form)}
+              onPick={(match, mode) => saving.pickMatch(match, form, mode)}
+              onCreateAnyway={() => saving.createAnyway(form)}
             />
           </div>
         )}
@@ -182,7 +183,7 @@ export function ContactSheet({
           <Button
             type="submit"
             form="contact-form"
-            disabled={isPending || (matches?.length ?? 0) > 0}
+            disabled={isPending || mustChoose}
           >
             {isPending && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />

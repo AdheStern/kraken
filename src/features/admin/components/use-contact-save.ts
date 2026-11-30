@@ -1,7 +1,8 @@
 // src/features/admin/components/use-contact-save.ts
 // Guardar un contacto con el aviso de duplicados (decisión 2026-11-06): al crear se busca primero si la persona ya
 // existe; si existe se elige usarla (agregarle el puesto aquí, sin cerrar los otros, o transferirla) o crear otra
-// persona. Transferir es de quien gestiona contactos (§2.9, decisión 2026-11-16).
+// persona. Transferir es de quien gestiona contactos (§2.9, decisión 2026-11-16). Si existe fuera de sus áreas solo
+// se avisa, sin sus datos (decisión 2026-11-30).
 "use client";
 
 import { useState } from "react";
@@ -40,10 +41,12 @@ export function useContactSave({
   const { isPending, error, run } = useAdminAction();
   // null = aún no se buscó; [] = se buscó y se eligió crear otra persona.
   const [matches, setMatches] = useState<ContactMatch[] | null>(null);
+  const [hiddenMatch, setHiddenMatch] = useState(false);
 
   async function finish(ok: boolean) {
     if (!ok) return;
     setMatches(null);
+    setHiddenMatch(false);
     onDone();
   }
 
@@ -54,7 +57,13 @@ export function useContactSave({
         email: form.email || null,
         phone: form.phone || null,
       });
-      if (found.ok && found.data.length > 0) return setMatches(found.data);
+      if (
+        found.ok &&
+        (found.data.matches.length > 0 || found.data.hiddenMatch)
+      ) {
+        setHiddenMatch(found.data.hiddenMatch);
+        return setMatches(found.data.matches);
+      }
     }
     await finish(
       await run(() =>
@@ -100,10 +109,14 @@ export function useContactSave({
     isPending,
     error,
     matches,
+    hiddenMatch,
+    // Hay coincidencias por decidir antes de guardar.
+    mustChoose: (matches?.length ?? 0) > 0 || hiddenMatch,
     save,
     pickMatch,
     createAnyway: (form: ContactForm) => {
       setMatches([]);
+      setHiddenMatch(false);
       return run(() =>
         upsertCustomerContact({ id: null, customerId, ...form }),
       ).then(finish);

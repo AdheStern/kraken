@@ -1,5 +1,5 @@
 // src/features/admin/queries/find-contact-candidates.ts
-// Puestos de contacto que podrían ser la misma persona que se va a crear: mismo correo, el teléfono termina igual
+// Puestos de contacto que podrían ser la misma persona que se va a crear: mismo correo, el teléfono termina en los mismos 7 dígitos
 // o el nombre comparte su apellido (decisión 2026-11-06). findContactMatches decide; esto solo acota la búsqueda.
 // LIMITACIÓN: con el alcance de quien crea (regla 7): un duplicado fuera de sus áreas no se avisa; lo unifica
 // después quien gestiona contactos.
@@ -13,6 +13,7 @@ import {
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
+import { contactIdsByPhone } from "./contact-ids-by-phone";
 
 const TAKE = 50;
 
@@ -31,7 +32,7 @@ export async function findContactCandidates(
     ...(email
       ? [{ email: { equals: email, mode: "insensitive" as const } }]
       : []),
-    ...(phone ? [{ phone: { contains: phone.slice(-7) } }] : []),
+    ...(phone ? [{ id: { in: await contactIdsByPhone(phone) } }] : []),
     ...(lastName.length >= 3
       ? [{ person: { normalizedName: { contains: lastName } } }]
       : []),

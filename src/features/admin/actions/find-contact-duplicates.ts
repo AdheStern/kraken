@@ -1,5 +1,6 @@
 // src/features/admin/actions/find-contact-duplicates.ts
-// Antes de crear un contacto: ¿ya existe esa persona, en este cliente o en otro? (decisión 2026-11-06).
+// Antes de crear un contacto: ¿ya existe esa persona, en este cliente o en otro? (decisión 2026-11-06). Si existe
+// fuera de lo que ve quien crea, solo se avisa que existe, sin sus datos (decisión 2026-11-30).
 "use server";
 
 import { z } from "zod";
@@ -12,6 +13,13 @@ import { toActionError } from "@/server/action-errors";
 import { canCreateContacts } from "@/server/authz/contact-permissions";
 import { guardCustomers } from "../customer-guard";
 import { findContactCandidates } from "../queries/find-contact-candidates";
+import { hasHiddenContactMatch } from "../queries/has-hidden-contact-match";
+
+export type ContactDuplicates = {
+  matches: ContactMatch[];
+  // Hay un contacto con el mismo correo o teléfono que quien crea no ve.
+  hiddenMatch: boolean;
+};
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -21,7 +29,7 @@ const schema = z.object({
 
 export async function findContactDuplicates(
   input: z.input<typeof schema>,
-): Promise<ActionResult<ContactMatch[]>> {
+): Promise<ActionResult<ContactDuplicates>> {
   const { user, denied } = await guardCustomers(
     canCreateContacts,
     "crear contactos",
@@ -34,8 +42,14 @@ export async function findContactDuplicates(
       "Escribe al menos el nombre del contacto.",
     );
   try {
-    const candidates = await findContactCandidates(user, parsed.data);
-    return actionOk(findContactMatches(parsed.data, candidates));
+    const [candidates, hiddenMatch] = await Promise.all([
+      findContactCandidates(user, parsed.data),
+      hasHiddenContactMatch(user, parsed.data),
+    ]);
+    return actionOk({
+      matches: findContactMatches(parsed.data, candidates),
+      hiddenMatch,
+    });
   } catch (error) {
     return toActionError(error, "findContactDuplicates");
   }

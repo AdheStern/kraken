@@ -1,7 +1,8 @@
 // src/features/admin/components/duplicate-matches.tsx
 // «¿Es alguna de estas personas?»: las coincidencias del contacto nuevo, con qué usar de cada una o crear otra
 // persona (decisión 2026-11-06). Si trabaja en otra empresa, «También atiende aquí» la comparte sin cerrar su puesto;
-// quien gestiona contactos puede además transferirla (decisión 2026-11-16).
+// quien gestiona contactos puede además transferirla (decisión 2026-11-16). Si existe fuera de las áreas de quien
+// crea, solo se avisa que existe, sin nombre ni cliente (decisión 2026-11-30).
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ const REASONS: Record<MatchReason, string> = {
 type Props = {
   customerId: string;
   matches: ContactMatch[];
+  hiddenMatch: boolean;
   canTransfer: boolean;
   isPending: boolean;
   onPick: (match: ContactMatch, mode: "add" | "transfer") => void;
@@ -28,6 +30,7 @@ type Props = {
 export function DuplicateMatches({
   customerId,
   matches,
+  hiddenMatch,
   canTransfer,
   isPending,
   onPick,
@@ -38,9 +41,22 @@ export function DuplicateMatches({
       aria-labelledby="duplicados"
       className="grid gap-2 rounded-lg border border-warning/50 bg-warning/5 p-3"
     >
-      <h3 id="duplicados" className="text-sm font-medium">
-        ¿Es alguna de estas personas? Así su historial queda en una sola ficha.
-      </h3>
+      {matches.length > 0 && (
+        <h3 id="duplicados" className="text-sm font-medium">
+          ¿Es alguna de estas personas? Así su historial queda en una sola
+          ficha.
+        </h3>
+      )}
+      {hiddenMatch && (
+        <p
+          id={matches.length > 0 ? undefined : "duplicados"}
+          className="text-sm"
+        >
+          Ya existe un contacto con ese correo o teléfono que no está asociado a
+          tus áreas. Para no duplicarlo, pide a un gerente o a Administración
+          que le agregue tu área.
+        </p>
+      )}
       <ul className="grid gap-2">
         {matches.map((m) => {
           const isHere = m.isActive && m.customerId === customerId;
@@ -95,7 +111,9 @@ export function DuplicateMatches({
         disabled={isPending}
         onClick={onCreateAnyway}
       >
-        Es otra persona: crear un contacto nuevo
+        {matches.length > 0
+          ? "Es otra persona: crear un contacto nuevo"
+          : "Crear el contacto de todas formas"}
       </Button>
     </section>
   );

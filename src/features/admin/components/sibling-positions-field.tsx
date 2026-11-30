@@ -42,7 +42,7 @@ export function SiblingPositionsField({
               )
             }
           />
-          {s.customerName}
+          {s.company.name}
           <span className="truncate text-xs text-muted-foreground">
             {[s.email, s.phone].filter(Boolean).join(" · ")}
           </span>

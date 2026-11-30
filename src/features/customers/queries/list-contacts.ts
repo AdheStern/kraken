@@ -1,7 +1,11 @@
 // src/features/customers/queries/list-contacts.ts
-// Directorio de contactos de clientes (decisión 2026-11-06): busca por nombre, cargo, correo, teléfono, cliente o
-// municipio, y filtra por cliente, área, responsable de DIMA y si siguen activos. REGLA: pasa por scopeContactQuery.
+// Directorio de contactos de clientes y proveedores (decisiones 2026-11-06 y 2026-11-30): busca por nombre, cargo,
+// correo, teléfono, cliente, proveedor o municipio, y filtra por cliente, área, responsable de DIMA y si siguen activos. REGLA: pasa por scopeContactQuery.
 
+import {
+  COMPANY_SELECT,
+  toCompany,
+} from "@/features/admin/queries/contact-company";
 import {
   CONTACT_SELECT,
   toContactView,
@@ -24,13 +28,12 @@ export async function listContacts(
     take,
     select: {
       ...CONTACT_SELECT,
-      customer: { select: { id: true, name: true } },
+      ...COMPANY_SELECT,
     },
   });
   return rows.map((row) => ({
     ...toContactView(row),
-    customerId: row.customer.id,
-    customerName: row.customer.name,
+    company: toCompany(row),
   }));
 }
 
@@ -51,6 +54,7 @@ function toWhere(f: ContactFilters): Prisma.CustomerContactWhereInput {
             { phone: text },
             { customer: { name: text } },
             { customer: { acronym: text } },
+            { supplier: { name: text } },
             { municipality: { name: text } },
           ],
         }

@@ -162,7 +162,7 @@ describe("mismos datos en todas las empresas", () => {
 
     const detail = await getCustomer(sessionUser, w.bank.id);
     const view = detail?.contacts.find((c) => c.id === w.source.id);
-    expect(view?.otherActive.map((s) => s.customerId).sort()).toEqual(
+    expect(view?.otherActive.map((s) => s.company.id).sort()).toEqual(
       [w.insurer.id, w.life.id].sort(),
     );
 

@@ -1,6 +1,12 @@
 // src/features/search/queries/search-contacts.ts
-// Grupo «Contactos» de la búsqueda global (decisión 2026-11-06): personas por nombre, correo, teléfono o cliente,
+// Grupo «Contactos» de la búsqueda global (decisiones 2026-11-06 y 2026-11-30): personas por nombre, correo,
+// teléfono, cliente o proveedor,
 // hasta 5, cada una con su puesto actual. REGLA: pasa por scopeContactQuery (regla 7).
+
+import {
+  COMPANY_SELECT,
+  toCompany,
+} from "@/features/admin/queries/contact-company";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
@@ -25,6 +31,7 @@ export async function searchContacts(
             { phone: text },
             { customer: { name: text } },
             { customer: { acronym: text } },
+            { supplier: { name: text } },
           ],
         },
       ],
@@ -36,7 +43,7 @@ export async function searchContacts(
       personId: true,
       name: true,
       position: true,
-      customer: { select: { name: true } },
+      ...COMPANY_SELECT,
     },
   });
   return {
@@ -44,7 +51,7 @@ export async function searchContacts(
     items: rows.map((r) => ({
       id: r.id,
       label: r.name,
-      hint: [r.position, r.customer.name].filter(Boolean).join(" · "),
+      hint: [r.position, toCompany(r).name].filter(Boolean).join(" · "),
       href: `/clientes/contactos/${r.personId}`,
     })),
   };

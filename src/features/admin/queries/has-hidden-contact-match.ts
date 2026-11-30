@@ -41,8 +41,7 @@ export async function hasHiddenContactMatch(
     name: r.name,
     email: r.email,
     phone: r.phone,
-    customerId: "",
-    customerName: "",
+    company: { kind: "CLIENTE" as const, id: "", name: "" },
     position: null,
     isActive: true,
   }));

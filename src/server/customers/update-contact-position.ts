@@ -3,17 +3,17 @@
 // actualiza en ella y en todos sus puestos (decisión 2026-11-06).
 import { normalizeContactName } from "@/domain/customers/contact-normalize";
 import type { Tx } from "@/server/db";
-import type { NewPosition } from "./create-contact-position";
+import { companyWhere, type NewPosition } from "./create-contact-position";
 
 export async function updateContactPosition(
   tx: Tx,
   id: string,
   input: Omit<NewPosition, "personId">,
 ) {
-  const { customerId, areaIds, userIds, name, ...fields } = input;
-  // TRAMPA: el puesto se busca junto con su cliente; un id ajeno no edita otro cliente.
+  const { customerId, supplierId, areaIds, userIds, name, ...fields } = input;
+  // TRAMPA: el puesto se busca junto con su empresa; un id ajeno no edita otro cliente ni otro proveedor.
   const current = await tx.customerContact.findUniqueOrThrow({
-    where: { id, customerId },
+    where: { id, ...companyWhere({ customerId, supplierId }) },
     select: { personId: true },
   });
   await tx.contactPerson.update({

@@ -6,6 +6,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { isSameCompany } from "@/domain/customers/contact-company";
 import type {
   ContactMatch,
   MatchReason,
@@ -59,7 +60,8 @@ export function DuplicateMatches({
       )}
       <ul className="grid gap-2">
         {matches.map((m) => {
-          const isHere = m.isActive && m.customerId === customerId;
+          const isHere =
+            m.isActive && isSameCompany(m.company, "CLIENTE", customerId);
           return (
             <li
               key={m.contactId}
@@ -70,7 +72,7 @@ export function DuplicateMatches({
                 <p className="text-xs text-muted-foreground">
                   {[
                     m.position,
-                    m.customerName,
+                    m.company.name,
                     m.isActive ? "activo" : "ya no trabaja ahí",
                   ]
                     .filter(Boolean)
@@ -97,7 +99,7 @@ export function DuplicateMatches({
                   disabled={isPending}
                   onClick={() => onPick(m, "transfer")}
                 >
-                  Se cambió: transferir desde {m.customerName}
+                  Se cambió: transferir desde {m.company.name}
                 </Button>
               )}
             </li>

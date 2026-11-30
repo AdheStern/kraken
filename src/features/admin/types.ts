@@ -1,5 +1,6 @@
 // src/features/admin/types.ts
 // Tipos de presentación de la administración (nunca entidades Prisma completas).
+import type { ContactCompany } from "@/domain/customers/contact-company";
 import type { CompanyType, RoleCode } from "@/generated/prisma/enums";
 import type { RoleAreaRule } from "./role-area-rules";
 import type { VendorId } from "./schemas/vendor-ids-schema";
@@ -49,8 +50,7 @@ export type CustomerContactView = {
 
 export type ContactSibling = {
   contactId: string;
-  customerId: string;
-  customerName: string;
+  company: ContactCompany;
   email: string | null;
   phone: string | null;
 };

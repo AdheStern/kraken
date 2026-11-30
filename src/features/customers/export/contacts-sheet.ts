@@ -11,7 +11,8 @@ export function contactsSheet(
     name: "Contactos",
     columns: [
       { header: "Nombre", key: "name", width: 28 },
-      { header: "Cliente", key: "customer", width: 32 },
+      { header: "Empresa", key: "customer", width: 32 },
+      { header: "Tipo", key: "kind", width: 12 },
       { header: "Cargo", key: "position", width: 24 },
       { header: "Correo", key: "email", width: 30 },
       { header: "Teléfono", key: "phone", width: 16 },
@@ -25,7 +26,8 @@ export function contactsSheet(
     ],
     rows: contacts.map((c) => ({
       name: c.name,
-      customer: c.customerName,
+      customer: c.company.name,
+      kind: c.company.kind === "CLIENTE" ? "Cliente" : "Proveedor",
       position: c.position,
       email: c.email,
       phone: c.phone,

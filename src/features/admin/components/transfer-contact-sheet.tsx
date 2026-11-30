@@ -19,6 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { isSameCompany } from "@/domain/customers/contact-company";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
 import type { ContactFormOptions, CustomerContactView } from "../types";
 import { LabeledInput } from "./labeled-input";
@@ -95,7 +96,9 @@ export function TransferContactSheet({
               options={customers.filter(
                 (c) =>
                   c.id !== currentCustomerId &&
-                  !contact.otherActive.some((s) => s.customerId === c.id),
+                  !contact.otherActive.some((s) =>
+                    isSameCompany(s.company, "CLIENTE", c.id),
+                  ),
               )}
               value={customerId}
               onChange={setCustomerId}

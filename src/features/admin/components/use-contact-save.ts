@@ -6,6 +6,7 @@
 "use client";
 
 import { useState } from "react";
+import { isSameCompany } from "@/domain/customers/contact-company";
 import type { ContactMatch } from "@/domain/customers/contact-matching";
 import { findContactDuplicates } from "../actions/find-contact-duplicates";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
@@ -81,7 +82,7 @@ export function useContactSave({
       mode === "transfer" &&
       canTransfer &&
       match.isActive &&
-      match.customerId !== customerId;
+      !isSameCompany(match.company, "CLIENTE", customerId);
     await finish(
       await run(() =>
         moves

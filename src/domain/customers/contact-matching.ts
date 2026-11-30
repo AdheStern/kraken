@@ -1,6 +1,7 @@
 // src/domain/customers/contact-matching.ts
 // ¿El contacto que se va a crear ya existe, en este cliente o en otro? Coincide por correo, por teléfono o por un
 // nombre que contiene al otro (decisión 2026-11-06). Puro: la query trae candidatos y aquí se decide.
+import type { ContactCompany } from "./contact-company";
 import {
   normalizeContactName,
   normalizeEmail,
@@ -15,8 +16,7 @@ export type MatchCandidate = {
   name: string;
   email: string | null;
   phone: string | null;
-  customerId: string;
-  customerName: string;
+  company: ContactCompany;
   position: string | null;
   isActive: boolean;
 };

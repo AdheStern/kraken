@@ -31,15 +31,22 @@ export async function getDocProjectFormOptions(): Promise<DocProjectFormOptions>
       label: c.name,
       hint: customerHint(c),
     })),
-    contacts: contacts.map((c) => ({
-      id: c.id,
-      label: c.name,
-      hint: c.position ?? undefined,
-      customerId: c.customerId,
-      name: c.name,
-      email: c.email ?? "",
-      phone: c.phone ?? "",
-    })),
+    // POR QUÉ: solo contactos de clientes; los de proveedores no tienen cliente (decisión 2026-11-30).
+    contacts: contacts.flatMap((c) =>
+      c.customerId
+        ? [
+            {
+              id: c.id,
+              label: c.name,
+              hint: c.position ?? undefined,
+              customerId: c.customerId,
+              name: c.name,
+              email: c.email ?? "",
+              phone: c.phone ?? "",
+            },
+          ]
+        : [],
+    ),
     technologies: technologies.map((t) => ({ id: t.id, label: t.name })),
     people: people.map((p) => ({
       id: p.userId,

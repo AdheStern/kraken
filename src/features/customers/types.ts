@@ -1,5 +1,6 @@
 // src/features/customers/types.ts
 // Tipos de presentación del directorio de contactos y de la ficha de la persona (decisión 2026-11-06).
+import type { ContactCompany } from "@/domain/customers/contact-company";
 import type { CustomerContactView } from "@/features/admin/types";
 
 export type ContactFilters = {
@@ -11,8 +12,8 @@ export type ContactFilters = {
 };
 
 export type DirectoryContact = CustomerContactView & {
-  customerId: string;
-  customerName: string;
+  // Cliente o proveedor del puesto (decisión 2026-11-30).
+  company: ContactCompany;
 };
 
 export type ContactPersonView = {

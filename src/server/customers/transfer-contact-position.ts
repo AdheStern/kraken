@@ -1,9 +1,10 @@
 // src/server/customers/transfer-contact-position.ts
-// Transfiere a una persona de un cliente a otro: cierra su puesto actual y, si se eligen, sus otros puestos activos
+// Transfiere a una persona de una empresa (cliente o proveedor, decisión 2026-11-30) a otra: cierra su puesto actual y, si se eligen, sus otros puestos activos
 // (contacto compartido: si se cambia de empresa, deja todas; decisión 2026-11-16), hasta hoy y con el motivo, y abre
 // el nuevo con sus datos nuevos, en la misma transacción; el historial queda en cada puesto (decisión 2026-11-06).
 import type { Tx } from "@/server/db";
 import {
+  companyWhere,
   createContactPosition,
   type NewPosition,
 } from "./create-contact-position";
@@ -28,7 +29,7 @@ export async function transferContactPosition(tx: Tx, transfer: Transfer) {
   const stays = await tx.customerContact.findFirst({
     where: {
       personId: from.personId,
-      customerId: transfer.to.customerId,
+      ...companyWhere(transfer.to),
       isActive: true,
     },
     select: { id: true },

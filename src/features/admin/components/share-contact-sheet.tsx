@@ -39,7 +39,9 @@ export function ShareContactSheet({
   const [open, setOpen] = useState(false);
   const taken = new Set([
     currentCustomerId,
-    ...contact.otherActive.map((s) => s.customerId),
+    ...contact.otherActive
+      .filter((s) => s.company.kind === "CLIENTE")
+      .map((s) => s.company.id),
   ]);
   const choices = customers.filter((c) => !taken.has(c.id));
   const groupId = customers.find((c) => c.id === currentCustomerId)?.groupId;
@@ -88,7 +90,7 @@ export function ShareContactSheet({
           {contact.otherActive.length > 0 && (
             <p className="text-xs text-muted-foreground">
               Ya es contacto de:{" "}
-              {contact.otherActive.map((s) => s.customerName).join(", ")}.
+              {contact.otherActive.map((s) => s.company.name).join(", ")}.
             </p>
           )}
         </div>

@@ -38,7 +38,14 @@ export function ContactDirectory({
                 {!c.isActive && " (anterior)"}
               </span>
               <span className="block truncate text-muted-foreground">
-                {[c.position, c.customerName].filter(Boolean).join(" · ")}
+                {[
+                  c.position,
+                  c.company.kind === "PROVEEDOR"
+                    ? `${c.company.name} (proveedor)`
+                    : c.company.name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </span>
             <span className="min-w-0">

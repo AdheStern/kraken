@@ -1,6 +1,11 @@
 // src/features/customers/queries/get-contact-person.ts
 // Una persona de contacto con todos sus puestos, actuales y anteriores: su historial de empresas (decisión
 // 2026-11-06). REGLA: los puestos pasan por scopeContactQuery; sus datos personales solo los ve quien gestiona.
+
+import {
+  COMPANY_SELECT,
+  toCompany,
+} from "@/features/admin/queries/contact-company";
 import {
   CONTACT_SELECT,
   toContactView,
@@ -27,7 +32,7 @@ export async function getContactPerson(
         orderBy: [{ isActive: "desc" }, { startedOn: "desc" }],
         select: {
           ...CONTACT_SELECT,
-          customer: { select: { id: true, name: true } },
+          ...COMPANY_SELECT,
         },
       },
     },
@@ -41,8 +46,7 @@ export async function getContactPerson(
     personalPhone: manages ? person.personalPhone : null,
     positions: person.positions.map((row) => ({
       ...toContactView(row),
-      customerId: row.customer.id,
-      customerName: row.customer.name,
+      company: toCompany(row),
     })),
   };
 }

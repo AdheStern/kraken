@@ -13,6 +13,7 @@ import {
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
+import { COMPANY_SELECT, toCompany } from "./contact-company";
 import { contactIdsByPhone } from "./contact-ids-by-phone";
 
 const TAKE = 50;
@@ -49,7 +50,7 @@ export async function findContactCandidates(
       phone: true,
       position: true,
       isActive: true,
-      customer: { select: { id: true, name: true } },
+      ...COMPANY_SELECT,
     },
   });
   return rows.map((r) => ({
@@ -58,8 +59,7 @@ export async function findContactCandidates(
     name: r.name,
     email: r.email,
     phone: r.phone,
-    customerId: r.customer.id,
-    customerName: r.customer.name,
+    company: toCompany(r),
     position: r.position,
     isActive: r.isActive,
   }));

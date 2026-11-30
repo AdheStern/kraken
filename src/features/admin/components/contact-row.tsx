@@ -78,7 +78,7 @@ export function ContactRow({
             {c.otherActive.length > 0 && (
               <span>
                 También de:{" "}
-                {c.otherActive.map((s) => s.customerName).join(", ")}
+                {c.otherActive.map((s) => s.company.name).join(", ")}
               </span>
             )}
           </div>

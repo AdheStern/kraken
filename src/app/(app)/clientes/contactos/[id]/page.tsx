@@ -52,7 +52,7 @@ async function Person({
         title={person.name}
         description={
           current
-            ? `${current.position ?? "Contacto"} en ${current.customerName}`
+            ? `${current.position ?? "Contacto"} en ${current.company.name}`
             : "Hoy no trabaja en ningún cliente registrado."
         }
       />

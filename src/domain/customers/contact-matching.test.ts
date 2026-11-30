@@ -9,8 +9,7 @@ const candidate = (over: Partial<MatchCandidate>): MatchCandidate => ({
   name: "José Luis Pérez",
   email: "jlperez@banco.bo",
   phone: "+591 71234567",
-  customerId: "banco",
-  customerName: "Banco",
+  company: { kind: "CLIENTE", id: "banco", name: "Banco" },
   position: "Gerente de TI",
   isActive: true,
   ...over,
@@ -48,7 +47,7 @@ describe("findContactMatches", () => {
         candidate({
           contactId: "viejo",
           isActive: false,
-          customerName: "Minera",
+          company: { kind: "CLIENTE", id: "minera", name: "Minera" },
         }),
         candidate({ contactId: "actual" }),
       ],

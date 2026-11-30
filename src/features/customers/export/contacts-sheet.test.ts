@@ -24,8 +24,7 @@ const contact: DirectoryContact = {
   exitReason: null,
   isActive: true,
   otherActive: [],
-  customerId: "k1",
-  customerName: "Banco Andino",
+  company: { kind: "CLIENTE", id: "k1", name: "Banco Andino" },
 };
 
 describe("contactsSheet", () => {
@@ -34,6 +33,7 @@ describe("contactsSheet", () => {
       {
         name: "Rosa Choque",
         customer: "Banco Andino",
+        kind: "Cliente",
         position: "Jefa de TI",
         email: "rosa@banco.bo",
         phone: "71234567",
@@ -46,5 +46,16 @@ describe("contactsSheet", () => {
         status: "Activo",
       },
     ]);
+  });
+
+  it("distingue los contactos de proveedores (decisión 2026-11-30)", () => {
+    const supplier = {
+      ...contact,
+      company: { kind: "PROVEEDOR" as const, id: "s1", name: "Ingram" },
+    };
+    expect(contactsSheet([supplier]).rows[0]).toMatchObject({
+      customer: "Ingram",
+      kind: "Proveedor",
+    });
   });
 });

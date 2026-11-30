@@ -168,13 +168,16 @@ model ContactPerson {
   @@schema("core")
 }
 
-// Puesto de una persona en un cliente: cargo, datos corporativos, municipio, sucursal, áreas de DIMA con las que
-// trata y quiénes de DIMA lo atienden; desde/hasta guardan su historial (decisión 2026-11-06).
+// Puesto de una persona en un cliente o en un proveedor (decisiones 2026-11-06 y 2026-11-30): cargo, datos
+// corporativos, municipio, sucursal (solo de cliente), áreas de DIMA con las que trata y quiénes de DIMA lo atienden;
+// desde/hasta guardan su historial. TRAMPA: la tabla conserva el nombre cliente_contacto aunque también guarde
+// proveedores; un CHECK exige exactamente uno de cliente_id y proveedor_id (prisma/sql/core.sql).
 // POR QUÉ: el nombre se copia de la persona; CV, documentación y auditoría lo leen de aquí sin cambios.
-// REGLA: una persona tiene a lo sumo un puesto activo en cada cliente.
+// REGLA: una persona tiene a lo sumo un puesto activo en cada cliente y en cada proveedor.
 model CustomerContact {
   id             String    @id @default(uuid(7)) @db.Uuid
-  customerId     String    @map("cliente_id") @db.Uuid
+  customerId     String?   @map("cliente_id") @db.Uuid
+  supplierId     String?   @map("proveedor_id") @db.Uuid
   personId       String    @map("persona_id") @db.Uuid
   name           String    @map("nombre")
   position       String?   @map("cargo")
@@ -187,7 +190,8 @@ model CustomerContact {
   exitReason     String?   @map("motivo_salida")
   isActive       Boolean   @default(true) @map("activo")
 
-  customer     Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer     Customer?             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  supplier     Supplier?             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   person       ContactPerson         @relation(fields: [personId], references: [id])
   municipality Municipality?         @relation(fields: [municipalityId], references: [id])
   branch       CustomerBranch?       @relation(fields: [branchId], references: [id])
@@ -196,7 +200,9 @@ model CustomerContact {
   docProjects  DocProject[]
 
   @@unique([personId, customerId], map: "puesto_activo_unico", where: raw("activo"))
+  @@unique([personId, supplierId], map: "puesto_activo_proveedor_unico", where: raw("activo"))
   @@index([customerId])
+  @@index([supplierId])
   @@index([personId])
   @@map("cliente_contacto")
   @@schema("core")
@@ -236,6 +242,7 @@ model Supplier {
 
   cvLines      CvLine[]
   leasingLines CvLeasingLine[]
+  contacts     CustomerContact[]
 
   @@map("proveedor")
   @@schema("core")

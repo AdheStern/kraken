@@ -1,7 +1,9 @@
 // src/features/customers/components/person-history.tsx
 // Historial de una persona de contacto: sus puestos en cada empresa, del actual al más antiguo, con desde/hasta y
 // el motivo de salida (decisión 2026-11-06).
+
 import Link from "next/link";
+import { companyHref } from "@/features/admin/contact-company-href";
 import type { ContactPersonView } from "../types";
 
 export function PersonHistory({
@@ -23,13 +25,13 @@ export function PersonHistory({
             {p.position ?? "Sin cargo"} ·{" "}
             {canManage ? (
               <Link
-                href={`/clientes/${p.customerId}?pestana=contactos`}
+                href={companyHref(p.company)}
                 className="underline-offset-4 hover:underline"
               >
-                {p.customerName}
+                {p.company.name}
               </Link>
             ) : (
-              p.customerName
+              p.company.name
             )}
           </p>
           <p className="text-muted-foreground">

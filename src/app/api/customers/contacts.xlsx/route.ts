@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   const file = await sheetsToXlsx("Contactos", [contactsSheet(contacts)]);
   const name =
     filters.customerId && contacts[0]
-      ? `Contactos ${contacts[0].customerName}.xlsx`
+      ? `Contactos ${contacts[0].company.name}.xlsx`
       : "Contactos de clientes.xlsx";
   return new Response(new Uint8Array(file), {
     headers: {

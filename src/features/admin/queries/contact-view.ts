@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import type { ContactSibling, CustomerContactView } from "../types";
+import { COMPANY_ORDER, COMPANY_SELECT, toCompany } from "./contact-company";
 
 export const CONTACT_SELECT = {
   id: true,
@@ -70,14 +71,8 @@ export function siblingSelect(user: SessionUser) {
       select: {
         positions: {
           where: { AND: [{ isActive: true }, scopeContactQuery(user)] },
-          orderBy: { customer: { name: "asc" } },
-          select: {
-            id: true,
-            customerId: true,
-            email: true,
-            phone: true,
-            customer: { select: { name: true } },
-          },
+          orderBy: COMPANY_ORDER,
+          select: { id: true, email: true, phone: true, ...COMPANY_SELECT },
         },
       },
     },
@@ -93,8 +88,7 @@ export function toSiblings(row: SiblingRow & { id: string }): ContactSibling[] {
     .filter((p) => p.id !== row.id)
     .map((p) => ({
       contactId: p.id,
-      customerId: p.customerId,
-      customerName: p.customer.name,
+      company: toCompany(p),
       email: p.email,
       phone: p.phone,
     }));

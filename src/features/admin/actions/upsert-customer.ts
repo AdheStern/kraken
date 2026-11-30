@@ -26,6 +26,11 @@ export async function upsertCustomer(
     return actionError("VALIDATION", parsed.error.issues[0].message);
   const { id, ...fields } = parsed.data;
   try {
+    if (await hasUnknownTechnology(fields.vendorIds))
+      return actionError(
+        "VALIDATION",
+        "Elige la tecnología de cada ID entre las del catálogo.",
+      );
     const data = {
       ...fields,
       city: await municipalityName(fields.municipalityId),
@@ -70,6 +75,22 @@ async function municipalityName(
     select: { name: true },
   });
   return municipality?.name;
+}
+
+// POR QUÉ: ids_fabricante es JSON sin FK; una tecnología inexistente dejaría un ID sin marca.
+async function hasUnknownTechnology(
+  vendorIds: { technologyId: string | null }[] | undefined,
+) {
+  const ids = [
+    ...new Set(
+      (vendorIds ?? []).flatMap((v) =>
+        v.technologyId ? [v.technologyId] : [],
+      ),
+    ),
+  ];
+  if (ids.length === 0) return false;
+  const found = await prisma.technology.count({ where: { id: { in: ids } } });
+  return found !== ids.length;
 }
 
 // POR QUÉ: un cliente repetido parte su historial de CV y sus bolsas en dos.

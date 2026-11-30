@@ -3,6 +3,7 @@
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
+import { parseStoredVendorIds } from "../schemas/vendor-ids-schema";
 import type { CustomerDetail } from "../types";
 import {
   CONTACT_SELECT,
@@ -27,7 +28,7 @@ export async function getCustomer(
       address: true,
       city: true,
       country: true,
-      tenant: true,
+      vendorIds: true,
       notes: true,
       industryId: true,
       companyType: true,
@@ -60,9 +61,10 @@ export async function getCustomer(
     },
   });
   if (!customer) return null;
-  const { branches, contacts, group, ...rest } = customer;
+  const { branches, contacts, group, vendorIds, ...rest } = customer;
   return {
     ...rest,
+    vendorIds: parseStoredVendorIds(vendorIds),
     group: group ? { name: group.name, siblings: group.customers } : null,
     contacts: contacts.map((c) => toContactView(c, toSiblings(c))),
     branches: branches.map((b) => ({

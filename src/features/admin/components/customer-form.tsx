@@ -1,5 +1,5 @@
 // src/features/admin/components/customer-form.tsx
-// Ficha de un cliente (razón social, sigla, NIT, rubro, tipo, contacto general, municipio, tenant y notas): alta o edición; de solo
+// Ficha de un cliente (razón social, sigla, NIT, rubro, tipo, contacto general, municipio, IDs por fabricante y notas): alta o edición; de solo
 // lectura para quien no gestiona clientes (decisión 2026-11-06).
 "use client";
 
@@ -16,18 +16,15 @@ import {
   type Classification,
   CustomerClassificationFields,
 } from "./customer-classification-fields";
+import {
+  CustomerVendorIdsField,
+  newVendorIdDraft,
+} from "./customer-vendor-ids-field";
 import { LabeledInput } from "./labeled-input";
 import { useAdminAction } from "./use-admin-action";
 
 type Draft = Record<
-  | "name"
-  | "acronym"
-  | "taxId"
-  | "email"
-  | "phone"
-  | "address"
-  | "country"
-  | "tenant",
+  "name" | "acronym" | "taxId" | "email" | "phone" | "address" | "country",
   string
 >;
 
@@ -44,7 +41,6 @@ const FIELDS: {
   { key: "phone", label: "Teléfono" },
   { key: "address", label: "Dirección" },
   { key: "country", label: "País" },
-  { key: "tenant", label: "Tenant" },
 ];
 
 export function CustomerForm({
@@ -69,8 +65,12 @@ export function CustomerForm({
     phone: customer?.phone ?? "",
     address: customer?.address ?? "",
     country: customer?.country ?? "Bolivia",
-    tenant: customer?.tenant ?? "",
   });
+  const [vendorIds, setVendorIds] = useState(() =>
+    (customer?.vendorIds ?? []).map((v) =>
+      newVendorIdDraft({ ...v, label: v.label ?? "" }),
+    ),
+  );
   const [classification, setClassification] = useState<Classification>({
     industryId: customer?.industryId ?? null,
     companyType: customer?.companyType ?? null,
@@ -84,6 +84,7 @@ export function CustomerForm({
       id: customer?.id ?? null,
       ...draft,
       notes,
+      vendorIds: vendorIds.map(({ key: _key, ...v }) => v),
       ...classification,
     };
     if (!customer)
@@ -132,6 +133,12 @@ export function CustomerForm({
           }
           options={options}
           legacyCity={customer?.city ?? null}
+          readOnly={readOnly}
+        />
+        <CustomerVendorIdsField
+          rows={vendorIds}
+          onChange={setVendorIds}
+          technologies={options.technologies}
           readOnly={readOnly}
         />
         <div className="grid gap-1.5 sm:col-span-2">

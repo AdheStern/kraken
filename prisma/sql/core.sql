@@ -14,3 +14,7 @@ CREATE UNIQUE INDEX grupo_entra_rol_unico ON core.grupo_entra_rol (grupo_entra_i
 
 DROP INDEX core.feriado_unico;
 CREATE UNIQUE INDEX feriado_unico ON core.feriado (fecha, ciudad_id) NULLS NOT DISTINCT;
+
+-- POR QUÉ: los IDs por fabricante son JSON sin esquema en la base (decisión 2026-11-30); al menos siempre una lista.
+ALTER TABLE core.cliente
+  ADD CONSTRAINT cliente_ids_fabricante_ck CHECK (jsonb_typeof(ids_fabricante) = 'array');

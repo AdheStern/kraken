@@ -2,6 +2,7 @@
 // Tipos de presentación de la administración (nunca entidades Prisma completas).
 import type { CompanyType, RoleCode } from "@/generated/prisma/enums";
 import type { RoleAreaRule } from "./role-area-rules";
+import type { VendorId } from "./schemas/vendor-ids-schema";
 
 export type SimpleCatalogItem = {
   id: string;
@@ -74,7 +75,8 @@ export type CustomerDetail = {
   address: string | null;
   city: string | null;
   country: string | null;
-  tenant: string | null;
+  // IDs que le dio cada fabricante (decisión 2026-11-30).
+  vendorIds: VendorId[];
   notes: string | null;
   industryId: string | null;
   companyType: CompanyType | null;
@@ -105,6 +107,8 @@ export type CustomerFormOptions = {
   industries: { id: string; label: string }[];
   groups: { id: string; label: string }[];
   municipalities: { id: string; label: string; hint: string }[];
+  // Tecnologías para los IDs por fabricante; las dadas de baja solo para mostrar los IDs que ya las usan.
+  technologies: { id: string; label: string; isActive: boolean }[];
 };
 
 export type ItemTypeCode = "HARDWARE" | "INTANGIBLE" | "SERVICIO";

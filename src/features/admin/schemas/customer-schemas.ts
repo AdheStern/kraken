@@ -2,6 +2,7 @@
 // Entradas del catálogo de clientes y sus contactos; el mismo zod valida el formulario y la action.
 // Los datos del cliente se copian en cada versión de CV al guardarla (snapshot, AGENTS.md §2.1).
 import { z } from "zod";
+import { vendorIdsSchema } from "./vendor-ids-schema";
 
 const text = (max: number) =>
   z
@@ -25,7 +26,8 @@ export const customerSchema = z.object({
   phone: text(40),
   address: text(200),
   country: text(80),
-  tenant: text(120).optional(),
+  // IDs del cliente por fabricante (decisión 2026-11-30).
+  vendorIds: vendorIdsSchema.optional(),
   notes: text(4000).optional(),
   industryId: z.uuid().nullable(),
   // Grupo empresarial (decisión 2026-11-16); opcional.

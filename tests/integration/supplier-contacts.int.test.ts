@@ -51,6 +51,7 @@ describe("contactos de proveedores", () => {
     const filters = {
       query: `Ejecutiva Ingram ${s}`,
       customerId: null,
+      supplierId: null,
       areaId: null,
       userId: null,
       onlyActive: true,

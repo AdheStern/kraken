@@ -43,6 +43,7 @@ function toWhere(f: ContactFilters): Prisma.CustomerContactWhereInput {
   return {
     ...(f.onlyActive ? { isActive: true } : {}),
     ...(f.customerId ? { customerId: f.customerId } : {}),
+    ...(f.supplierId ? { supplierId: f.supplierId } : {}),
     ...(f.areaId ? { areas: { some: { areaId: f.areaId } } } : {}),
     ...(f.userId ? { assignees: { some: { userId: f.userId } } } : {}),
     ...(q

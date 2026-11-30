@@ -29,7 +29,8 @@ import { useAdminAction } from "./use-admin-action";
 type Props = {
   contact: CustomerContactView;
   customers: ContactFormOptions["customers"];
-  currentCustomerId: string;
+  // null si el contacto es de un proveedor: se ofrecen todos los clientes.
+  currentCustomerId: string | null;
   trigger: ReactElement;
 };
 

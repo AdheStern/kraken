@@ -9,6 +9,9 @@ export type ContactCompany = {
   name: string;
 };
 
+// La empresa de un panel de contactos: basta su tipo y su id.
+export type CompanyRef = { kind: ContactCompanyKind; id: string };
+
 export function isSameCompany(
   company: ContactCompany,
   kind: ContactCompanyKind,

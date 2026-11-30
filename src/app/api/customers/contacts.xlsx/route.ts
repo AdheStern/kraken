@@ -30,14 +30,14 @@ export async function GET(request: NextRequest) {
   await recordAccess({
     actorId: user.id,
     entity: "core.cliente_contacto",
-    entityId: filters.customerId ?? "directorio",
+    entityId: filters.customerId ?? filters.supplierId ?? "directorio",
     action: "EXPORTAR",
   });
   const file = await sheetsToXlsx("Contactos", [contactsSheet(contacts)]);
   const name =
-    filters.customerId && contacts[0]
+    (filters.customerId || filters.supplierId) && contacts[0]
       ? `Contactos ${contacts[0].company.name}.xlsx`
-      : "Contactos de clientes.xlsx";
+      : "Contactos.xlsx";
   return new Response(new Uint8Array(file), {
     headers: {
       "content-type": XLSX_TYPE,

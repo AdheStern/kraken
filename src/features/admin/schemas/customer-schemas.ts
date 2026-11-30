@@ -47,9 +47,12 @@ export const customerSchema = z.object({
 
 export type CustomerInput = z.input<typeof customerSchema>;
 
-export const customerContactSchema = z.object({
+// TRAMPA: sin refinamientos, para que la transferencia pueda omitir y extender campos (zod no lo permite con ellos).
+export const customerContactFields = z.object({
   id: z.uuid().nullable(),
-  customerId: z.uuid(),
+  // Empresa del puesto: un cliente o un proveedor (decisión 2026-11-30).
+  customerId: z.uuid().nullable().optional(),
+  supplierId: z.uuid().nullable().optional(),
   // Persona ya registrada a la que se le agrega este puesto (aviso de duplicados); sin ella se crea una nueva.
   personId: z.uuid().nullable().optional(),
   name: z.string().trim().min(2, "Escribe el nombre del contacto.").max(120),
@@ -63,5 +66,29 @@ export const customerContactSchema = z.object({
   // Al editar: otros puestos activos de la misma persona que reciben su correo y teléfono (decisión 2026-11-16).
   syncContactIds: z.array(z.uuid()).max(30).optional(),
 });
+
+// REGLA: exactamente una empresa y sucursal solo de un cliente (CHECK de core.cliente_contacto, decisión 2026-11-30).
+export function checkContactCompany(
+  value: {
+    customerId?: string | null;
+    supplierId?: string | null;
+    branchId?: string | null;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (!value.customerId === !value.supplierId)
+    ctx.addIssue({
+      code: "custom",
+      message: "Elige el cliente o el proveedor.",
+    });
+  else if (value.supplierId && value.branchId)
+    ctx.addIssue({
+      code: "custom",
+      message: "Un contacto de proveedor no tiene sucursal.",
+    });
+}
+
+export const customerContactSchema =
+  customerContactFields.superRefine(checkContactCompany);
 
 export type CustomerContactInput = z.input<typeof customerContactSchema>;

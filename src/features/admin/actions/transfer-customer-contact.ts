@@ -1,7 +1,7 @@
 // src/features/admin/actions/transfer-customer-contact.ts
 // «Transferir a otra empresa»: la persona deja su puesto (con el motivo) y los otros que se marquen si era un
-// contacto compartido, y empieza uno en otro cliente con sus datos nuevos, sin duplicar su ficha (decisiones
-// 2026-11-06 y 2026-11-16).
+// contacto compartido, y empieza uno en otro cliente o proveedor con sus datos nuevos, sin duplicar su ficha
+// (decisiones 2026-11-06, 2026-11-16 y 2026-11-30).
 "use server";
 
 import { z } from "zod";
@@ -17,15 +17,19 @@ import {
 } from "@/server/customers/transfer-contact-position";
 import { runInTransaction } from "@/server/db";
 import { guardCustomers } from "../customer-guard";
-import { customerContactSchema } from "../schemas/customer-schemas";
+import {
+  checkContactCompany,
+  customerContactFields,
+} from "../schemas/customer-schemas";
 
-const schema = customerContactSchema
+const schema = customerContactFields
   .omit({ id: true, personId: true, syncContactIds: true })
   .extend({
     fromContactId: z.uuid(),
     alsoCloseIds: z.array(z.uuid()).max(30).default([]),
     reason: z.string().trim().max(200),
-  });
+  })
+  .superRefine(checkContactCompany);
 
 export async function transferCustomerContact(
   input: z.input<typeof schema>,
@@ -41,10 +45,15 @@ export async function transferCustomerContact(
   const { fromContactId, alsoCloseIds, reason, ...to } = parsed.data;
   try {
     const opened = await runInTransaction(async (tx) => {
-      const target = await tx.customer.findUniqueOrThrow({
-        where: { id: to.customerId },
-        select: { name: true },
-      });
+      const target = to.supplierId
+        ? await tx.supplier.findUniqueOrThrow({
+            where: { id: to.supplierId },
+            select: { name: true },
+          })
+        : await tx.customer.findUniqueOrThrow({
+            where: { id: to.customerId ?? "" },
+            select: { name: true },
+          });
       const { closed, alsoClosed, opened } = await transferContactPosition(tx, {
         fromContactId,
         alsoCloseIds,

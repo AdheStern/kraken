@@ -54,7 +54,7 @@ async function Directory({
       <ModuleHeading
         title="Contactos"
         tour="contactos"
-        description="Las personas con quienes trata DIMA en cada cliente, dónde están y quiénes las atienden."
+        description="Las personas con quienes trata DIMA en cada cliente y proveedor, dónde están y quiénes las atienden."
         actions={
           canManageContacts(user) && (
             <a

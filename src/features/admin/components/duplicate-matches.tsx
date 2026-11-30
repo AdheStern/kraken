@@ -6,7 +6,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { isSameCompany } from "@/domain/customers/contact-company";
+import {
+  type CompanyRef,
+  isSameCompany,
+} from "@/domain/customers/contact-company";
 import type {
   ContactMatch,
   MatchReason,
@@ -19,7 +22,7 @@ const REASONS: Record<MatchReason, string> = {
 };
 
 type Props = {
-  customerId: string;
+  company: CompanyRef;
   matches: ContactMatch[];
   hiddenMatch: boolean;
   canTransfer: boolean;
@@ -29,7 +32,7 @@ type Props = {
 };
 
 export function DuplicateMatches({
-  customerId,
+  company,
   matches,
   hiddenMatch,
   canTransfer,
@@ -61,7 +64,7 @@ export function DuplicateMatches({
       <ul className="grid gap-2">
         {matches.map((m) => {
           const isHere =
-            m.isActive && isSameCompany(m.company, "CLIENTE", customerId);
+            m.isActive && isSameCompany(m.company, company.kind, company.id);
           return (
             <li
               key={m.contactId}

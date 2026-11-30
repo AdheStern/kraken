@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { CompanyRef } from "@/domain/customers/contact-company";
 import type { ContactFormOptions, CustomerContactView } from "../types";
 import { DuplicateMatches } from "./duplicate-matches";
 import { LabeledInput } from "./labeled-input";
@@ -25,7 +26,7 @@ import { SiblingPositionsField } from "./sibling-positions-field";
 import { useContactSave } from "./use-contact-save";
 
 type Props = {
-  customerId: string;
+  company: CompanyRef;
   contact?: CustomerContactView;
   options: ContactFormOptions;
   canManage: boolean;
@@ -39,7 +40,7 @@ const TEXT = [
 ] as const;
 
 export function ContactSheet({
-  customerId,
+  company,
   contact,
   options,
   canManage,
@@ -63,7 +64,7 @@ export function ContactSheet({
   });
 
   const saving = useContactSave({
-    customerId,
+    company,
     contactId: contact?.id ?? null,
     canTransfer: canManage,
     onDone: () => setOpen(false),
@@ -113,18 +114,20 @@ export function ContactSheet({
               placeholder="Santa Cruz de la Sierra, Yacuiba…"
             />
           </FormField>
-          <FormField label="Sucursal" htmlFor="contact-branch">
-            <CatalogCombobox
-              id="contact-branch"
-              options={options.branches}
-              value={links.branchId}
-              onChange={(branchId) => setLinks({ ...links, branchId })}
-              placeholder={
-                options.branches.length ? "Oficina central" : "Sin sucursales"
-              }
-              disabled={options.branches.length === 0}
-            />
-          </FormField>
+          {company.kind === "CLIENTE" && (
+            <FormField label="Sucursal" htmlFor="contact-branch">
+              <CatalogCombobox
+                id="contact-branch"
+                options={options.branches}
+                value={links.branchId}
+                onChange={(branchId) => setLinks({ ...links, branchId })}
+                placeholder={
+                  options.branches.length ? "Oficina central" : "Sin sucursales"
+                }
+                disabled={options.branches.length === 0}
+              />
+            </FormField>
+          )}
           <FormField
             label="Áreas de DIMA con las que trata"
             htmlFor="contact-areas"
@@ -164,7 +167,7 @@ export function ContactSheet({
         {matches && mustChoose && (
           <div className="px-4">
             <DuplicateMatches
-              customerId={customerId}
+              company={company}
               matches={matches}
               hiddenMatch={saving.hiddenMatch}
               canTransfer={canManage}

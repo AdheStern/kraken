@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { CompanyRef } from "@/domain/customers/contact-company";
 import { cn } from "@/lib/utils";
 import { setCustomerContactActive } from "../actions/set-customer-contact-active";
 import type { ContactFormOptions, CustomerContactView } from "../types";
@@ -16,7 +17,7 @@ import { TransferContactSheet } from "./transfer-contact-sheet";
 import { useAdminAction } from "./use-admin-action";
 
 type Props = {
-  customerId: string;
+  company: CompanyRef;
   contact: CustomerContactView;
   options: ContactFormOptions;
   canManage: boolean;
@@ -24,7 +25,7 @@ type Props = {
 };
 
 export function ContactRow({
-  customerId,
+  company,
   contact: c,
   options,
   canManage,
@@ -83,11 +84,11 @@ export function ContactRow({
             )}
           </div>
         </div>
-        {canShare && c.isActive && (
+        {canShare && c.isActive && company.kind === "CLIENTE" && (
           <ShareContactSheet
             contact={c}
             customers={options.customers}
-            currentCustomerId={customerId}
+            currentCustomerId={company.id}
             trigger={
               <Button
                 variant="ghost"
@@ -103,7 +104,7 @@ export function ContactRow({
           <TransferContactSheet
             contact={c}
             customers={options.customers}
-            currentCustomerId={customerId}
+            currentCustomerId={company.kind === "CLIENTE" ? company.id : null}
             trigger={
               <Button
                 variant="ghost"
@@ -117,7 +118,7 @@ export function ContactRow({
         )}
         {canManage && c.isActive && (
           <ContactSheet
-            customerId={customerId}
+            company={company}
             contact={c}
             options={options}
             canManage

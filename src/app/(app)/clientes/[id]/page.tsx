@@ -117,7 +117,7 @@ async function Customer({
         }
         contacts={
           <ContactsPanel
-            customerId={customer.id}
+            company={{ kind: "CLIENTE", id: customer.id }}
             contacts={customer.contacts}
             canManage={can.manageContacts}
             canShare={can.shareContacts}

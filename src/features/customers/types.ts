@@ -6,6 +6,7 @@ import type { CustomerContactView } from "@/features/admin/types";
 export type ContactFilters = {
   query: string;
   customerId: string | null;
+  supplierId: string | null;
   areaId: string | null;
   userId: string | null;
   onlyActive: boolean;
@@ -23,4 +24,17 @@ export type ContactPersonView = {
   personalEmail: string | null;
   personalPhone: string | null;
   positions: DirectoryContact[];
+};
+
+// Proveedor en la pestaña «Proveedores» de Clientes y su ficha de contactos (decisión 2026-11-30).
+export type SupplierRow = {
+  id: string;
+  name: string;
+  taxId: string | null;
+  isActive: boolean;
+  contactCount: number;
+};
+
+export type SupplierDetail = Omit<SupplierRow, "contactCount"> & {
+  contacts: CustomerContactView[];
 };

@@ -6,11 +6,15 @@
 "use client";
 
 import { useState } from "react";
-import { isSameCompany } from "@/domain/customers/contact-company";
+import {
+  type CompanyRef,
+  isSameCompany,
+} from "@/domain/customers/contact-company";
 import type { ContactMatch } from "@/domain/customers/contact-matching";
 import { findContactDuplicates } from "../actions/find-contact-duplicates";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
 import { upsertCustomerContact } from "../actions/upsert-customer-contact";
+import { companyInput } from "../contact-company-href";
 import { useAdminAction } from "./use-admin-action";
 
 export type ContactForm = {
@@ -27,14 +31,14 @@ export type ContactForm = {
 };
 
 type Options = {
-  customerId: string;
+  company: CompanyRef;
   contactId: string | null;
   canTransfer: boolean;
   onDone: () => void;
 };
 
 export function useContactSave({
-  customerId,
+  company,
   contactId,
   canTransfer,
   onDone,
@@ -68,7 +72,11 @@ export function useContactSave({
     }
     await finish(
       await run(() =>
-        upsertCustomerContact({ id: contactId, customerId, ...form }),
+        upsertCustomerContact({
+          id: contactId,
+          ...companyInput(company),
+          ...form,
+        }),
       ),
     );
   }
@@ -82,7 +90,7 @@ export function useContactSave({
       mode === "transfer" &&
       canTransfer &&
       match.isActive &&
-      !isSameCompany(match.company, "CLIENTE", customerId);
+      !isSameCompany(match.company, company.kind, company.id);
     await finish(
       await run(() =>
         moves
@@ -92,13 +100,13 @@ export function useContactSave({
               alsoCloseIds: (matches ?? [])
                 .filter((m) => m.personId === match.personId && m.isActive)
                 .map((m) => m.contactId),
-              customerId,
+              ...companyInput(company),
               reason: "",
               ...form,
             })
           : upsertCustomerContact({
               id: null,
-              customerId,
+              ...companyInput(company),
               personId: match.personId,
               ...form,
             }),
@@ -119,7 +127,7 @@ export function useContactSave({
       setMatches([]);
       setHiddenMatch(false);
       return run(() =>
-        upsertCustomerContact({ id: null, customerId, ...form }),
+        upsertCustomerContact({ id: null, ...companyInput(company), ...form }),
       ).then(finish);
     },
   };

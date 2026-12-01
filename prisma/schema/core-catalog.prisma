@@ -70,6 +70,11 @@ model Customer {
   acronym        String?      @map("sigla")
   email          String?      @map("correo")
   phone          String?      @map("telefono")
+  // Listas de correos y teléfonos (decisión 2026-12-01): [{ value, type, label, isPrimary }], validadas con
+  // contactPointsSchema. TRAMPA: mientras existan las columnas de un solo valor, el trigger
+  // core.sincronizar_lista_contacto las copia a la entrada principal (prisma/sql/core.sql).
+  emails         Json         @default("[]") @map("correos")
+  phones         Json         @default("[]") @map("telefonos")
   address        String?      @map("direccion")
   // POR QUÉ: texto libre de antes del catálogo de municipios; se muestra mientras no se elija un municipio.
   city           String?      @map("ciudad")
@@ -137,6 +142,8 @@ model CustomerBranch {
   address        String?  @map("direccion")
   municipalityId String?  @map("municipio_id") @db.Uuid
   phone          String?  @map("telefono")
+  // Lista de teléfonos (decisión 2026-12-01); la sincroniza el trigger core.sincronizar_lista_contacto.
+  phones         Json     @default("[]") @map("telefonos")
   latitude       Decimal? @map("latitud") @db.Decimal(9, 6)
   longitude      Decimal? @map("longitud") @db.Decimal(9, 6)
   isActive       Boolean  @default(true) @map("activa")
@@ -159,6 +166,10 @@ model ContactPerson {
   normalizedName String   @map("nombre_normalizado")
   personalEmail  String?  @map("correo_personal")
   personalPhone  String?  @map("telefono_personal")
+  // Listas personales (decisión 2026-12-01): solo para quien gestiona el catálogo, como el correo y el teléfono
+  // personales; las sincroniza el trigger core.sincronizar_lista_contacto.
+  personalEmails Json     @default("[]") @map("correos_personales")
+  personalPhones Json     @default("[]") @map("telefonos_personales")
   createdAt      DateTime @default(now()) @map("creado_en") @db.Timestamptz
 
   positions CustomerContact[]
@@ -183,6 +194,11 @@ model CustomerContact {
   position       String?   @map("cargo")
   email          String?   @map("correo")
   phone          String?   @map("telefono")
+  // Listas de correos y teléfonos (decisión 2026-12-01): [{ value, type, label, isPrimary }], validadas con
+  // contactPointsSchema. TRAMPA: mientras existan las columnas de un solo valor, el trigger
+  // core.sincronizar_lista_contacto las copia a la entrada principal (prisma/sql/core.sql).
+  emails         Json      @default("[]") @map("correos")
+  phones         Json      @default("[]") @map("telefonos")
   municipalityId String?   @map("municipio_id") @db.Uuid
   branchId       String?   @map("sucursal_id") @db.Uuid
   startedOn      DateTime? @map("desde") @db.Date

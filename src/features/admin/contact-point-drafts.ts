@@ -84,3 +84,11 @@ export function contactPointsText(points: readonly ContactPoint[]): string {
     .map((p) => p.value)
     .join(" · ");
 }
+
+// La principal de lo que se va a enviar (la marcada con valor o la primera con valor), para el aviso de duplicados.
+export function primaryInputValue(
+  points: readonly ContactPointInput[],
+): string | null {
+  const filled = points.filter((p) => p.value.trim());
+  return (filled.find((p) => p.isPrimary) ?? filled[0])?.value.trim() ?? null;
+}

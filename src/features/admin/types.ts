@@ -33,6 +33,9 @@ export type CustomerContactView = {
   position: string | null;
   email: string | null;
   phone: string | null;
+  // Listas de correos y teléfonos del puesto (decisión 2026-12-01); email y phone son su principal.
+  emails: ContactPoint[];
+  phones: ContactPoint[];
   municipalityId: string | null;
   municipalityLabel: string | null;
   branchId: string | null;

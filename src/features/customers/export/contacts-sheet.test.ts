@@ -11,6 +11,8 @@ const contact: DirectoryContact = {
   position: "Jefa de TI",
   email: "rosa@banco.bo",
   phone: "71234567",
+  emails: [],
+  phones: [],
   municipalityId: "m1",
   municipalityLabel: "Yacuiba (Tarija)",
   branchId: null,

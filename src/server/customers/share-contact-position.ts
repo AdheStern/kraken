@@ -1,7 +1,8 @@
 // src/server/customers/share-contact-position.ts
 // Comparte un contacto con otras empresas (decisión 2026-11-16): la misma persona abre un puesto en cada cliente
-// con su cargo, correo, teléfono, municipio y responsables; la sucursal no, porque es de cada empresa. Salta los
+// con su cargo, sus correos y teléfonos, municipio y responsables; la sucursal no, porque es de cada empresa. Salta los
 // clientes donde ya tiene un puesto activo.
+import type { Prisma } from "@/generated/prisma/client";
 import type { Tx } from "@/server/db";
 import { createContactPosition } from "./create-contact-position";
 
@@ -42,6 +43,8 @@ export async function shareContactPosition(tx: Tx, input: ShareInput) {
         position: source.position,
         email: source.email,
         phone: source.phone,
+        emails: source.emails as Prisma.InputJsonValue,
+        phones: source.phones as Prisma.InputJsonValue,
         municipalityId: source.municipalityId,
         startedOn: input.startedOn,
         areaIds,

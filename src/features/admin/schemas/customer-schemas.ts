@@ -12,11 +12,20 @@ const text = (max: number) =>
     .max(max)
     .transform((value) => value || null);
 
-const email = z
-  .string()
-  .trim()
-  .transform((value) => value || null)
-  .pipe(z.email("Escribe un correo válido.").nullable());
+// TRAMPA: las columnas de un solo valor siguen con la principal de cada lista hasta que se borren (decisión
+// 2026-12-01); el resto de Kraken todavía las lee.
+export function withPrimaryColumns<
+  T extends {
+    emails: Parameters<typeof primaryValue>[0];
+    phones: Parameters<typeof primaryValue>[0];
+  },
+>(value: T) {
+  return {
+    ...value,
+    email: primaryValue(value.emails),
+    phone: primaryValue(value.phones),
+  };
+}
 
 export const customerSchema = z
   .object({
@@ -47,12 +56,7 @@ export const customerSchema = z
       .nullable(),
     municipalityId: z.uuid().nullable(),
   })
-  // TRAMPA: las columnas de un solo valor siguen con la principal hasta que se borren (decisión 2026-12-01).
-  .transform((c) => ({
-    ...c,
-    email: primaryValue(c.emails),
-    phone: primaryValue(c.phones),
-  }));
+  .transform(withPrimaryColumns);
 
 export type CustomerInput = z.input<typeof customerSchema>;
 
@@ -66,8 +70,9 @@ export const customerContactFields = z.object({
   personId: z.uuid().nullable().optional(),
   name: z.string().trim().min(2, "Escribe el nombre del contacto.").max(120),
   position: text(80),
-  email,
-  phone: text(40),
+  // Correos y teléfonos corporativos del puesto (decisión 2026-12-01).
+  emails: contactPointsSchema("EMAIL"),
+  phones: contactPointsSchema("PHONE"),
   municipalityId: z.uuid().nullable().optional(),
   branchId: z.uuid().nullable().optional(),
   areaIds: z.array(z.uuid()).max(20).optional(),
@@ -97,7 +102,8 @@ export function checkContactCompany(
     });
 }
 
-export const customerContactSchema =
-  customerContactFields.superRefine(checkContactCompany);
+export const customerContactSchema = customerContactFields
+  .superRefine(checkContactCompany)
+  .transform(withPrimaryColumns);
 
 export type CustomerContactInput = z.input<typeof customerContactSchema>;

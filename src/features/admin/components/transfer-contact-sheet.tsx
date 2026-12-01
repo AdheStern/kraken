@@ -1,6 +1,6 @@
 // src/features/admin/components/transfer-contact-sheet.tsx
 // «Transferir a otra empresa»: la persona deja este cliente (hoy, con el motivo) y empieza en otro con su nuevo
-// cargo, correo y teléfono; sus áreas, responsables y municipio pasan igual (decisión 2026-11-06). Si era contacto de
+// cargo, correos y teléfonos (listas, decisión 2026-12-01); sus áreas, responsables y municipio pasan igual (decisión 2026-11-06). Si era contacto de
 // otras empresas, deja también las marcadas, todas por defecto (decisión 2026-11-16).
 "use client";
 
@@ -8,7 +8,6 @@ import { LoaderCircle } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { FormField } from "@/components/forms/form-field";
-import { PhoneField } from "@/components/forms/phone-field";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,7 +20,12 @@ import {
 } from "@/components/ui/sheet";
 import { isSameCompany } from "@/domain/customers/contact-company";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
+import {
+  fromContactPointDrafts,
+  toContactPointDrafts,
+} from "../contact-point-drafts";
 import type { ContactFormOptions, CustomerContactView } from "../types";
+import { ContactPointsField } from "./contact-points-field";
 import { LabeledInput } from "./labeled-input";
 import { SiblingPositionsField } from "./sibling-positions-field";
 import { useAdminAction } from "./use-admin-action";
@@ -33,11 +37,6 @@ type Props = {
   currentCustomerId: string | null;
   trigger: ReactElement;
 };
-
-const FIELDS = [
-  ["position", "Nuevo cargo"],
-  ["email", "Nuevo correo"],
-] as const;
 
 export function TransferContactSheet({
   contact,
@@ -53,10 +52,14 @@ export function TransferContactSheet({
   );
   const [draft, setDraft] = useState({
     position: contact.position ?? "",
-    email: contact.email ?? "",
-    phone: contact.phone ?? "",
     reason: "",
   });
+  const [emails, setEmails] = useState(() =>
+    toContactPointDrafts(contact.emails),
+  );
+  const [phones, setPhones] = useState(() =>
+    toContactPointDrafts(contact.phones),
+  );
 
   async function transfer() {
     if (!customerId) return;
@@ -69,6 +72,8 @@ export function TransferContactSheet({
         municipalityId: contact.municipalityId,
         areaIds: contact.areaIds,
         userIds: contact.userIds,
+        emails: fromContactPointDrafts(emails),
+        phones: fromContactPointDrafts(phones),
         ...draft,
       }),
     );
@@ -106,18 +111,21 @@ export function TransferContactSheet({
               placeholder="Nombre o NIT"
             />
           </FormField>
-          {FIELDS.map(([key, label]) => (
-            <LabeledInput
-              key={key}
-              label={label}
-              value={draft[key]}
-              onChange={(value) => setDraft({ ...draft, [key]: value })}
-            />
-          ))}
-          <PhoneField
-            label="Nuevo teléfono"
-            value={draft.phone}
-            onChange={(phone) => setDraft({ ...draft, phone })}
+          <LabeledInput
+            label="Nuevo cargo"
+            value={draft.position}
+            onChange={(position) => setDraft({ ...draft, position })}
+          />
+          <ContactPointsField
+            channel="EMAIL"
+            rows={emails}
+            onChange={setEmails}
+            className="sm:col-span-2"
+          />
+          <ContactPointsField
+            channel="PHONE"
+            rows={phones}
+            onChange={setPhones}
             className="sm:col-span-2"
           />
           <LabeledInput

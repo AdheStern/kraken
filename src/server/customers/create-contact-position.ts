@@ -2,6 +2,7 @@
 // Da de alta un puesto de contacto en un cliente o en un proveedor (decisión 2026-11-30): con una persona ya
 // existente (agregarle un puesto o transferirla) o creando la persona nueva con su nombre normalizado (2026-11-06).
 import { normalizeContactName } from "@/domain/customers/contact-normalize";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Tx } from "@/server/db";
 
 // REGLA: exactamente uno de customerId y supplierId (CHECK cliente_contacto_empresa_ck); la sucursal es de clientes.
@@ -14,6 +15,9 @@ export type NewPosition = {
   position?: string | null;
   email?: string | null;
   phone?: string | null;
+  // Listas de correos y teléfonos (decisión 2026-12-01); email y phone llevan su principal.
+  emails?: Prisma.InputJsonValue;
+  phones?: Prisma.InputJsonValue;
   municipalityId?: string | null;
   branchId?: string | null;
   startedOn?: Date | null;

@@ -9,6 +9,9 @@ test.use({ storageState: storageFor("administracion") });
 test.describe.configure({ mode: "serial" });
 
 const STAMP = Date.now();
+// POR QUÉ: un número por corrida; con uno fijo, el aviso de duplicados por teléfono salta en cada reintento.
+const AR_DIGITS = String(STAMP).slice(-8);
+const AR_NATIONAL = `11 ${AR_DIGITS.slice(0, 4)} ${AR_DIGITS.slice(4)}`;
 const EMAIL = `mario.${STAMP}@empresa.bo`;
 let origin = "";
 
@@ -27,7 +30,7 @@ async function addContact(page: Page, url: string) {
   await dialog
     .getByRole("textbox", { name: "Nombre" })
     .fill(`Mario Vargas ${STAMP}`);
-  await dialog.getByRole("textbox", { name: "Correo" }).fill(EMAIL);
+  await dialog.getByRole("textbox", { name: "Correo 1" }).fill(EMAIL);
   await dialog.getByRole("button", { name: "Agregar contacto" }).click();
   return dialog;
 }
@@ -65,8 +68,8 @@ test("el teléfono lleva su país y se separa en bloques al escribir", async ({
   await dialog
     .getByRole("textbox", { name: "Nombre" })
     .fill(`Ana Rojas ${STAMP}`);
-  const phone = dialog.getByRole("textbox", { name: "Teléfono" });
-  const country = dialog.getByRole("combobox", { name: "País de teléfono" });
+  const phone = dialog.getByRole("textbox", { name: "Teléfono 1" });
+  const country = dialog.getByRole("combobox", { name: "País de teléfono 1" });
   await expect(country).toHaveValue("🇧🇴 +591");
   await phone.pressSequentially("71234567");
   await expect(phone).toHaveValue("7123 4567");
@@ -74,12 +77,12 @@ test("el teléfono lleva su país y se separa en bloques al escribir", async ({
   await country.fill("Perú");
   await page.getByRole("option", { name: /Perú/ }).click();
   await expect(country).toHaveValue("🇵🇪 +51");
-  await phone.fill("+54 11 1234 5678");
+  await phone.fill(`+54 ${AR_NATIONAL}`);
   await expect(country).toHaveValue("🇦🇷 +54");
-  await expect(phone).toHaveValue("11 1234 5678");
+  await expect(phone).toHaveValue(AR_NATIONAL);
   await dialog.getByRole("button", { name: "Agregar contacto" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByText("+54 11 1234 5678")).toBeVisible();
+  await expect(page.getByText(`+54 ${AR_NATIONAL}`)).toBeVisible();
 });
 
 test("el directorio encuentra al contacto, muestra su historial y exporta a Excel", async ({

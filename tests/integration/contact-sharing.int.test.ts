@@ -171,8 +171,11 @@ describe("mismos datos en todas las empresas", () => {
       customerId: w.bank.id,
       name: w.source.name,
       position: "Jefa de TI",
-      email: "nueva@bisa.test",
-      phone: "70000001",
+      emails: [
+        { value: "nueva@bisa.test", isPrimary: true },
+        { value: "rosa.personal@bisa.test" },
+      ],
+      phones: [{ value: "70000001" }],
       syncContactIds: [insurer.id, stranger.id],
     });
     expect(saved).toMatchObject({ ok: true });
@@ -184,6 +187,9 @@ describe("mismos datos en todas las empresas", () => {
       email: "nueva@bisa.test",
       phone: "70000001",
     });
+    expect(
+      (byId.get(insurer.id)?.emails as { value: string }[]).map((e) => e.value),
+    ).toEqual(["nueva@bisa.test", "rosa.personal@bisa.test"]);
     expect(byId.get(life.id)?.email).toBe(w.source.email);
     expect(byId.get(stranger.id)?.email).toBe("otra@test.bo");
   });

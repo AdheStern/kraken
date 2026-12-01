@@ -49,8 +49,8 @@ describe("contactos en la ficha del proveedor", () => {
       supplierId: supplier.id,
       name: `Ejecutivo Cuenta ${s}`,
       position: "KAM",
-      email: "",
-      phone: "",
+      emails: [],
+      phones: [],
     });
     expect(created.ok).toBe(true);
     await db.$transaction((tx) =>
@@ -84,8 +84,8 @@ describe("contactos en la ficha del proveedor", () => {
       id: null,
       name: `Nadie ${s}`,
       position: "",
-      email: "",
-      phone: "",
+      emails: [],
+      phones: [],
     };
     const cases = [
       { ...base },
@@ -111,8 +111,8 @@ describe("contactos en la ficha del proveedor", () => {
       fromContactId: from.id,
       supplierId: supplier.id,
       name: from.name,
-      email: "",
-      phone: "",
+      emails: [],
+      phones: [],
       position: "",
       reason: "",
     });

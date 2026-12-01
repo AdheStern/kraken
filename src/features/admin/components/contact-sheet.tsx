@@ -1,6 +1,6 @@
 // src/features/admin/components/contact-sheet.tsx
-// Alta o edición del puesto de un contacto: nombre, cargo, correo, teléfono, municipio, sucursal, áreas de DIMA
-// con las que trata y quiénes de DIMA lo atienden (decisión 2026-11-06).
+// Alta o edición del puesto de un contacto: nombre, cargo, correos y teléfonos (listas, decisión 2026-12-01),
+// municipio, sucursal, áreas de DIMA con las que trata y quiénes de DIMA lo atienden (decisión 2026-11-06).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
@@ -8,7 +8,6 @@ import { type ReactElement, useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { CatalogMultiCombobox } from "@/components/forms/catalog-multi-combobox";
 import { FormField } from "@/components/forms/form-field";
-import { PhoneField } from "@/components/forms/phone-field";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -19,7 +18,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import type { CompanyRef } from "@/domain/customers/contact-company";
+import { fromContactPointDrafts } from "../contact-point-drafts";
 import type { ContactFormOptions, CustomerContactView } from "../types";
+import { contactFormDefaults } from "./contact-form-defaults";
+import { ContactPointsField } from "./contact-points-field";
 import { DuplicateMatches } from "./duplicate-matches";
 import { LabeledInput } from "./labeled-input";
 import { SiblingPositionsField } from "./sibling-positions-field";
@@ -36,7 +38,6 @@ type Props = {
 const TEXT = [
   ["name", "Nombre"],
   ["position", "Cargo"],
-  ["email", "Correo"],
 ] as const;
 
 export function ContactSheet({
@@ -47,21 +48,11 @@ export function ContactSheet({
   trigger,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState({
-    name: contact?.name ?? "",
-    position: contact?.position ?? "",
-    email: contact?.email ?? "",
-    phone: contact?.phone ?? "",
-  });
-  const [links, setLinks] = useState({
-    municipalityId: contact?.municipalityId ?? null,
-    branchId: contact?.branchId ?? null,
-    areaIds: contact?.areaIds ?? [],
-    userIds: contact?.userIds ?? [],
-    syncContactIds: (contact?.otherActive ?? [])
-      .filter((s) => s.email === contact?.email && s.phone === contact?.phone)
-      .map((s) => s.contactId),
-  });
+  const defaults = contactFormDefaults(contact);
+  const [text, setText] = useState(defaults.text);
+  const [links, setLinks] = useState(defaults.links);
+  const [emails, setEmails] = useState(defaults.emails);
+  const [phones, setPhones] = useState(defaults.phones);
 
   const saving = useContactSave({
     company,
@@ -70,7 +61,12 @@ export function ContactSheet({
     onDone: () => setOpen(false),
   });
   const { isPending, error, matches, mustChoose, save } = saving;
-  const form = { ...text, ...links };
+  const form = {
+    ...text,
+    ...links,
+    emails: fromContactPointDrafts(emails),
+    phones: fromContactPointDrafts(phones),
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -93,16 +89,19 @@ export function ContactSheet({
             <LabeledInput
               key={key}
               label={label}
-              type={key === "email" ? "email" : undefined}
               value={text[key]}
               onChange={(value) => setText({ ...text, [key]: value })}
             />
           ))}
-          <PhoneField
-            label="Teléfono"
-            value={text.phone}
-            onChange={(phone) => setText({ ...text, phone })}
-          />
+          {(["EMAIL", "PHONE"] as const).map((channel) => (
+            <ContactPointsField
+              key={channel}
+              channel={channel}
+              rows={channel === "EMAIL" ? emails : phones}
+              onChange={channel === "EMAIL" ? setEmails : setPhones}
+              className="sm:col-span-2"
+            />
+          ))}
           <FormField label="Municipio" htmlFor="contact-municipality">
             <CatalogCombobox
               id="contact-municipality"

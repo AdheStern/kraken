@@ -5,6 +5,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
+import { parseStoredContactPoints } from "../schemas/contact-points-schema";
 import type { ContactSibling, CustomerContactView } from "../types";
 import { COMPANY_ORDER, COMPANY_SELECT, toCompany } from "./contact-company";
 
@@ -15,6 +16,8 @@ export const CONTACT_SELECT = {
   position: true,
   email: true,
   phone: true,
+  emails: true,
+  phones: true,
   municipalityId: true,
   branchId: true,
   startedOn: true,
@@ -46,6 +49,8 @@ export function toContactView(
     position: row.position,
     email: row.email,
     phone: row.phone,
+    emails: parseStoredContactPoints(row.emails, "EMAIL"),
+    phones: parseStoredContactPoints(row.phones, "PHONE"),
     municipalityId: row.municipalityId,
     municipalityLabel: row.municipality
       ? `${row.municipality.name} (${row.municipality.department.name})`

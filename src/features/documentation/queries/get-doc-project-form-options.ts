@@ -3,6 +3,7 @@
 // personas (AGENTS.md §2.10).
 // LIMITACIÓN: sin alcance por usuario; son catálogos que cualquier usuario con rol elige en el formulario.
 
+import { toSortedValues } from "@/features/admin/queries/contact-point-values";
 import { customerHint } from "@/lib/customer-hint";
 import { prisma } from "@/server/db";
 import type { DocProjectFormOptions } from "../types";
@@ -43,6 +44,8 @@ export async function getDocProjectFormOptions(): Promise<DocProjectFormOptions>
               name: c.name,
               email: c.email ?? "",
               phone: c.phone ?? "",
+              emails: toSortedValues(c.emails, "EMAIL"),
+              phones: toSortedValues(c.phones, "PHONE"),
             },
           ]
         : [],

@@ -17,6 +17,9 @@ export type DocContactOption = CatalogOption & {
   name: string;
   email: string;
   phone: string;
+  // Todos sus correos y teléfonos, el principal primero (listas, decisión 2026-12-01).
+  emails: string[];
+  phones: string[];
 };
 
 export type DocProjectFormOptions = {

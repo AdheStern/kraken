@@ -13,6 +13,7 @@ import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { CatalogMultiCombobox } from "@/components/forms/catalog-multi-combobox";
 import { FormField } from "@/components/forms/form-field";
 import { PhoneField } from "@/components/forms/phone-field";
+import { ValueChoices } from "@/components/forms/value-choices";
 import { Input } from "@/components/ui/input";
 import type { DocProjectInput } from "../schemas/doc-project-schema";
 import type { DocProjectFormOptions } from "../types";
@@ -29,6 +30,10 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
   // TRAMPA: con el React Compiler, form.watch() no vuelve a renderizar; useWatch sí.
   const customerId = useWatch({ control: form.control, name: "customerId" });
   const contacts = options.contacts.filter((c) => c.customerId === customerId);
+  const contactId = useWatch({ control: form.control, name: "contactId" });
+  const email = useWatch({ control: form.control, name: "contactEmail" });
+  const phone = useWatch({ control: form.control, name: "contactPhone" });
+  const chosen = contacts.find((c) => c.id === contactId);
 
   function pickContact(contactId: string | null) {
     form.setValue("contactId", contactId);
@@ -153,6 +158,11 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
           type="email"
           {...form.register("contactEmail")}
         />
+        <ValueChoices
+          values={chosen?.emails ?? []}
+          current={email ?? ""}
+          onPick={(value) => form.setValue("contactEmail", value)}
+        />
       </FormField>
       <Controller
         control={form.control}
@@ -163,6 +173,13 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
             label="Teléfono"
             value={field.value ?? ""}
             onChange={field.onChange}
+            footer={
+              <ValueChoices
+                values={chosen?.phones ?? []}
+                current={phone ?? ""}
+                onPick={field.onChange}
+              />
+            }
           />
         )}
       />

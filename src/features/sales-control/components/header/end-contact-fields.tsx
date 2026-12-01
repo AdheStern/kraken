@@ -12,6 +12,7 @@ import {
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { FormField } from "@/components/forms/form-field";
 import { PhoneField } from "@/components/forms/phone-field";
+import { ValueChoices } from "@/components/forms/value-choices";
 import { Input } from "@/components/ui/input";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
 import type { CvContactOption } from "../../types";
@@ -33,6 +34,11 @@ export function EndContactFields({
   const { register, setValue, control } = form;
   const { errors } = useFormState({ control: form.control });
   const name = useWatch({ control, name: "endContactName" });
+  const email = useWatch({ control, name: "endContactEmail" }) ?? "";
+  const phone = useWatch({ control, name: "endContactPhone" }) ?? "";
+  const choose =
+    (field: "endContactEmail" | "endContactPhone") => (value: string) =>
+      setValue(field, value, { shouldDirty: true });
   // POR QUÉ: la versión guarda la copia del contacto, no su id; el elegido se reconoce por el nombre.
   const chosen = contacts.find((c) => c.name === name.trim()) ?? null;
 
@@ -98,6 +104,12 @@ export function EndContactFields({
           disabled={disabled}
           {...register("endContactEmail")}
         />
+        <ValueChoices
+          values={chosen?.emails ?? []}
+          current={email}
+          onPick={choose("endContactEmail")}
+          disabled={disabled}
+        />
       </FormField>
       <Controller
         control={form.control}
@@ -110,6 +122,14 @@ export function EndContactFields({
             onChange={field.onChange}
             disabled={disabled}
             error={errors.endContactPhone?.message}
+            footer={
+              <ValueChoices
+                values={chosen?.phones ?? []}
+                current={phone}
+                onPick={choose("endContactPhone")}
+                disabled={disabled}
+              />
+            }
           />
         )}
       />

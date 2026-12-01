@@ -12,6 +12,9 @@ export type CvContactOption = Option & {
   name: string;
   email: string;
   phone: string;
+  // Todos sus correos y teléfonos, el principal primero (listas, decisión 2026-12-01).
+  emails: string[];
+  phones: string[];
   // Dirección de su sucursal; vacía si no tiene (el CV usa entonces la dirección general del cliente).
   address: string;
 };

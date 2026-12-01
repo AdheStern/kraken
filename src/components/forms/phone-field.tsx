@@ -3,7 +3,7 @@
 // o pegar. Entrega el valor listo para guardar: «+591 7123 4567» (formato en src/domain/customers/phone-format).
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { FormField } from "@/components/forms/form-field";
 import { Input } from "@/components/ui/input";
@@ -34,6 +34,8 @@ type Props = {
   error?: string;
   hideLabel?: boolean;
   className?: string;
+  // Bajo el número, antes del error o la ayuda (p. ej. los otros teléfonos del contacto elegido).
+  footer?: ReactNode;
 };
 
 export function PhoneField({ label, value, onChange, ...props }: Props) {
@@ -120,6 +122,7 @@ export function PhoneField({ label, value, onChange, ...props }: Props) {
           }
         />
       </div>
+      {props.footer}
     </FormField>
   );
 }

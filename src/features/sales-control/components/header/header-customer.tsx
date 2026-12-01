@@ -13,6 +13,7 @@ import {
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { FormField } from "@/components/forms/form-field";
 import { PhoneField } from "@/components/forms/phone-field";
+import { ValueChoices } from "@/components/forms/value-choices";
 import { Input } from "@/components/ui/input";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
 import type { CvContactOption } from "../../types";
@@ -37,6 +38,10 @@ export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
   const { errors } = useFormState({ control: form.control });
   const { control, register, setValue } = form;
   const contactName = useWatch({ control, name: "contactName" });
+  const email = useWatch({ control, name: "contactEmail" }) ?? "";
+  const phone = useWatch({ control, name: "contactPhone" }) ?? "";
+  const pick = (field: "contactEmail" | "contactPhone") => (value: string) =>
+    setValue(field, value, { shouldDirty: true });
   // POR QUÉ: la versión guarda la copia del contacto, no su id; el elegido se reconoce por el nombre.
   const chosen = contacts.find((c) => c.name === contactName.trim()) ?? null;
 
@@ -111,6 +116,12 @@ export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
           disabled={disabled}
           {...register("contactEmail")}
         />
+        <ValueChoices
+          values={chosen?.emails ?? []}
+          current={email}
+          onPick={pick("contactEmail")}
+          disabled={disabled}
+        />
       </FormField>
       <Controller
         control={control}
@@ -123,6 +134,14 @@ export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
             onChange={field.onChange}
             disabled={disabled}
             error={errors.contactPhone?.message}
+            footer={
+              <ValueChoices
+                values={chosen?.phones ?? []}
+                current={phone}
+                onPick={pick("contactPhone")}
+                disabled={disabled}
+              />
+            }
           />
         )}
       />

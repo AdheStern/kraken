@@ -1,11 +1,14 @@
 // src/features/admin/queries/contact-point-values.ts
-// Correos y teléfonos de un puesto como texto plano para el aviso de duplicados (decisión 2026-12-01): los valores
-// de sus listas guardadas y los escritos en el formulario, normalizados para comparar.
+// Correos y teléfonos de un puesto como texto plano (decisión 2026-12-01): para el aviso de duplicados, los valores
+// de sus listas guardadas y los escritos, normalizados; para el CV y la documentación, la principal primero.
 import {
   normalizeEmail,
   normalizePhone,
 } from "@/domain/customers/contact-normalize";
-import { parseStoredContactPoints } from "../schemas/contact-points-schema";
+import {
+  type ContactChannel,
+  parseStoredContactPoints,
+} from "../schemas/contact-points-schema";
 
 export function toPointValues(row: { emails: unknown; phones: unknown }): {
   emails: string[];
@@ -25,4 +28,15 @@ export function toSearchPoints(input: {
     emails: input.emails.flatMap((e) => normalizeEmail(e) ?? []),
     phones: input.phones.flatMap((p) => normalizePhone(p) ?? []),
   };
+}
+
+// Los valores de una lista guardada con la principal primero: lo que ofrecen el CV y la documentación al elegir un
+// contacto (decisión 2026-12-01).
+export function toSortedValues(
+  json: unknown,
+  channel: ContactChannel,
+): string[] {
+  return parseStoredContactPoints(json, channel)
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+    .map((p) => p.value);
 }

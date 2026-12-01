@@ -51,8 +51,9 @@ describe("listas de correos y teléfonos del cliente", () => {
     const row = await db.customer.findUniqueOrThrow({
       where: { id: saved.data.id },
     });
-    expect(row.email).toBe("facturas@cliente.bo");
-    expect(row.phone).toBe("+591 2 244 0011");
+    expect(row.phones).toEqual([
+      { value: "+591 2 244 0011", type: null, label: null, isPrimary: true },
+    ]);
     const detail = await getCustomer(sessionUser, saved.data.id);
     expect(detail?.emails.map((e) => [e.value, e.isPrimary])).toEqual([
       ["ventas@cliente.bo", false],
@@ -81,6 +82,8 @@ describe("listas de correos y teléfonos del cliente", () => {
     const stored = await db.customerBranch.findFirstOrThrow({
       where: { customerId: saved.data.id },
     });
-    expect(stored.phone).toBe("+591 3 333 4444");
+    expect((stored.phones as { value: string }[])[0].value).toBe(
+      "+591 3 333 4444",
+    );
   });
 });

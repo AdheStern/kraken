@@ -41,8 +41,6 @@ export async function shareContactPosition(tx: Tx, input: ShareInput) {
         personId: source.personId,
         name: source.name,
         position: source.position,
-        email: source.email,
-        phone: source.phone,
         emails: source.emails as Prisma.InputJsonValue,
         phones: source.phones as Prisma.InputJsonValue,
         municipalityId: source.municipalityId,

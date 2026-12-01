@@ -53,8 +53,14 @@ describe("datos personales de la persona de contacto", () => {
     const row = await db.contactPerson.findUniqueOrThrow({
       where: { id: position.personId },
     });
-    expect(row.personalEmail).toBe("luis@gmail.com");
-    expect(row.personalPhone).toBe("+591 7000 0002");
+    expect(row.personalEmails).toEqual([
+      {
+        value: "luis@gmail.com",
+        type: "PERSONAL",
+        label: null,
+        isPrimary: true,
+      },
+    ]);
     const view = await getContactPerson(sessionUser, position.personId);
     expect(view?.personalPhones.map((p) => p.value)).toEqual([
       "+591 7000 0001",
@@ -79,7 +85,9 @@ describe("datos personales de la persona de contacto", () => {
     expect(denied).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
     await db.contactPerson.update({
       where: { id: position.personId },
-      data: { personalEmail: "oculto@gmail.com" },
+      data: {
+        personalEmails: [{ value: "oculto@gmail.com", isPrimary: true }],
+      },
     });
     const view = await getContactPerson(sessionUser, position.personId);
     expect(view?.personalEmails).toEqual([]);

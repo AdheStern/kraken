@@ -31,7 +31,7 @@ async function newCustomer() {
       name: `Nuevo ${Date.now()}-${Math.random()}`,
       taxId: "999",
       address: "Av. Nueva 9",
-      email: "compras@nuevo.bo",
+      emails: [{ value: "compras@nuevo.bo", isPrimary: true }],
     },
   });
 }

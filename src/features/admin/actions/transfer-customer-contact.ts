@@ -20,7 +20,6 @@ import { guardCustomers } from "../customer-guard";
 import {
   checkContactCompany,
   customerContactFields,
-  withPrimaryColumns,
 } from "../schemas/customer-schemas";
 
 const schema = customerContactFields
@@ -30,8 +29,7 @@ const schema = customerContactFields
     alsoCloseIds: z.array(z.uuid()).max(30).default([]),
     reason: z.string().trim().max(200),
   })
-  .superRefine(checkContactCompany)
-  .transform(withPrimaryColumns);
+  .superRefine(checkContactCompany);
 
 export async function transferCustomerContact(
   input: z.input<typeof schema>,

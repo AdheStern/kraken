@@ -2,6 +2,7 @@
 // Copia de los datos del cliente y del cliente final que se congela en cada versión, con el contacto de cada uno:
 // el del cliente final administra soporte y licencias (AGENTS.md §2.1, Snapshot, decisión 2026-11-16).
 import { z } from "zod";
+import { primaryContactPoint } from "@/server/customers/primary-contact-point";
 
 const partySchema = z.object({
   name: z.string(),
@@ -22,11 +23,12 @@ export const customerSnapshotSchema = z.object({
 export type CustomerParty = z.infer<typeof partySchema>;
 export type CustomerSnapshot = z.infer<typeof customerSnapshotSchema>;
 
+// POR QUÉ: el correo y el teléfono del cliente son la principal de sus listas (decisión 2026-12-01).
 type CatalogCustomer = {
   name: string;
   taxId: string | null;
-  email: string | null;
-  phone: string | null;
+  emails: unknown;
+  phones: unknown;
   address: string | null;
   city: string | null;
   country: string | null;
@@ -47,8 +49,8 @@ export function toCustomerParty(
     name: customer.name,
     taxId: customer.taxId,
     contactName: contact.name || null,
-    email: contact.email || customer.email,
-    phone: contact.phone || customer.phone,
+    email: contact.email || primaryContactPoint(customer.emails),
+    phone: contact.phone || primaryContactPoint(customer.phones),
     address: contact.address || customer.address,
     city: customer.city,
     country: customer.country,

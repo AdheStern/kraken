@@ -33,7 +33,7 @@ describe("createContactPosition", () => {
       createContactPosition(tx, {
         customerId: a.id,
         name: "  José   PÉREZ ",
-        email: "jose@banco.bo",
+        emails: [{ value: "jose@banco.bo", isPrimary: true }],
         areaIds: [area.id],
         userIds: [seller.id],
       }),

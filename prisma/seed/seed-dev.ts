@@ -64,8 +64,14 @@ async function seedDevCatalogs(tx: Tx) {
     const contacts = data.CUSTOMER_CONTACTS[customer.name] ?? [];
     if (await tx.customerContact.count({ where: { customerId: found.id } }))
       continue;
-    for (const contact of contacts)
-      await createContactPosition(tx, { ...contact, customerId: found.id });
+    for (const { email, phone, ...contact } of contacts)
+      await createContactPosition(tx, {
+        ...contact,
+        // Listas de correos y teléfonos (decisión 2026-12-01).
+        emails: [{ value: email, type: null, label: null, isPrimary: true }],
+        phones: [{ value: phone, type: null, label: null, isPrimary: true }],
+        customerId: found.id,
+      });
   }
   await seedProducts(tx);
 }

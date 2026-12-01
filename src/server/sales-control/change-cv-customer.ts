@@ -3,6 +3,7 @@
 // versiones y sus bolsas de horas pasan al cliente nuevo. Se rechaza si alguna bolsa ya la usa un ticket.
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import { recordAudit } from "@/server/audit/record-audit";
+import { primaryContactPoint } from "@/server/customers/primary-contact-point";
 import type { Tx } from "@/server/db";
 
 export type ChangeCvCustomerInput = {
@@ -107,8 +108,8 @@ async function rewriteVersions(
     name: customer.name,
     taxId: customer.taxId,
     contactName: null,
-    email: customer.email,
-    phone: customer.phone,
+    email: primaryContactPoint(customer.emails),
+    phone: primaryContactPoint(customer.phones),
     address: customer.address,
     city: customer.city,
     country: customer.country,

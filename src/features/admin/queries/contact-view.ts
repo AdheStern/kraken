@@ -5,7 +5,11 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
-import { parseStoredContactPoints } from "../schemas/contact-points-schema";
+import { primaryContactPoint } from "@/server/customers/primary-contact-point";
+import {
+  parseStoredContactPoints,
+  primaryValue,
+} from "../schemas/contact-points-schema";
 import type { ContactSibling, CustomerContactView } from "../types";
 import { COMPANY_ORDER, COMPANY_SELECT, toCompany } from "./contact-company";
 
@@ -14,8 +18,6 @@ export const CONTACT_SELECT = {
   personId: true,
   name: true,
   position: true,
-  email: true,
-  phone: true,
   emails: true,
   phones: true,
   municipalityId: true,
@@ -42,15 +44,17 @@ export function toContactView(
   row: Row,
   otherActive: ContactSibling[] = [],
 ): CustomerContactView {
+  const emails = parseStoredContactPoints(row.emails, "EMAIL");
+  const phones = parseStoredContactPoints(row.phones, "PHONE");
   return {
     id: row.id,
     personId: row.personId,
     name: row.name,
     position: row.position,
-    email: row.email,
-    phone: row.phone,
-    emails: parseStoredContactPoints(row.emails, "EMAIL"),
-    phones: parseStoredContactPoints(row.phones, "PHONE"),
+    email: primaryValue(emails),
+    phone: primaryValue(phones),
+    emails,
+    phones,
     municipalityId: row.municipalityId,
     municipalityLabel: row.municipality
       ? `${row.municipality.name} (${row.municipality.department.name})`
@@ -77,7 +81,7 @@ export function siblingSelect(user: SessionUser) {
         positions: {
           where: { AND: [{ isActive: true }, scopeContactQuery(user)] },
           orderBy: COMPANY_ORDER,
-          select: { id: true, email: true, phone: true, ...COMPANY_SELECT },
+          select: { id: true, emails: true, phones: true, ...COMPANY_SELECT },
         },
       },
     },
@@ -94,8 +98,8 @@ export function toSiblings(row: SiblingRow & { id: string }): ContactSibling[] {
     .map((p) => ({
       contactId: p.id,
       company: toCompany(p),
-      email: p.email,
-      phone: p.phone,
+      email: primaryContactPoint(p.emails),
+      phone: primaryContactPoint(p.phones),
     }));
 }
 

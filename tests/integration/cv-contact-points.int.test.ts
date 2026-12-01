@@ -31,9 +31,7 @@ describe("opciones de contacto del CV", () => {
       createContactPosition(tx, {
         customerId: customer.id,
         name: `Eva ${s}`,
-        email: "eva.facturas@x.bo",
         emails: [point("eva@x.bo"), point("eva.facturas@x.bo", true)],
-        phone: "+591 7000 0001",
         phones: [point("+591 7000 0001", true)],
       }),
     );

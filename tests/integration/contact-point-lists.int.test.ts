@@ -1,7 +1,8 @@
 // tests/integration/contact-point-lists.int.test.ts
-// Listas de correos y teléfonos (decisión 2026-12-01): mientras conviven con las columnas de un solo valor, el
-// trigger core.sincronizar_lista_contacto copia a la entrada principal lo que cambia en la columna (la versión
-// anterior de la app), sin pisar la lista cuando la app la escribe ella misma. Ningún dato se pierde.
+// Listas de correos y teléfonos (decisión 2026-12-01): mientras existan las columnas de un solo valor, el trigger
+// core.sincronizar_lista_contacto copia a la entrada principal lo que cambia en la columna (la versión anterior de la
+// app durante el despliegue), sin pisar la lista cuando la app la escribe. Las columnas están fuera del cliente de
+// Prisma (@ignore), así que se escriben con SQL.
 import { afterAll, describe, expect, it } from "vitest";
 import { createTestPrisma } from "./test-db";
 
@@ -14,20 +15,13 @@ const stamp = () => String(Math.floor(Math.random() * 900_000) + 100_000);
 const summary = (points: unknown) =>
   (points as Point[]).map((p) => `${p.value}${p.isPrimary ? "*" : ""}`);
 
-describe("sincronización de la columna de un valor con su lista", () => {
-  it("al crear con la columna, la lista nace con ese valor como principal", async () => {
-    const customer = await db.customer.create({
-      data: {
-        name: `Lista ${stamp()}`,
-        email: "info@banco.bo",
-        phone: "+591 2 244 0011",
-      },
-    });
-    expect(summary(customer.emails)).toEqual(["info@banco.bo*"]);
-    expect(summary(customer.phones)).toEqual(["+591 2 244 0011*"]);
-  });
+async function setPhone(id: string, phone: string | null) {
+  await db.$executeRaw`UPDATE core.cliente SET telefono = ${phone} WHERE id = ${id}::uuid`;
+  return db.customer.findUniqueOrThrow({ where: { id } });
+}
 
-  it("cambiar la columna reemplaza la principal y conserva las demás", async () => {
+describe("sincronización de la columna de un valor con su lista", () => {
+  it("cambiar la columna reemplaza la principal, promueve una existente o la quita", async () => {
     const customer = await db.customer.create({
       data: {
         name: `Lista ${stamp()}`,
@@ -35,50 +29,43 @@ describe("sincronización de la columna de un valor con su lista", () => {
           { value: "111", type: "OFICINA", label: null, isPrimary: true },
           { value: "222", type: "MOVIL", label: null, isPrimary: false },
         ],
-        phone: "111",
       },
     });
-    const changed = await db.customer.update({
-      where: { id: customer.id },
-      data: { phone: "333" },
-    });
+    const changed = await setPhone(customer.id, "333");
     expect(summary(changed.phones)).toEqual(["333*", "222"]);
     expect((changed.phones as Point[])[0].type).toBe("OFICINA");
-    const promoted = await db.customer.update({
-      where: { id: customer.id },
-      data: { phone: "222" },
-    });
-    expect(summary(promoted.phones)).toEqual(["333", "222*"]);
-    const cleared = await db.customer.update({
-      where: { id: customer.id },
-      data: { phone: null },
-    });
-    expect(summary(cleared.phones)).toEqual(["333*"]);
+    expect(summary((await setPhone(customer.id, "222")).phones)).toEqual([
+      "333",
+      "222*",
+    ]);
+    expect(summary((await setPhone(customer.id, null)).phones)).toEqual([
+      "333*",
+    ]);
   });
 
   it("si la app escribe la lista, manda la lista", async () => {
     const customer = await db.customer.create({
-      data: { name: `Lista ${stamp()}`, phone: "111" },
+      data: { name: `Lista ${stamp()}` },
     });
-    const both = await db.customer.update({
+    await db.$executeRaw`UPDATE core.cliente SET telefono = '999',
+      telefonos = '[{"value":"888","type":null,"label":null,"isPrimary":true}]'::jsonb
+      WHERE id = ${customer.id}::uuid`;
+    const row = await db.customer.findUniqueOrThrow({
       where: { id: customer.id },
-      data: {
-        phone: "999",
-        phones: [{ value: "999", type: null, label: null, isPrimary: true }],
-      },
     });
-    expect(summary(both.phones)).toEqual(["999*"]);
+    expect(summary(row.phones)).toEqual(["888*"]);
   });
 
   it("los datos personales de la persona entran con el tipo Personal", async () => {
     const person = await db.contactPerson.create({
-      data: {
-        name: `Persona ${stamp()}`,
-        normalizedName: "persona",
-        personalEmail: "ana@gmail.com",
-      },
+      data: { name: `Persona ${stamp()}`, normalizedName: "persona" },
     });
-    expect(person.personalEmails).toEqual([
+    await db.$executeRaw`UPDATE core.persona_contacto SET correo_personal = 'ana@gmail.com'
+      WHERE id = ${person.id}::uuid`;
+    const row = await db.contactPerson.findUniqueOrThrow({
+      where: { id: person.id },
+    });
+    expect(row.personalEmails).toEqual([
       {
         value: "ana@gmail.com",
         type: "PERSONAL",
@@ -86,7 +73,6 @@ describe("sincronización de la columna de un valor con su lista", () => {
         isPrimary: true,
       },
     ]);
-    expect(person.personalPhones).toEqual([]);
   });
 
   it("la base rechaza una lista que no es un arreglo", async () => {

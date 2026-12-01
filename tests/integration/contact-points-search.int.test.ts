@@ -44,9 +44,7 @@ async function contactWithLists() {
     createContactPosition(tx, {
       customerId: customer.id,
       name: `Ana Listas ${s}`,
-      email: `ana.${s}@cliente.test`,
       emails: [point(`ana.${s}@cliente.test`, true), point(secondary)],
-      phone: "+591 2 244 0011",
       phones: [point("+591 2 244 0011", true), point(mobile)],
     }),
   );

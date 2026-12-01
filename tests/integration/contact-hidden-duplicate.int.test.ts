@@ -40,8 +40,8 @@ async function setup() {
     createContactPosition(tx, {
       customerId: customer.id,
       name: `Rosa Oculta ${stamp}`,
-      email,
-      phone,
+      emails: [{ value: email, isPrimary: true }],
+      phones: [{ value: phone, isPrimary: true }],
       areaIds: [other.id],
     }),
   );

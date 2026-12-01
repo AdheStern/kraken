@@ -73,7 +73,7 @@ export async function upsertCustomerContact(
 async function syncSiblings(
   tx: Tx,
   user: SessionUser,
-  source: { id: string; email: string | null; phone: string | null },
+  source: { id: string; emails: unknown; phones: unknown },
   siblingIds: readonly string[],
 ) {
   const before = await syncSiblingPositions(tx, source.id, siblingIds);
@@ -84,7 +84,7 @@ async function syncSiblings(
       entityId: sibling.id,
       action: "EDITAR",
       before: sibling,
-      after: { ...sibling, email: source.email, phone: source.phone },
+      after: { ...sibling, emails: source.emails, phones: source.phones },
     });
 }
 

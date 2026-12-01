@@ -62,14 +62,16 @@ model Industry {
   @@schema("core")
 }
 
+// TRAMPA: las columnas de un solo valor marcadas @ignore (correo, telefono, tenant…) siguen en la base pero fuera del
+// cliente de Prisma: la versión anterior las usa durante el despliegue nodo a nodo; se borran en la migración siguiente.
 model Customer {
   id             String       @id @default(uuid(7)) @db.Uuid
   name           String       @map("razon_social")
   taxId          String?      @map("nit")
   // Sigla o acrónimo («SIN»): nombra el Excel del CV y sirve para buscar (decisión 2026-11-19).
   acronym        String?      @map("sigla")
-  email          String?      @map("correo")
-  phone          String?      @map("telefono")
+  email          String?      @map("correo") @ignore
+  phone          String?      @map("telefono") @ignore
   // Listas de correos y teléfonos (decisión 2026-12-01): [{ value, type, label, isPrimary }], validadas con
   // contactPointsSchema. TRAMPA: mientras existan las columnas de un solo valor, el trigger
   // core.sincronizar_lista_contacto las copia a la entrada principal (prisma/sql/core.sql).
@@ -88,7 +90,7 @@ model Customer {
   // vendorIdsSchema (src/features/admin/schemas/vendor-ids-schema.ts). TRAMPA: JSON sin FK; la action revalida las tecnologías.
   vendorIds      Json         @default("[]") @map("ids_fabricante")
   // TRAMPA: obsoleta (pasó a ids_fabricante); la lee la versión anterior durante el despliegue. Se borra en la próxima migración.
-  legacyTenant   String?      @map("tenant")
+  legacyTenant   String?      @map("tenant") @ignore
   notes          String?      @map("notas")
   isActive       Boolean      @default(true) @map("activo")
   // Qué permite el portal a la cuenta del cliente; siempre ve sus tickets y sus horas descontadas (§2.11).
@@ -141,7 +143,7 @@ model CustomerBranch {
   name           String   @map("nombre")
   address        String?  @map("direccion")
   municipalityId String?  @map("municipio_id") @db.Uuid
-  phone          String?  @map("telefono")
+  phone          String?  @map("telefono") @ignore
   // Lista de teléfonos (decisión 2026-12-01); la sincroniza el trigger core.sincronizar_lista_contacto.
   phones         Json     @default("[]") @map("telefonos")
   latitude       Decimal? @map("latitud") @db.Decimal(9, 6)
@@ -164,8 +166,8 @@ model ContactPerson {
   id             String   @id @default(uuid(7)) @db.Uuid
   name           String   @map("nombre")
   normalizedName String   @map("nombre_normalizado")
-  personalEmail  String?  @map("correo_personal")
-  personalPhone  String?  @map("telefono_personal")
+  personalEmail  String?  @map("correo_personal") @ignore
+  personalPhone  String?  @map("telefono_personal") @ignore
   // Listas personales (decisión 2026-12-01): solo para quien gestiona el catálogo, como el correo y el teléfono
   // personales; las sincroniza el trigger core.sincronizar_lista_contacto.
   personalEmails Json     @default("[]") @map("correos_personales")
@@ -192,8 +194,8 @@ model CustomerContact {
   personId       String    @map("persona_id") @db.Uuid
   name           String    @map("nombre")
   position       String?   @map("cargo")
-  email          String?   @map("correo")
-  phone          String?   @map("telefono")
+  email          String?   @map("correo") @ignore
+  phone          String?   @map("telefono") @ignore
   // Listas de correos y teléfonos (decisión 2026-12-01): [{ value, type, label, isPrimary }], validadas con
   // contactPointsSchema. TRAMPA: mientras existan las columnas de un solo valor, el trigger
   // core.sincronizar_lista_contacto las copia a la entrada principal (prisma/sql/core.sql).

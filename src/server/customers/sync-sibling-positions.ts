@@ -12,13 +12,7 @@ export async function syncSiblingPositions(
   if (siblingIds.length === 0) return [];
   const source = await tx.customerContact.findUniqueOrThrow({
     where: { id: sourceId },
-    select: {
-      personId: true,
-      email: true,
-      phone: true,
-      emails: true,
-      phones: true,
-    },
+    select: { personId: true, emails: true, phones: true },
   });
   // REGLA: solo puestos activos de la misma persona; un id ajeno se ignora.
   const where = {
@@ -30,8 +24,6 @@ export async function syncSiblingPositions(
   await tx.customerContact.updateMany({
     where,
     data: {
-      email: source.email,
-      phone: source.phone,
       emails: source.emails as Prisma.InputJsonValue,
       phones: source.phones as Prisma.InputJsonValue,
     },

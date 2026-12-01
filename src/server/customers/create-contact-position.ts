@@ -13,9 +13,7 @@ export type NewPosition = {
   personId?: string | null;
   name: string;
   position?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  // Listas de correos y teléfonos (decisión 2026-12-01); email y phone llevan su principal.
+  // Listas de correos y teléfonos (decisión 2026-12-01).
   emails?: Prisma.InputJsonValue;
   phones?: Prisma.InputJsonValue;
   municipalityId?: string | null;

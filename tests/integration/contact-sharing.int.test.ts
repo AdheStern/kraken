@@ -44,8 +44,8 @@ async function world() {
       customerId: bank.id,
       name: `Alejandra Vargas ${s}`,
       position: "Jefa de TI",
-      email: `avargas${s}@bisa.test`,
-      phone: "71234567",
+      emails: [{ value: `avargas${s}@bisa.test`, isPrimary: true }],
+      phones: [{ value: "71234567", isPrimary: true }],
       areaIds: [net.id],
     }),
   );
@@ -78,8 +78,8 @@ describe("shareCustomerContact", () => {
     );
     const shared = positions.find((p) => p.customerId === w.life.id);
     expect(shared).toMatchObject({
-      email: w.source.email,
-      phone: "71234567",
+      emails: w.source.emails,
+      phones: [{ value: "71234567", isPrimary: true }],
       position: "Jefa de TI",
       branchId: null,
     });
@@ -149,7 +149,7 @@ describe("mismos datos en todas las empresas", () => {
       createContactPosition(tx, {
         customerId: w.other.id,
         name: "Otra Persona",
-        email: "otra@test.bo",
+        emails: [{ value: "otra@test.bo", isPrimary: true }],
       }),
     );
     const [insurer, life] = await Promise.all(
@@ -183,15 +183,13 @@ describe("mismos datos en todas las empresas", () => {
       where: { id: { in: [insurer.id, life.id, stranger.id] } },
     });
     const byId = new Map(after.map((c) => [c.id, c]));
-    expect(byId.get(insurer.id)).toMatchObject({
-      email: "nueva@bisa.test",
-      phone: "70000001",
-    });
     expect(
       (byId.get(insurer.id)?.emails as { value: string }[]).map((e) => e.value),
     ).toEqual(["nueva@bisa.test", "rosa.personal@bisa.test"]);
-    expect(byId.get(life.id)?.email).toBe(w.source.email);
-    expect(byId.get(stranger.id)?.email).toBe("otra@test.bo");
+    expect(byId.get(life.id)?.emails).toEqual(w.source.emails);
+    expect(byId.get(stranger.id)?.emails).toEqual([
+      { value: "otra@test.bo", isPrimary: true },
+    ]);
   });
 
   it("la ficha no muestra puestos hermanos fuera del alcance de quien mira", async () => {

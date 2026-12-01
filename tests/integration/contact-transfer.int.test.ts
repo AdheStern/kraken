@@ -19,7 +19,7 @@ async function setup() {
     createContactPosition(tx, {
       customerId: a.id,
       name: "Ana Lima",
-      email: "ana@banco.bo",
+      emails: [{ value: "ana@banco.bo", isPrimary: true }],
     }),
   );
   return { a, b, contact };
@@ -34,7 +34,7 @@ describe("transferContactPosition", () => {
         to: {
           customerId: b.id,
           name: "Ana Lima",
-          email: "ana@minera.bo",
+          emails: [{ value: "ana@minera.bo", isPrimary: true }],
           position: "CIO",
         },
         reason: "Pasó a Minera",
@@ -49,7 +49,7 @@ describe("transferContactPosition", () => {
     expect(opened).toMatchObject({
       personId: contact.personId,
       customerId: b.id,
-      email: "ana@minera.bo",
+      emails: [{ value: "ana@minera.bo", isPrimary: true }],
       startedOn: TODAY,
       isActive: true,
     });

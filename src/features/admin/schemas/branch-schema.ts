@@ -2,7 +2,7 @@
 // Sucursal de un cliente (decisión 2026-11-06): nombre, dirección, municipio, teléfonos (lista, decisión 2026-12-01)
 // y coordenadas opcionales; el mismo zod valida el formulario y la action.
 import { z } from "zod";
-import { contactPointsSchema, primaryValue } from "./contact-points-schema";
+import { contactPointsSchema } from "./contact-points-schema";
 
 const text = (max: number) =>
   z
@@ -43,8 +43,6 @@ export const branchSchema = z
   })
   .refine((b) => (b.latitude === null) === (b.longitude === null), {
     message: "Escribe la latitud y la longitud juntas, o ninguna.",
-  })
-  // TRAMPA: la columna de un solo valor sigue con la principal hasta que se borre (decisión 2026-12-01).
-  .transform((b) => ({ ...b, phone: primaryValue(b.phones) }));
+  });
 
 export type BranchInput = z.input<typeof branchSchema>;

@@ -24,8 +24,6 @@ export async function getCustomer(
       name: true,
       taxId: true,
       acronym: true,
-      email: true,
-      phone: true,
       address: true,
       city: true,
       country: true,

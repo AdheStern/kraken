@@ -6,20 +6,17 @@
 import { z } from "zod";
 import { guardCustomers } from "@/features/admin/customer-guard";
 import { contactPointsSchema } from "@/features/admin/schemas/contact-points-schema";
-import { withPrimaryColumns } from "@/features/admin/schemas/customer-schemas";
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import { toActionError } from "@/server/action-errors";
 import { recordAudit } from "@/server/audit/record-audit";
 import { canManageCommercialCatalogs } from "@/server/authz/admin-permissions";
 import { runInTransaction } from "@/server/db";
 
-const schema = z
-  .object({
-    personId: z.uuid(),
-    emails: contactPointsSchema("EMAIL"),
-    phones: contactPointsSchema("PHONE"),
-  })
-  .transform(withPrimaryColumns);
+const schema = z.object({
+  personId: z.uuid(),
+  emails: contactPointsSchema("EMAIL"),
+  phones: contactPointsSchema("PHONE"),
+});
 
 export async function updateContactPersonPersonal(
   input: z.input<typeof schema>,
@@ -32,21 +29,15 @@ export async function updateContactPersonPersonal(
   const parsed = schema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);
-  const { personId, emails, phones, email, phone } = parsed.data;
+  const { personId, emails, phones } = parsed.data;
   try {
     await runInTransaction(async (tx) => {
       const before = await tx.contactPerson.findUniqueOrThrow({
         where: { id: personId },
       });
-      // TRAMPA: las columnas de un valor siguen con la principal hasta que se borren (decisión 2026-12-01).
       const after = await tx.contactPerson.update({
         where: { id: personId },
-        data: {
-          personalEmails: emails,
-          personalPhones: phones,
-          personalEmail: email,
-          personalPhone: phone,
-        },
+        data: { personalEmails: emails, personalPhones: phones },
       });
       await recordAudit(tx, {
         actorId: user.id,

@@ -12,8 +12,8 @@ import {
 const CUSTOMER = {
   name: "Minera Illimani S.A.",
   taxId: "1020304050",
-  email: "info@illimani.bo",
-  phone: "2222222",
+  emails: [{ value: "info@illimani.bo", isPrimary: true }],
+  phones: [{ value: "2222222", isPrimary: true }],
   address: "Av. Arce 2000",
   city: "La Paz",
   country: "Bolivia",

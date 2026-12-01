@@ -8,10 +8,12 @@ allowBuilds:
   sharp: false
   ssh2: false
   unrs-resolver: false
-# POR QUÉ: correcciones de seguridad dentro de la misma versión mayor que sus dependientes (F6, pnpm audit).
+# POR QUÉ: correcciones de seguridad dentro de la misma versión mayor que sus dependientes (F6, pnpm audit);
+# cross-spawn por GHSA-ghv9-86vm-4v8m (crítico, llega por prisma > @prisma/dev > foreground-child).
 # Riesgo aceptado, sin forzar la mayor: deepmerge-ts 7 (solo mezcla la configuración de Prisma) y uuid 8 de
 # exceljs (usa v4; el aviso es de v3/v5/v6).
 overrides:
+  cross-spawn: ">=7.1.2 <8"
   effect: ">=3.22.1 <4"
   fast-uri: ">=3.1.9 <4"
   mysql2: ">=3.23.1 <4"

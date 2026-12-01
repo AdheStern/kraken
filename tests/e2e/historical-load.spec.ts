@@ -23,6 +23,18 @@ function pastDay(daysAgo: number): string {
   }).format(date);
 }
 
+// TRAMPA: el pegado es un evento sintético; antes de hidratar React no lo escucha y se pierde (flaky en CI). Pegar
+// de nuevo en la misma celda pisa las mismas filas (pasteIntoRows), así que se reintenta hasta ver el título.
+async function pasteRows(page: Page, tsv: string) {
+  await page.waitForLoadState("networkidle");
+  await expect(async () => {
+    await pasteBlock(page, "0:0", `${tsv}\n`);
+    await expect(page.locator('[data-cell="0:2"]')).toHaveValue(TITLE, {
+      timeout: 1_000,
+    });
+  }).toPass();
+}
+
 async function pasteBlock(page: Page, cell: string, text: string) {
   await page.locator(`[data-cell="${cell}"]`).focus();
   await page.evaluate((tsv) => {
@@ -64,8 +76,7 @@ test("el coordinador pega trabajo previo, lo carga cerrado y no lo duplica", asy
   ].join("\n");
 
   await page.goto("/tickets/carga-historica");
-  await pasteBlock(page, "0:0", `${tsv}\n`);
-  await expect(page.locator('[data-cell="0:2"]')).toHaveValue(TITLE);
+  await pasteRows(page, tsv);
   await page.locator('[data-cell="0:15"]').click();
   await page
     .getByRole("option", { name: /Soporte 8x5/ })
@@ -80,7 +91,7 @@ test("el coordinador pega trabajo previo, lo carga cerrado y no lo duplica", asy
   ).toBeVisible();
   await expect(page.getByText(/descontó/)).toBeVisible();
 
-  await pasteBlock(page, "0:0", `${tsv}\n`);
+  await pasteRows(page, tsv);
   await page.locator('[data-cell="0:15"]').click();
   await page
     .getByRole("option", { name: /Soporte 8x5/ })

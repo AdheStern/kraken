@@ -1,6 +1,7 @@
 // src/features/customers/types.ts
 // Tipos de presentación del directorio de contactos y de la ficha de la persona (decisión 2026-11-06).
 import type { ContactCompany } from "@/domain/customers/contact-company";
+import type { ContactPoint } from "@/features/admin/schemas/contact-points-schema";
 import type { CustomerContactView } from "@/features/admin/types";
 
 export type ContactFilters = {
@@ -20,9 +21,9 @@ export type DirectoryContact = CustomerContactView & {
 export type ContactPersonView = {
   id: string;
   name: string;
-  // Correo y teléfono personales: solo para quien gestiona el catálogo.
-  personalEmail: string | null;
-  personalPhone: string | null;
+  // Correos y teléfonos personales (listas, decisión 2026-12-01): vacíos salvo para quien gestiona el catálogo.
+  personalEmails: ContactPoint[];
+  personalPhones: ContactPoint[];
   positions: DirectoryContact[];
 };
 

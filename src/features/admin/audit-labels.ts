@@ -8,6 +8,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   "horas.bolsa": "Bolsa de horas",
   "core.cliente": "Cliente",
   "core.cliente_contacto": "Contacto de cliente",
+  "core.persona_contacto": "Persona de contacto",
   "core.producto": "Producto",
   "core.proveedor": "Proveedor",
   "core.area": "Área",

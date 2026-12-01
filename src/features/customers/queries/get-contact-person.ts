@@ -10,6 +10,7 @@ import {
   CONTACT_SELECT,
   toContactView,
 } from "@/features/admin/queries/contact-view";
+import { parseStoredContactPoints } from "@/features/admin/schemas/contact-points-schema";
 import { canManageCommercialCatalogs } from "@/server/authz/admin-permissions";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
@@ -25,8 +26,8 @@ export async function getContactPerson(
     select: {
       id: true,
       name: true,
-      personalEmail: true,
-      personalPhone: true,
+      personalEmails: true,
+      personalPhones: true,
       positions: {
         where: scopeContactQuery(user),
         orderBy: [{ isActive: "desc" }, { startedOn: "desc" }],
@@ -42,8 +43,12 @@ export async function getContactPerson(
   return {
     id: person.id,
     name: person.name,
-    personalEmail: manages ? person.personalEmail : null,
-    personalPhone: manages ? person.personalPhone : null,
+    personalEmails: manages
+      ? parseStoredContactPoints(person.personalEmails, "EMAIL")
+      : [],
+    personalPhones: manages
+      ? parseStoredContactPoints(person.personalPhones, "PHONE")
+      : [],
     positions: person.positions.map((row) => ({
       ...toContactView(row),
       company: toCompany(row),

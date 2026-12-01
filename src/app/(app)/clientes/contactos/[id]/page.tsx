@@ -1,5 +1,6 @@
 // src/app/(app)/clientes/contactos/[id]/page.tsx
-// Ficha de una persona de contacto: su puesto actual y su historial de empresas (decisión 2026-11-06).
+// Ficha de una persona de contacto: su puesto actual, sus datos personales (solo para quien gestiona el catálogo
+// comercial, en listas editables; decisión 2026-12-01) y su historial de empresas (decisión 2026-11-06).
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { z } from "zod";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonHistory } from "@/features/customers/components/person-history";
+import { PersonalContactCard } from "@/features/customers/components/personal-contact-card";
 import { getContactPerson } from "@/features/customers/queries/get-contact-person";
 import { canManageCommercialCatalogs } from "@/server/authz/admin-permissions";
 import { requireUser } from "@/server/session";
@@ -43,9 +45,7 @@ async function Person({
     : null;
   if (!person) notFound();
   const current = person.positions.find((p) => p.isActive);
-  const personal = [person.personalEmail, person.personalPhone]
-    .filter(Boolean)
-    .join(" · ");
+  const managesPersonal = canManageCommercialCatalogs(user);
   return (
     <>
       <ModuleHeading
@@ -56,10 +56,12 @@ async function Person({
             : "Hoy no trabaja en ningún cliente registrado."
         }
       />
-      {personal && (
-        <p className="text-sm text-muted-foreground">
-          Datos personales: {personal}
-        </p>
+      {managesPersonal && (
+        <PersonalContactCard
+          personId={person.id}
+          emails={person.personalEmails}
+          phones={person.personalPhones}
+        />
       )}
       <section
         className="kr-solid grid gap-3 rounded-xl p-5"
@@ -68,10 +70,7 @@ async function Person({
         <h2 id="historial" className="text-sm font-medium">
           Historial de empresas
         </h2>
-        <PersonHistory
-          person={person}
-          canManage={canManageCommercialCatalogs(user)}
-        />
+        <PersonHistory person={person} canManage={managesPersonal} />
       </section>
     </>
   );

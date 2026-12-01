@@ -8,6 +8,8 @@ type Props = {
   htmlFor: string;
   error?: string;
   hint?: string;
+  // La etiqueta queda solo para lectores de pantalla (filas de una lista con un título común).
+  hideLabel?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -17,12 +19,16 @@ export function FormField({
   htmlFor,
   error,
   hint,
+  hideLabel,
   className,
   children,
 }: Props) {
   return (
     <div className={`grid content-start gap-1.5 ${className ?? ""}`}>
-      <Label htmlFor={htmlFor} className="text-[13px] text-muted-foreground">
+      <Label
+        htmlFor={htmlFor}
+        className={hideLabel ? "sr-only" : "text-[13px] text-muted-foreground"}
+      >
         {label}
       </Label>
       {children}

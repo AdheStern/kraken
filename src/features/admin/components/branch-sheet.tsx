@@ -7,7 +7,6 @@ import { LoaderCircle } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
 import { FormField } from "@/components/forms/form-field";
-import { PhoneField } from "@/components/forms/phone-field";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,7 +17,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { upsertCustomerBranch } from "../actions/upsert-customer-branch";
+import {
+  fromContactPointDrafts,
+  toContactPointDrafts,
+} from "../contact-point-drafts";
 import type { CustomerBranchView, CustomerFormOptions } from "../types";
+import { ContactPointsField } from "./contact-points-field";
 import { LabeledInput } from "./labeled-input";
 import { useAdminAction } from "./use-admin-action";
 
@@ -50,10 +54,13 @@ export function BranchSheet({
   const [draft, setDraft] = useState({
     name: branch?.name ?? "",
     address: branch?.address ?? "",
-    phone: branch?.phone ?? "",
     latitude: branch?.latitude ?? "",
     longitude: branch?.longitude ?? "",
   });
+
+  const [phones, setPhones] = useState(() =>
+    toContactPointDrafts(branch?.phones ?? []),
+  );
 
   async function save() {
     const ok = await run(() =>
@@ -61,6 +68,7 @@ export function BranchSheet({
         id: branch?.id ?? null,
         customerId,
         municipalityId,
+        phones: fromContactPointDrafts(phones),
         ...draft,
       }),
     );
@@ -102,10 +110,10 @@ export function BranchSheet({
               placeholder="Santa Cruz de la Sierra, Yacuiba…"
             />
           </FormField>
-          <PhoneField
-            label="Teléfono"
-            value={draft.phone}
-            onChange={(phone) => setDraft({ ...draft, phone })}
+          <ContactPointsField
+            channel="PHONE"
+            rows={phones}
+            onChange={setPhones}
           />
           {TEXT_FIELDS.slice(2).map(([key, label]) => (
             <LabeledInput

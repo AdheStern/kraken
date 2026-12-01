@@ -2,6 +2,7 @@
 // Entradas del catálogo de clientes y sus contactos; el mismo zod valida el formulario y la action.
 // Los datos del cliente se copian en cada versión de CV al guardarla (snapshot, AGENTS.md §2.1).
 import { z } from "zod";
+import { contactPointsSchema, primaryValue } from "./contact-points-schema";
 import { vendorIdsSchema } from "./vendor-ids-schema";
 
 const text = (max: number) =>
@@ -17,33 +18,41 @@ const email = z
   .transform((value) => value || null)
   .pipe(z.email("Escribe un correo válido.").nullable());
 
-export const customerSchema = z.object({
-  id: z.uuid().nullable(),
-  name: z.string().trim().min(2, "Escribe la razón social.").max(160),
-  taxId: text(30),
-  acronym: text(20).optional(),
-  email,
-  phone: text(40),
-  address: text(200),
-  country: text(80),
-  // IDs del cliente por fabricante (decisión 2026-11-30).
-  vendorIds: vendorIdsSchema.optional(),
-  notes: text(4000).optional(),
-  industryId: z.uuid().nullable(),
-  // Grupo empresarial (decisión 2026-11-16); opcional.
-  groupId: z.uuid().nullable().optional(),
-  companyType: z
-    .enum([
-      "PUBLICA",
-      "PRIVADA",
-      "MIXTA",
-      "ONG",
-      "ORGANISMO_INTERNACIONAL",
-      "OTRA",
-    ])
-    .nullable(),
-  municipalityId: z.uuid().nullable(),
-});
+export const customerSchema = z
+  .object({
+    id: z.uuid().nullable(),
+    name: z.string().trim().min(2, "Escribe la razón social.").max(160),
+    taxId: text(30),
+    acronym: text(20).optional(),
+    // Listas de correos y teléfonos (decisión 2026-12-01).
+    emails: contactPointsSchema("EMAIL"),
+    phones: contactPointsSchema("PHONE"),
+    address: text(200),
+    country: text(80),
+    // IDs del cliente por fabricante (decisión 2026-11-30).
+    vendorIds: vendorIdsSchema.optional(),
+    notes: text(4000).optional(),
+    industryId: z.uuid().nullable(),
+    // Grupo empresarial (decisión 2026-11-16); opcional.
+    groupId: z.uuid().nullable().optional(),
+    companyType: z
+      .enum([
+        "PUBLICA",
+        "PRIVADA",
+        "MIXTA",
+        "ONG",
+        "ORGANISMO_INTERNACIONAL",
+        "OTRA",
+      ])
+      .nullable(),
+    municipalityId: z.uuid().nullable(),
+  })
+  // TRAMPA: las columnas de un solo valor siguen con la principal hasta que se borren (decisión 2026-12-01).
+  .transform((c) => ({
+    ...c,
+    email: primaryValue(c.emails),
+    phone: primaryValue(c.phones),
+  }));
 
 export type CustomerInput = z.input<typeof customerSchema>;
 

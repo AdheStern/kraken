@@ -32,6 +32,7 @@ type Props = {
   id?: string;
   disabled?: boolean;
   error?: string;
+  hideLabel?: boolean;
   className?: string;
 };
 
@@ -89,6 +90,7 @@ export function PhoneField({ label, value, onChange, ...props }: Props) {
       label={label}
       htmlFor={id}
       error={props.error}
+      hideLabel={props.hideLabel}
       className={props.className}
     >
       <div className="flex gap-2">

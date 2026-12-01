@@ -3,6 +3,7 @@
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
+import { parseStoredContactPoints } from "../schemas/contact-points-schema";
 import { parseStoredVendorIds } from "../schemas/vendor-ids-schema";
 import type { CustomerDetail } from "../types";
 import {
@@ -29,6 +30,8 @@ export async function getCustomer(
       city: true,
       country: true,
       vendorIds: true,
+      emails: true,
+      phones: true,
       notes: true,
       industryId: true,
       companyType: true,
@@ -61,10 +64,13 @@ export async function getCustomer(
     },
   });
   if (!customer) return null;
-  const { branches, contacts, group, vendorIds, ...rest } = customer;
+  const { branches, contacts, group, vendorIds, emails, phones, ...rest } =
+    customer;
   return {
     ...rest,
     vendorIds: parseStoredVendorIds(vendorIds),
+    emails: parseStoredContactPoints(emails, "EMAIL"),
+    phones: parseStoredContactPoints(phones, "PHONE"),
     group: group ? { name: group.name, siblings: group.customers } : null,
     contacts: contacts.map((c) => toContactView(c, toSiblings(c))),
     branches: branches.map((b) => ({
@@ -75,7 +81,7 @@ export async function getCustomer(
       municipalityLabel: b.municipality
         ? `${b.municipality.name} (${b.municipality.department.name})`
         : null,
-      phone: b.phone,
+      phones: parseStoredContactPoints(b.phones, "PHONE"),
       latitude: b.latitude?.toFixed(6) ?? null,
       longitude: b.longitude?.toFixed(6) ?? null,
       isActive: b.isActive,

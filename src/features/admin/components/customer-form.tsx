@@ -1,17 +1,21 @@
 // src/features/admin/components/customer-form.tsx
-// Ficha de un cliente (razón social, sigla, NIT, rubro, tipo, contacto general, municipio, IDs por fabricante y notas): alta o edición; de solo
+// Ficha de un cliente (razón social, sigla, NIT, rubro, tipo, correos y teléfonos, municipio, IDs por fabricante y notas): alta o edición; de solo
 // lectura para quien no gestiona clientes (decisión 2026-11-06).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
-import { PhoneField } from "@/components/forms/phone-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { upsertCustomer } from "../actions/upsert-customer";
+import {
+  fromContactPointDrafts,
+  toContactPointDrafts,
+} from "../contact-point-drafts";
 import type { CustomerDetail, CustomerFormOptions } from "../types";
+import { ContactPointsField } from "./contact-points-field";
 import {
   type Classification,
   CustomerClassificationFields,
@@ -24,7 +28,7 @@ import { LabeledInput } from "./labeled-input";
 import { useAdminAction } from "./use-admin-action";
 
 type Draft = Record<
-  "name" | "acronym" | "taxId" | "email" | "phone" | "address" | "country",
+  "name" | "acronym" | "taxId" | "address" | "country",
   string
 >;
 
@@ -37,8 +41,6 @@ const FIELDS: {
   { key: "name", label: "Razón social", wide: true },
   { key: "acronym", label: "Sigla" },
   { key: "taxId", label: "NIT" },
-  { key: "email", label: "Correo", type: "email" },
-  { key: "phone", label: "Teléfono" },
   { key: "address", label: "Dirección" },
   { key: "country", label: "País" },
 ];
@@ -61,11 +63,15 @@ export function CustomerForm({
     name: customer?.name ?? "",
     acronym: customer?.acronym ?? "",
     taxId: customer?.taxId ?? "",
-    email: customer?.email ?? "",
-    phone: customer?.phone ?? "",
     address: customer?.address ?? "",
     country: customer?.country ?? "Bolivia",
   });
+  const [emails, setEmails] = useState(() =>
+    toContactPointDrafts(customer?.emails ?? []),
+  );
+  const [phones, setPhones] = useState(() =>
+    toContactPointDrafts(customer?.phones ?? []),
+  );
   const [vendorIds, setVendorIds] = useState(() =>
     (customer?.vendorIds ?? []).map((v) =>
       newVendorIdDraft({ ...v, label: v.label ?? "" }),
@@ -84,6 +90,8 @@ export function CustomerForm({
       id: customer?.id ?? null,
       ...draft,
       notes,
+      emails: fromContactPointDrafts(emails),
+      phones: fromContactPointDrafts(phones),
       vendorIds: vendorIds.map(({ key: _key, ...v }) => v),
       ...classification,
     };
@@ -107,25 +115,30 @@ export function CustomerForm({
       }}
     >
       <fieldset disabled={readOnly} className="contents">
-        {FIELDS.map((f) =>
-          f.key === "phone" ? (
-            <PhoneField
-              key={f.key}
-              label={f.label}
-              value={draft.phone}
-              onChange={(phone) => setDraft({ ...draft, phone })}
-            />
-          ) : (
-            <LabeledInput
-              key={f.key}
-              label={f.label}
-              type={f.type}
-              value={draft[f.key]}
-              onChange={(value) => setDraft({ ...draft, [f.key]: value })}
-              className={f.wide ? "sm:col-span-2" : undefined}
-            />
-          ),
-        )}
+        {FIELDS.map((f) => (
+          <LabeledInput
+            key={f.key}
+            label={f.label}
+            type={f.type}
+            value={draft[f.key]}
+            onChange={(value) => setDraft({ ...draft, [f.key]: value })}
+            className={f.wide ? "sm:col-span-2" : undefined}
+          />
+        ))}
+        <ContactPointsField
+          channel="EMAIL"
+          rows={emails}
+          onChange={setEmails}
+          readOnly={readOnly}
+          className="sm:col-span-2"
+        />
+        <ContactPointsField
+          channel="PHONE"
+          rows={phones}
+          onChange={setPhones}
+          readOnly={readOnly}
+          className="sm:col-span-2"
+        />
         <CustomerClassificationFields
           value={classification}
           onChange={(patch) =>

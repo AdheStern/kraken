@@ -3,6 +3,7 @@
 import type { ContactCompany } from "@/domain/customers/contact-company";
 import type { CompanyType, RoleCode } from "@/generated/prisma/enums";
 import type { RoleAreaRule } from "./role-area-rules";
+import type { ContactPoint } from "./schemas/contact-points-schema";
 import type { VendorId } from "./schemas/vendor-ids-schema";
 
 export type SimpleCatalogItem = {
@@ -70,8 +71,9 @@ export type CustomerDetail = {
   name: string;
   taxId: string | null;
   acronym: string | null;
-  email: string | null;
-  phone: string | null;
+  // Correos y teléfonos en listas (decisión 2026-12-01).
+  emails: ContactPoint[];
+  phones: ContactPoint[];
   address: string | null;
   city: string | null;
   country: string | null;
@@ -96,7 +98,7 @@ export type CustomerBranchView = {
   address: string | null;
   municipalityId: string | null;
   municipalityLabel: string | null;
-  phone: string | null;
+  phones: ContactPoint[];
   latitude: string | null;
   longitude: string | null;
   isActive: boolean;

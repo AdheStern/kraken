@@ -8,6 +8,7 @@ import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { setCustomerBranchActive } from "../actions/set-customer-branch-active";
+import { contactPointsText } from "../contact-point-drafts";
 import type { CustomerBranchView, CustomerFormOptions } from "../types";
 import { BranchSheet } from "./branch-sheet";
 import { useAdminAction } from "./use-admin-action";
@@ -72,7 +73,7 @@ export function BranchesPanel({
                   {!b.isActive && " (dada de baja)"}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {[b.municipalityLabel, b.address, b.phone]
+                  {[b.municipalityLabel, b.address, contactPointsText(b.phones)]
                     .filter(Boolean)
                     .join(" · ") || "Sin dirección"}
                 </p>

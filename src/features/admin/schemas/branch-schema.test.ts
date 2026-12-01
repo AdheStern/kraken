@@ -9,7 +9,7 @@ const base = {
   name: "Sucursal Yacuiba",
   address: "",
   municipalityId: null,
-  phone: "",
+  phones: [],
   latitude: "",
   longitude: "",
 };

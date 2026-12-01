@@ -1,9 +1,11 @@
 // src/features/customers/components/contact-directory.tsx
 // Lista del directorio de contactos: persona, cliente, cargo, datos, ubicación, áreas y responsables; cada fila abre
 // la ficha de la persona con su historial (decisión 2026-11-06).
+
 import Link from "next/link";
 import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Badge } from "@/components/ui/badge";
+import { contactPointsText } from "@/features/admin/contact-point-drafts";
 import type { DirectoryContact } from "../types";
 
 export function ContactDirectory({
@@ -50,8 +52,9 @@ export function ContactDirectory({
             </span>
             <span className="min-w-0">
               <span className="block truncate">
-                {[c.email, c.phone].filter(Boolean).join(" · ") ||
-                  "Sin correo ni teléfono"}
+                {[contactPointsText(c.emails), contactPointsText(c.phones)]
+                  .filter(Boolean)
+                  .join(" · ") || "Sin correo ni teléfono"}
               </span>
               <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {c.municipalityLabel}

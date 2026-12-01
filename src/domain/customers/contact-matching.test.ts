@@ -7,8 +7,8 @@ const candidate = (over: Partial<MatchCandidate>): MatchCandidate => ({
   contactId: "c1",
   personId: "p1",
   name: "José Luis Pérez",
-  email: "jlperez@banco.bo",
-  phone: "+591 71234567",
+  emails: ["jlperez@banco.bo"],
+  phones: ["+591 71234567"],
   company: { kind: "CLIENTE", id: "banco", name: "Banco" },
   position: "Gerente de TI",
   isActive: true,
@@ -18,7 +18,7 @@ const candidate = (over: Partial<MatchCandidate>): MatchCandidate => ({
 describe("findContactMatches", () => {
   it("reconoce el mismo correo sin importar mayúsculas", () => {
     const [m] = findContactMatches(
-      { name: "Otro", email: "JLPerez@Banco.bo", phone: null },
+      { name: "Otro", emails: ["JLPerez@Banco.bo"], phones: [] },
       [candidate({})],
     );
     expect(m.reasons).toEqual(["CORREO"]);
@@ -26,7 +26,7 @@ describe("findContactMatches", () => {
 
   it("reconoce el teléfono con o sin 591 y el nombre contenido en el otro", () => {
     const [m] = findContactMatches(
-      { name: "jose perez", email: null, phone: "71234567" },
+      { name: "jose perez", emails: [], phones: ["71234567"] },
       [candidate({})],
     );
     expect(m.reasons).toEqual(["TELEFONO", "NOMBRE"]);
@@ -34,7 +34,7 @@ describe("findContactMatches", () => {
 
   it("un solo nombre de pila no basta", () => {
     expect(
-      findContactMatches({ name: "José", email: null, phone: null }, [
+      findContactMatches({ name: "José", emails: [], phones: [] }, [
         candidate({}),
       ]),
     ).toEqual([]);
@@ -42,7 +42,7 @@ describe("findContactMatches", () => {
 
   it("muestra a cada persona una vez, con su puesto activo", () => {
     const matches = findContactMatches(
-      { name: "José Luis Pérez", email: null, phone: null },
+      { name: "José Luis Pérez", emails: [], phones: [] },
       [
         candidate({
           contactId: "viejo",
@@ -53,5 +53,18 @@ describe("findContactMatches", () => {
       ],
     );
     expect(matches.map((m) => m.contactId)).toEqual(["actual"]);
+  });
+
+  it("coincide si cualquiera de sus correos o teléfonos está en la lista del otro (decisión 2026-12-01)", () => {
+    const [m] = findContactMatches(
+      { name: "Otro", emails: ["nuevo@x.bo"], phones: ["+591 2 244 0011"] },
+      [
+        candidate({
+          emails: ["viejo@x.bo", "nuevo@x.bo"],
+          phones: ["70000000", "22440011"],
+        }),
+      ],
+    );
+    expect(m.reasons).toEqual(["CORREO", "TELEFONO"]);
   });
 });

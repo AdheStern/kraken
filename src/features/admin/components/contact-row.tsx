@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { CompanyRef } from "@/domain/customers/contact-company";
 import { cn } from "@/lib/utils";
 import { setCustomerContactActive } from "../actions/set-customer-contact-active";
+import { contactPointsText } from "../contact-point-drafts";
 import type { ContactFormOptions, CustomerContactView } from "../types";
 import { ContactSheet } from "./contact-sheet";
 import { ShareContactSheet } from "./share-contact-sheet";
@@ -34,8 +35,8 @@ export function ContactRow({
   const { isPending, error, run } = useAdminAction();
   const details = [
     c.position,
-    c.email,
-    c.phone,
+    contactPointsText(c.emails),
+    contactPointsText(c.phones),
     c.municipalityLabel,
     c.branchName,
   ]

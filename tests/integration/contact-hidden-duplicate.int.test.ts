@@ -56,8 +56,8 @@ describe("findContactDuplicates con un contacto fuera del alcance", () => {
     ]);
     const byEmail = await findContactDuplicates({
       name: "Nadie Parecido",
-      email: email.toUpperCase(),
-      phone: null,
+      emails: [email.toUpperCase()],
+      phones: [],
     });
     expect(byEmail).toEqual({
       ok: true,
@@ -65,14 +65,14 @@ describe("findContactDuplicates con un contacto fuera del alcance", () => {
     });
     const byPhone = await findContactDuplicates({
       name: "Nadie Parecido",
-      email: null,
-      phone: phone.replace(/\D/g, "").slice(3),
+      emails: [],
+      phones: [phone.replace(/\D/g, "").slice(3)],
     });
     expect(byPhone.ok && byPhone.data.hiddenMatch).toBe(true);
     const byName = await findContactDuplicates({
       name: `Rosa Oculta ${stamp}`,
-      email: null,
-      phone: null,
+      emails: [],
+      phones: [],
     });
     expect(byName).toEqual({
       ok: true,
@@ -87,8 +87,8 @@ describe("findContactDuplicates con un contacto fuera del alcance", () => {
     ]);
     const result = await findContactDuplicates({
       name: "Nadie Parecido",
-      email,
-      phone: null,
+      emails: [email],
+      phones: [],
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -103,8 +103,8 @@ describe("findContactDuplicates con un contacto fuera del alcance", () => {
     ]);
     const result = await findContactDuplicates({
       name: "Nadie Parecido",
-      email,
-      phone: null,
+      emails: [email],
+      phones: [],
     });
     expect(result.ok && result.data).toMatchObject({ hiddenMatch: false });
     expect(result.ok && result.data.matches).toHaveLength(1);

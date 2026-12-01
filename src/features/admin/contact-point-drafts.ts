@@ -78,17 +78,17 @@ export function fromContactPointDrafts(
 }
 
 // La lista como se muestra en una línea: el principal primero.
-export function contactPointsText(points: readonly ContactPoint[]): string {
+export function contactPointsText(
+  points: readonly ContactPoint[],
+  separator = " · ",
+): string {
   return [...points]
     .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
     .map((p) => p.value)
-    .join(" · ");
+    .join(separator);
 }
 
-// La principal de lo que se va a enviar (la marcada con valor o la primera con valor), para el aviso de duplicados.
-export function primaryInputValue(
-  points: readonly ContactPointInput[],
-): string | null {
-  const filled = points.filter((p) => p.value.trim());
-  return (filled.find((p) => p.isPrimary) ?? filled[0])?.value.trim() ?? null;
+// Los valores escritos (sin filas vacías), para el aviso de duplicados.
+export function filledValues(points: readonly ContactPointInput[]): string[] {
+  return points.map((p) => p.value.trim()).filter(Boolean);
 }

@@ -1,6 +1,7 @@
 // src/domain/customers/contact-matching.ts
 // ¿El contacto que se va a crear ya existe, en este cliente o en otro? Coincide por correo, por teléfono o por un
-// nombre que contiene al otro (decisión 2026-11-06). Puro: la query trae candidatos y aquí se decide.
+// nombre que contiene al otro (decisión 2026-11-06); con listas, basta un correo o un teléfono en común (decisión
+// 2026-12-01). Puro: la query trae candidatos y aquí se decide.
 import type { ContactCompany } from "./contact-company";
 import {
   normalizeContactName,
@@ -14,8 +15,8 @@ export type MatchCandidate = {
   contactId: string;
   personId: string;
   name: string;
-  email: string | null;
-  phone: string | null;
+  emails: string[];
+  phones: string[];
   company: ContactCompany;
   position: string | null;
   isActive: boolean;
@@ -30,16 +31,18 @@ const WEIGHT: Record<MatchReason, number> = {
 };
 
 export function findContactMatches(
-  input: { name: string; email: string | null; phone: string | null },
+  input: { name: string; emails: readonly string[]; phones: readonly string[] },
   candidates: readonly MatchCandidate[],
 ): ContactMatch[] {
-  const email = normalizeEmail(input.email);
-  const phone = normalizePhone(input.phone);
+  const emails = normalizedSet(input.emails, normalizeEmail);
+  const phones = normalizedSet(input.phones, normalizePhone);
   const name = normalizeContactName(input.name);
   const matches = candidates.flatMap((c): ContactMatch[] => {
     const reasons: MatchReason[] = [];
-    if (email && normalizeEmail(c.email) === email) reasons.push("CORREO");
-    if (phone && normalizePhone(c.phone) === phone) reasons.push("TELEFONO");
+    if (c.emails.some((e) => emails.has(normalizeEmail(e) ?? "")))
+      reasons.push("CORREO");
+    if (c.phones.some((p) => phones.has(normalizePhone(p) ?? "")))
+      reasons.push("TELEFONO");
     if (isSameName(name, normalizeContactName(c.name))) reasons.push("NOMBRE");
     return reasons.length ? [{ ...c, reasons }] : [];
   });
@@ -73,4 +76,11 @@ function rank(m: ContactMatch): number {
 
 function score(m: ContactMatch): number {
   return m.reasons.reduce((sum, r) => sum + WEIGHT[r], 0);
+}
+
+function normalizedSet(
+  values: readonly string[],
+  normalize: (value: string | null) => string | null,
+): Set<string> {
+  return new Set(values.flatMap((v) => normalize(v) ?? []));
 }

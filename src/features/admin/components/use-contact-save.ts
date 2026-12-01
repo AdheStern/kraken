@@ -15,7 +15,7 @@ import { findContactDuplicates } from "../actions/find-contact-duplicates";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
 import { upsertCustomerContact } from "../actions/upsert-customer-contact";
 import { companyInput } from "../contact-company-href";
-import { primaryInputValue } from "../contact-point-drafts";
+import { filledValues } from "../contact-point-drafts";
 import type { ContactPointInput } from "../schemas/contact-points-schema";
 import { useAdminAction } from "./use-admin-action";
 
@@ -62,8 +62,8 @@ export function useContactSave({
     if (!contactId && matches === null) {
       const found = await findContactDuplicates({
         name: form.name,
-        email: primaryInputValue(form.emails),
-        phone: primaryInputValue(form.phones),
+        emails: filledValues(form.emails),
+        phones: filledValues(form.phones),
       });
       if (
         found.ok &&

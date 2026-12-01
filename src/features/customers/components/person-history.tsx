@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { companyHref } from "@/features/admin/contact-company-href";
+import { contactPointsText } from "@/features/admin/contact-point-drafts";
 import type { ContactPersonView } from "../types";
 
 export function PersonHistory({
@@ -35,7 +36,12 @@ export function PersonHistory({
             )}
           </p>
           <p className="text-muted-foreground">
-            {[p.email, p.phone, p.municipalityLabel, p.branchName]
+            {[
+              contactPointsText(p.emails),
+              contactPointsText(p.phones),
+              p.municipalityLabel,
+              p.branchName,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>

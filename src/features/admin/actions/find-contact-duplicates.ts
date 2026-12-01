@@ -23,8 +23,9 @@ export type ContactDuplicates = {
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
-  email: z.string().trim().max(160).nullable(),
-  phone: z.string().trim().max(40).nullable(),
+  // Todos los correos y teléfonos escritos (listas, decisión 2026-12-01).
+  emails: z.array(z.string().trim().max(160)).max(10),
+  phones: z.array(z.string().trim().max(40)).max(10),
 });
 
 export async function findContactDuplicates(

@@ -7,6 +7,7 @@ import {
   COMPANY_SELECT,
   toCompany,
 } from "@/features/admin/queries/contact-company";
+import { contactIdsByText } from "@/features/admin/queries/contact-ids-by-text";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeContactQuery } from "@/server/authz/scope-contact-query";
 import { prisma } from "@/server/db";
@@ -19,6 +20,7 @@ export async function searchContacts(
   query: string,
 ): Promise<SearchGroup> {
   const text = { contains: query, mode: "insensitive" as const };
+  const pointIds = await contactIdsByText(query);
   const rows = await prisma.customerContact.findMany({
     where: {
       AND: [
@@ -27,8 +29,8 @@ export async function searchContacts(
         {
           OR: [
             { name: text },
-            { email: text },
-            { phone: text },
+            // Correos y teléfonos de sus listas (decisión 2026-12-01).
+            { id: { in: pointIds } },
             { customer: { name: text } },
             { customer: { acronym: text } },
             { supplier: { name: text } },

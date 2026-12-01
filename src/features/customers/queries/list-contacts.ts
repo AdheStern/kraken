@@ -6,6 +6,7 @@ import {
   COMPANY_SELECT,
   toCompany,
 } from "@/features/admin/queries/contact-company";
+import { contactIdsByText } from "@/features/admin/queries/contact-ids-by-text";
 import {
   CONTACT_SELECT,
   toContactView,
@@ -22,8 +23,9 @@ export async function listContacts(
   filters: ContactFilters,
   take: number | undefined = 200,
 ): Promise<DirectoryContact[]> {
+  const pointIds = await contactIdsByText(filters.query);
   const rows = await prisma.customerContact.findMany({
-    where: { AND: [scopeContactQuery(user), toWhere(filters)] },
+    where: { AND: [scopeContactQuery(user), toWhere(filters, pointIds)] },
     orderBy: [{ isActive: "desc" }, { name: "asc" }],
     take,
     select: {
@@ -37,7 +39,10 @@ export async function listContacts(
   }));
 }
 
-function toWhere(f: ContactFilters): Prisma.CustomerContactWhereInput {
+function toWhere(
+  f: ContactFilters,
+  pointIds: string[],
+): Prisma.CustomerContactWhereInput {
   const q = f.query.trim();
   const text = { contains: q, mode: "insensitive" as const };
   return {
@@ -51,8 +56,8 @@ function toWhere(f: ContactFilters): Prisma.CustomerContactWhereInput {
           OR: [
             { name: text },
             { position: text },
-            { email: text },
-            { phone: text },
+            // Correos y teléfonos de sus listas (decisión 2026-12-01).
+            { id: { in: pointIds } },
             { customer: { name: text } },
             { customer: { acronym: text } },
             { supplier: { name: text } },

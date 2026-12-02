@@ -11,6 +11,7 @@ export type NavKey =
   | "solicitudes"
   | "horas"
   | "inventario"
+  | "activos"
   | "documentacion"
   | "contactos"
   | "aprobaciones"

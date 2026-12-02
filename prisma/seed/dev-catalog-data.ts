@@ -213,4 +213,9 @@ export const DEV_USERS = [
     name: "Gina Almacén (demo)",
     role: "ALMACEN" as const,
   },
+  {
+    email: "ti@dima.local",
+    name: "Tomás TI (demo)",
+    role: "TI_ACTIVOS" as const,
+  },
 ];

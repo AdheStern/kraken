@@ -1,0 +1,53 @@
+// src/features/assets/components/asset-list.tsx
+// Listado de activos con su etiqueta, configuración, estado y quién o dónde lo tiene (AGENTS.md §2.12).
+import { KrakenEmpty } from "@/components/brand/kraken-empty";
+import { Badge } from "@/components/ui/badge";
+import type { AssetListRow } from "../types";
+import { ASSET_STATUS_LABELS } from "./asset-labels";
+
+type Props = { assets: AssetListRow[]; search: string; canOperate: boolean };
+
+export function AssetList({ assets, search, canOperate }: Props) {
+  if (assets.length === 0)
+    return search ? (
+      <KrakenEmpty title={`Ningún activo coincide con «${search}».`}>
+        Busca por etiqueta, serial, marca, modelo, nombre del equipo o persona.
+      </KrakenEmpty>
+    ) : (
+      <KrakenEmpty title="Aún no hay activos a la vista.">
+        {canOperate
+          ? "Registra el primero con «Nuevo activo»; queda en el almacén general de su ciudad."
+          : "Cuando TI te asigne un equipo, aparecerá aquí."}
+      </KrakenEmpty>
+    );
+  return (
+    <ul className="kr-solid divide-y divide-border/60 rounded-xl">
+      {assets.map((asset) => (
+        <li
+          key={asset.id}
+          className="flex items-center gap-4 px-4 py-3 text-sm"
+        >
+          <span className="w-28 shrink-0 font-mono text-xs tabular-nums">
+            {asset.tag}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">
+              {asset.categoryName}
+              {asset.description && ` · ${asset.description}`}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {asset.configuration || "Sin piezas registradas"}
+            </p>
+          </div>
+          {asset.isDomainJoined === false && (
+            <Badge variant="destructive">Fuera de dominio</Badge>
+          )}
+          <span className="hidden w-44 truncate text-xs text-muted-foreground sm:block">
+            {asset.placeLabel}
+          </span>
+          <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}

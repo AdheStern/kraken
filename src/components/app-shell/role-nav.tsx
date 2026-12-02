@@ -7,6 +7,7 @@ import { countPendingAdjustments } from "@/features/inventory/queries/count-pend
 import { listPendingApprovals } from "@/features/sales-control/queries/list-pending-approvals";
 import { countPendingTicketRequests } from "@/features/tickets/queries/count-pending-ticket-requests";
 import { canOpenAdmin } from "@/server/authz/admin-permissions";
+import { canRequestAssets } from "@/server/authz/asset-permissions";
 import { canBrowseContacts } from "@/server/authz/contact-permissions";
 import { canApproveCvs, canListCvs } from "@/server/authz/cv-permissions";
 import { canUseDocumentation } from "@/server/authz/documentation-permissions";
@@ -56,6 +57,7 @@ export async function RoleNav() {
       key: "inventario",
       badge: await countPendingAdjustments(user),
     });
+  if (canRequestAssets(user)) entries.push({ key: "activos" });
   if (canUseDocumentation(user)) entries.push({ key: "documentacion" });
   if (canBrowseContacts(user)) entries.push({ key: "contactos" });
   if (canApproveCvs(user)) {

@@ -13,6 +13,7 @@ import {
   FolderOpen,
   Hourglass,
   House,
+  Laptop,
   LifeBuoy,
   type LucideIcon,
   Settings,
@@ -49,6 +50,7 @@ const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> =
     },
     horas: { href: "/horas", label: "Bolsas de horas", icon: Hourglass },
     inventario: { href: "/inventario", label: "Inventario", icon: Boxes },
+    activos: { href: "/activos", label: "Activos", icon: Laptop },
     documentacion: {
       href: "/documentacion",
       label: "Documentación",

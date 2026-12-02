@@ -1,0 +1,119 @@
+// src/features/assets/components/asset-main-fields.tsx
+// Datos del equipo en el alta: categoría, ciudad del almacén, marca, modelo, serial, compra y garantía
+// (AGENTS.md §2.12). Cambiar la categoría rearma las piezas: una fila por cada ranura de la nueva.
+"use client";
+
+import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
+import { FormField } from "@/components/forms/form-field";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { OptionSelect } from "@/components/ui/option-select";
+import type { RegisterAssetInput } from "../schemas/register-asset-schema";
+import type { AssetFormOptions } from "../types";
+
+type Props = {
+  form: UseFormReturn<RegisterAssetInput>;
+  options: AssetFormOptions;
+};
+
+export function AssetMainFields({ form, options }: Props) {
+  const { errors } = useFormState({ control: form.control });
+  const choice = (
+    name: "categoryId" | "cityId",
+    label: string,
+    choices: { id: string; label: string }[],
+    hint?: string,
+  ) => (
+    <FormField
+      label={label}
+      required
+      hint={hint}
+      htmlFor={`asset-${name}`}
+      error={errors[name]?.message}
+    >
+      <Controller
+        control={form.control}
+        name={name}
+        render={({ field }) => (
+          <OptionSelect
+            id={`asset-${name}`}
+            value={field.value || null}
+            options={choices}
+            onValueChange={(v) => {
+              field.onChange(v ?? "");
+              if (name === "categoryId")
+                form.setValue("components", toPieceRows(options, v));
+            }}
+          />
+        )}
+      />
+    </FormField>
+  );
+  const text = (
+    name: "brand" | "model" | "serial",
+    label: string,
+    placeholder: string,
+  ) => (
+    <FormField
+      label={label}
+      htmlFor={`asset-${name}`}
+      error={errors[name]?.message}
+    >
+      <Input
+        id={`asset-${name}`}
+        placeholder={placeholder}
+        {...form.register(name)}
+      />
+    </FormField>
+  );
+  const date = (name: "purchasedOn" | "warrantyUntil", label: string) => (
+    <FormField
+      label={label}
+      htmlFor={`asset-${name}`}
+      error={errors[name]?.message}
+    >
+      <Controller
+        control={form.control}
+        name={name}
+        render={({ field }) => (
+          <DatePicker
+            id={`asset-${name}`}
+            value={field.value ?? ""}
+            onChange={(v) => field.onChange(v || null)}
+            clearable
+          />
+        )}
+      />
+    </FormField>
+  );
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {choice("categoryId", "Categoría", options.categories)}
+      {choice(
+        "cityId",
+        "Ciudad",
+        options.cities,
+        "Entra al almacén general de activos de esa ciudad y lleva su etiqueta.",
+      )}
+      {text("brand", "Marca", "Dell")}
+      {text("model", "Modelo", "Latitude 5440")}
+      {text("serial", "Serial del fabricante", "5CG1234XYZ")}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {date("purchasedOn", "Fecha de compra")}
+        {date("warrantyUntil", "Garantía hasta")}
+      </div>
+    </div>
+  );
+}
+
+// Una fila vacía por ranura de la categoría elegida; las que queden vacías no se guardan.
+function toPieceRows(options: AssetFormOptions, categoryId: string | null) {
+  const category = options.categories.find((c) => c.id === categoryId);
+  return (category?.slots ?? []).map((slot) => ({
+    componentTypeId: slot.componentTypeId,
+    model: "",
+    capacityGb: null,
+    serial: "",
+  }));
+}

@@ -1,11 +1,13 @@
 // src/app/(app)/activos/page.tsx
 // Activos con búsqueda por etiqueta, serial, equipo o persona (AGENTS.md §2.12). Cada quien ve los suyos; el
 // gerente de área, también los de su gente; TI, Administración y gerencia, todos.
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetList } from "@/features/assets/components/asset-list";
@@ -41,6 +43,14 @@ async function Assets({
       <ModuleHeading
         title="Activos"
         description="Los equipos de uso interno: quién los tiene, qué piezas llevan y su ficha de TI."
+        actions={
+          canOperate && (
+            <Link href="/activos/nuevo" className={buttonVariants()}>
+              <Plus aria-hidden="true" />
+              Nuevo activo
+            </Link>
+          )
+        }
       />
       <search className="relative w-full max-w-md">
         <form action="/activos">

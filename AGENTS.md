@@ -43,7 +43,7 @@ pnpm prisma migrate dev       # migraciones en desarrollo
 pnpm db:seed:admin            # crea/actualiza la cuenta de emergencia ADMIN_SISTEMA desde SUPERADMIN_*
 pnpm db:seed:base             # catálogos base (ciudades, áreas, roles, parámetros y la hoja "Listas"); apto para producción,
                               # solo crea lo que falta
-pnpm db:seed:dev              # SOLO desarrollo: catálogos base + datos y usuarios demo (gg@, gerente.dimanet@, comercial@, comercial2@, administracion@, coordinador@, ingeniero@, ingeniero2@dima.local; tickets y solicitudes de ticket de ejemplo; ventas y metas demo para los tableros)
+pnpm db:seed:dev              # SOLO desarrollo: catálogos base + datos y usuarios demo (gg@, gerente.dimanet@, comercial@, comercial2@, administracion@, coordinador@, ingeniero@, ingeniero2@, almacen@, ti@dima.local; tickets y solicitudes de ticket de ejemplo; ventas y metas demo para los tableros)
                               # con DEV_SEED_PASSWORD; entrar con contraseña exige AUTH_DEV_PASSWORD_LOGIN=true
 pnpm skills:install           # restaura las skills de agentes desde skills-lock.json
 docker compose -f deploy/compose.dev.yml up -d   # Postgres + correo falso
@@ -974,7 +974,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Esquema `activos`, triggers y `CHECK` de ubicación, rol `TI_ACTIVOS`, catálogos base (categorías con ranuras, tipos de componente) [OPUS] — hecho (`prisma/schema/assets.prisma`, `prisma/sql/assets.sql`, `prisma/seed/asset-catalogs.ts`; solicitudes, traspasos y bajas entran con su entrega)
 - Dominio `src/domain/assets`: máquinas de estado, `validateWorkshopOperation`, `toConfigurationSummary`, `buildTrajectory` [OPUS] — hecho, con ACTIVOS-01 en `tests/canon/activos-01.test.ts`
 - Authz: `canOperateAssets`, `canSeeAssetCosts`, `canDecideAssetRequest`, `scopeAssetQuery`, `scopeAssetRequestQuery` con su tabla de tests [OPUS] — hecho (`asset-permissions.ts`, `scope-asset-query.ts`, `tests/authz/asset-permissions.test.ts`; `scopeAssetRequestQuery` entra con las solicitudes)
-- Almacenes de activos en `/admin/almacenes-activos`; alta de activos y componentes (formulario, lector o cámara, pegar desde Excel para la carga inicial) [SONNET]
+- Almacenes de activos en `/admin/almacenes-activos`; alta de activos y componentes (formulario, lector o cámara, pegar desde Excel para la carga inicial) [SONNET] — alta hecha (`/activos/nuevo`, `registerAsset`; listado con alcance en `/activos`); pendientes los almacenes en administración, el lector o la cámara y pegar desde Excel
 - Asignar y devolver con acta PDF, confirmación de recepción y «Mis activos» (`/mis-activos`) [SONNET]
 - Ficha del activo (`/activos/[id]`): anatomía del equipo en SVG con sus ranuras, ficha de TI con semáforos (fuera de dominio, sin cifrar) y línea de tiempo [SONNET]
 - Mesa de taller (arrastrar piezas entre dos equipos y la bandeja del almacén, con antes y después) y recorrido de una pieza en carriles [OPUS validación, SONNET UI]

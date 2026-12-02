@@ -6,11 +6,12 @@ import { useState } from "react";
 import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { approverLabels } from "../../approver-labels";
 import type { CvFinalPriceState, CvGridOptions } from "../../types";
+import { CvCollectionCard } from "./cv-collection-card";
 import { CvLineGrid } from "./cv-line-grid";
 import { CvLinesTopBar } from "./cv-lines-top-bar";
 import { CvTotalsPanel } from "./cv-totals-panel";
 import { visibleColumns } from "./grid-columns";
-import { hasAfterDraftRights } from "./item-cell-context";
+import { hasAfterDraftRights, type LineEditRights } from "./item-cell-context";
 import { LineDetailSheet } from "./line-detail-sheet";
 import { LinesNotice } from "./lines-notice";
 import { OptionalColumnsMenu } from "./optional-columns-menu";
@@ -34,11 +35,8 @@ type Props = {
   thresholdUsd: string;
   canEdit: boolean;
   canSubmit: boolean;
-  canEditPostSale: boolean;
-  canEditWithholdings: boolean;
-  canEditActivation: boolean;
-  canEditLineMarks: boolean;
-  canEditBilling: boolean;
+  // Lo que se edita fuera del borrador, y la facturación también en él (§2.3).
+  rights: LineEditRights;
   canSeeCosts: boolean;
   isOpeningBalance: boolean;
   finalPrice: CvFinalPriceState;
@@ -53,22 +51,11 @@ export function CvLinesEditor({
   thresholdUsd,
   canEdit,
   canSubmit,
-  canEditPostSale,
-  canEditWithholdings,
-  canEditActivation,
-  canEditLineMarks,
-  canEditBilling,
+  rights,
   canSeeCosts,
   isOpeningBalance,
   finalPrice,
 }: Props) {
-  const rights = {
-    canEditPostSale,
-    canEditWithholdings,
-    canEditActivation,
-    canEditLineMarks,
-    canEditBilling,
-  };
   const [costs] = useState(() => new Map(Object.entries(stockCosts)));
   const [state, dispatch] = useCvLinesState(initial, costs);
   const [baseline] = useState(() => JSON.stringify(state));
@@ -93,6 +80,7 @@ export function CvLinesEditor({
   );
   const approvers = approverLabels(summary, options.areas, thresholdUsd);
   const detailLine = state.lines.find((line) => line.key === detailKey) ?? null;
+  const detail = detailLine ? details.get(detailLine.key) : undefined;
   const isDirty = JSON.stringify(state) !== baseline;
   const { save, isSaving, notice, setNotice } = useLinesSave(
     versionId,
@@ -166,19 +154,13 @@ export function CvLinesEditor({
       <LineDetailSheet
         line={detailLine}
         row={detailLine ? state.lines.indexOf(detailLine) : 0}
-        bagKind={
-          detailLine ? (details.get(detailLine.key)?.bagKind ?? null) : null
-        }
-        canBeContract={
-          detailLine
-            ? (details.get(detailLine.key)?.canBeContract ?? false)
-            : false
-        }
-        issues={detailLine ? (details.get(detailLine.key)?.issues ?? []) : []}
+        bagKind={detail?.bagKind ?? null}
+        canBeContract={detail?.canBeContract ?? false}
+        issues={detail?.issues ?? []}
         areas={options.areas}
         projects={options.projects}
         canEdit={canEdit}
-        canEditSerials={canEditLineMarks}
+        canEditSerials={rights.canEditLineMarks}
         onChange={(patch) =>
           detailKey && dispatch({ type: "updateLine", key: detailKey, patch })
         }
@@ -192,6 +174,15 @@ export function CvLinesEditor({
         optionalTotals={optionalTotals(state.lines, optional.shown)}
         finalPrice={{ ...finalPrice, versionId, isDirty }}
         saleFxRate={fxRates.saleFxRate}
+        collection={
+          <CvCollectionCard
+            state={state}
+            options={options}
+            canCollect={rights.canEditBilling}
+            dispatch={dispatch}
+            onNotice={setNotice}
+          />
+        }
       />
     </section>
   );

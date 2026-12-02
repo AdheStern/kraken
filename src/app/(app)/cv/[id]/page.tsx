@@ -188,11 +188,13 @@ async function CvEditor({
         thresholdUsd={thresholdUsd}
         canEdit={editor.canEdit}
         canSubmit={editor.canManage}
-        canEditPostSale={editor.canEditPostSale}
-        canEditWithholdings={editor.canEditWithholdings}
-        canEditActivation={editor.canEditActivation}
-        canEditLineMarks={editor.canEditLineMarks}
-        canEditBilling={editor.canEditBilling}
+        rights={{
+          canEditPostSale: editor.canEditPostSale,
+          canEditWithholdings: editor.canEditWithholdings,
+          canEditActivation: editor.canEditActivation,
+          canEditLineMarks: editor.canEditLineMarks,
+          canEditBilling: editor.canEditBilling,
+        }}
         canSeeCosts={editor.canSeeCosts}
         isOpeningBalance={header.isOpeningBalance}
         finalPrice={editor.finalPrice}

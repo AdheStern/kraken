@@ -1,7 +1,9 @@
 // src/features/sales-control/components/lines/cv-totals-panel.tsx
 // Panel lateral fijo del editor: totales USD y Bs (o el precio final), factor global, margen, servicios propios, GROSS UP y RET DIMA
-// (si sus columnas se ven), áreas y aprobadores que se generarán al enviar (AGENTS.md §2.1, §2.2, §2.3 y §5).
+// (si sus columnas se ven), áreas y aprobadores que se generarán al enviar y el cobro de las líneas (AGENTS.md §2.1,
+// §2.2, §2.3 y §5).
 import { TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
 import { formatAmount } from "@/lib/format-amount";
 import type { LinesSummary } from "../../line-pricing";
 import { CvSaleTotal, type SaleTotalFinalPrice } from "./cv-sale-total";
@@ -16,6 +18,8 @@ type Props = {
   optionalTotals: OptionalTotal[];
   finalPrice: SaleTotalFinalPrice;
   saleFxRate: string;
+  // Cobro de las líneas (decisión 2026-12-02); se dibuja solo si tiene algo que mostrar.
+  collection: ReactNode;
 };
 
 export function CvTotalsPanel({
@@ -26,6 +30,7 @@ export function CvTotalsPanel({
   optionalTotals,
   finalPrice,
   saleFxRate,
+  collection,
 }: Props) {
   const { totals } = summary;
 
@@ -114,6 +119,7 @@ export function CvTotalsPanel({
           </p>
         </div>
       )}
+      {collection}
     </aside>
   );
 }

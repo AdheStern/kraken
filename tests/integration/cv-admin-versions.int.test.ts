@@ -20,7 +20,7 @@ const db = createTestPrisma();
 afterAll(() => db.$disconnect());
 
 describe("Administración y las versiones de un CV", () => {
-  it("ve la versión aprobada y el borrador posterior, con costos y su comparación", async () => {
+  it("ve la aprobada y el borrador posterior con costos, edita el borrador sin enviarlo y ajusta el TC", async () => {
     const f = await createCvFixture(db);
     await db.cvVersion.update({
       where: { id: f.version.id },
@@ -35,11 +35,12 @@ describe("Administración y las versiones de un CV", () => {
     expect(draft?.versionNumber).toBe(2);
     expect(draft?.versions.map((v) => v.number)).toEqual([2, 1]);
     expect(draft?.canSeeCosts).toBe(true);
-    expect(draft?.canEdit).toBe(false);
+    // REGLA: edita el contenido del borrador, pero no lo envía, anula ni crea versiones (decisión 2026-12-02).
+    expect(draft).toMatchObject({ canEdit: true, canManage: false });
 
     const approved = await getCvEditor(admin, f.cv.id, 1);
     expect(approved?.canEditPostSale).toBe(true);
-    expect(approved).toMatchObject({ canEditHeader: true, fxLocked: true });
+    expect(approved).toMatchObject({ canEditHeader: true, fxLocked: false });
     expect(
       await getCvComparison(admin, f.cv.id, { from: 1, to: 2 }),
     ).not.toBeNull();

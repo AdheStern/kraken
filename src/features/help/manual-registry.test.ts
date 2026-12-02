@@ -21,8 +21,8 @@ describe("chooseManual", () => {
     expect(chooseManual(["COMERCIAL"], "NO_EXISTE").role).toBe("COMERCIAL");
   });
 
-  it("ofrece los nueve manuales y, sin roles, abre el primero del orden", () => {
-    expect(chooseManual([], undefined).tabs).toHaveLength(9);
+  it("ofrece los diez manuales y, sin roles, abre el primero del orden", () => {
+    expect(chooseManual([], undefined).tabs).toHaveLength(10);
     expect(chooseManual([], undefined).role).toBe("GERENTE_GENERAL");
   });
 

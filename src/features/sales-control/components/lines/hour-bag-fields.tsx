@@ -3,6 +3,7 @@
 // y vencimiento si es de horas, o tope opcional si es un contrato por vigencia (AGENTS.md §2.4).
 "use client";
 
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,10 @@ export function HourBagFields({
   return (
     <div className="grid gap-3">
       <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-        Modalidad
+        <span>
+          Modalidad
+          <RequiredMark />
+        </span>
         <OptionSelect
           aria-label="Modalidad"
           value={spec.modality}
@@ -69,7 +73,10 @@ export function HourBagFields({
         />
       </Label>
       <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-        Alcance
+        <span>
+          Alcance
+          <RequiredMark />
+        </span>
         <OptionSelect
           aria-label="Alcance"
           value={spec.scope}
@@ -115,7 +122,10 @@ export function HourBagFields({
       )}
       {spec.scope === "PROYECTO" && (
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-          Proyecto
+          <span>
+            Proyecto
+            <RequiredMark />
+          </span>
           <OptionSelect
             aria-label="Proyecto"
             value={spec.projectId}

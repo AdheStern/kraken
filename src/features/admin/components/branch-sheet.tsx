@@ -96,6 +96,7 @@ export function BranchSheet({
             <LabeledInput
               key={key}
               label={label}
+              required={key === "name"}
               value={draft[key]}
               onChange={(value) => setDraft({ ...draft, [key]: value })}
               className="sm:col-span-2"

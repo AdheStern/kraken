@@ -40,18 +40,21 @@ export function EntraGroupForm({ options }: { options: UserAdminOptions }) {
     >
       <LabeledInput
         label="Id. de objeto del grupo"
+        required
         value={draft.entraGroupId}
         placeholder="00000000-0000-0000-0000-000000000000"
         onChange={(entraGroupId) => set({ entraGroupId })}
       />
       <LabeledInput
         label="Nombre del grupo"
+        required
         value={draft.groupName}
         placeholder="KRAKEN-INGENIERO-DIMANET"
         onChange={(groupName) => set({ groupName })}
       />
       <LabeledSelect
         label="Rol"
+        required
         value={role}
         options={options.roles.map((r) => ({ id: r.code, label: r.name }))}
         onChange={(code) => setRole(code as RoleCode)}
@@ -63,6 +66,7 @@ export function EntraGroupForm({ options }: { options: UserAdminOptions }) {
       ) : (
         <LabeledSelect
           label={rule === "REQUIRED" ? "Área" : "Área (opcional)"}
+          required={rule === "REQUIRED"}
           value={draft.areaId}
           options={options.areas}
           emptyLabel={rule === "REQUIRED" ? "Elige el área" : "Sin área"}

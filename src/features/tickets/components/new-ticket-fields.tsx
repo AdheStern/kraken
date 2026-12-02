@@ -82,6 +82,7 @@ export function NewTicketFields({ form, options }: Props) {
     <>
       <FormField
         label="Cliente"
+        required
         htmlFor="new-ticket-customerId"
         error={errors.customerId?.message}
       >
@@ -89,6 +90,7 @@ export function NewTicketFields({ form, options }: Props) {
       </FormField>
       <FormField
         label="Ciudad"
+        required
         htmlFor="new-ticket-cityId"
         error={errors.cityId?.message}
         hint="Define el horario y los feriados del ticket."
@@ -97,6 +99,7 @@ export function NewTicketFields({ form, options }: Props) {
       </FormField>
       <FormField
         label="Áreas"
+        required
         htmlFor="new-ticket-areas"
         error={errors.areaIds?.message}
       >
@@ -130,7 +133,7 @@ export function NewTicketFields({ form, options }: Props) {
         )}
       </FormField>
       <NewTicketBagFields form={form} bags={choices.bags} />
-      <FormField label="Prioridad" htmlFor="new-ticket-priority">
+      <FormField label="Prioridad" required htmlFor="new-ticket-priority">
         <Controller
           control={form.control}
           name="priority"
@@ -146,6 +149,7 @@ export function NewTicketFields({ form, options }: Props) {
       </FormField>
       <FormField
         label="Título"
+        required
         htmlFor="new-ticket-title"
         error={errors.title?.message}
         className="sm:col-span-2"
@@ -158,6 +162,7 @@ export function NewTicketFields({ form, options }: Props) {
       </FormField>
       <FormField
         label="Descripción"
+        required
         htmlFor="new-ticket-description"
         error={errors.description?.message}
         className="sm:col-span-2"

@@ -3,12 +3,15 @@
 "use client";
 
 import { useId } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 type Props = {
   label: string;
+  // Marca la etiqueta con «*» (campo obligatorio).
+  required?: boolean;
   value: string;
   onChange: (value: string) => void;
   className?: string;
@@ -16,6 +19,7 @@ type Props = {
 
 export function LabeledInput({
   label,
+  required,
   value,
   onChange,
   className,
@@ -24,9 +28,15 @@ export function LabeledInput({
   const id = useId();
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>
+        <span>
+          {label}
+          {required && <RequiredMark />}
+        </span>
+      </Label>
       <Input
         id={id}
+        aria-required={required || undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         {...props}

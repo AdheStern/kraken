@@ -6,6 +6,7 @@
 import { LoaderCircle, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -86,7 +87,10 @@ export function CustomerConformityCard({ ticketId }: { ticketId: string }) {
       ) : (
         <div className="grid gap-3">
           <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-            ¿Qué falta?
+            <span>
+              ¿Qué falta?
+              <RequiredMark />
+            </span>
             <Textarea
               rows={3}
               value={comment}

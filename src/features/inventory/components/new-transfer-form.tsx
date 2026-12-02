@@ -7,6 +7,7 @@ import { LoaderCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { useShortcuts } from "@/components/shortcuts/use-shortcuts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +80,12 @@ export function NewTransferForm({ warehouses, origin, catalog }: Props) {
         <>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label className="text-xs text-muted-foreground">Desde</Label>
+              <Label className="text-xs text-muted-foreground">
+                <span>
+                  Desde
+                  <RequiredMark />
+                </span>
+              </Label>
               <OptionSelect
                 aria-label="Almacén de origen"
                 value={origin.id}
@@ -95,7 +101,12 @@ export function NewTransferForm({ warehouses, origin, catalog }: Props) {
               />
             </div>
             <div className="grid gap-1.5">
-              <Label className="text-xs text-muted-foreground">Hacia</Label>
+              <Label className="text-xs text-muted-foreground">
+                <span>
+                  Hacia
+                  <RequiredMark />
+                </span>
+              </Label>
               <OptionSelect
                 aria-label="Almacén de destino"
                 value={destinationId}

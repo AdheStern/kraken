@@ -65,6 +65,7 @@ export function HeaderFx({ form, disabled, fxLocked, ...props }: Props) {
     <HeaderSection title="Cambio">
       <FormField
         label="TC de costo"
+        required={!fxLocked}
         htmlFor="cv-cost-fx"
         error={errors.costFxRate?.message}
       >
@@ -72,6 +73,7 @@ export function HeaderFx({ form, disabled, fxLocked, ...props }: Props) {
       </FormField>
       <FormField
         label="TC de venta"
+        required={!fxLocked}
         htmlFor="cv-sale-fx"
         error={errors.saleFxRate?.message}
       >

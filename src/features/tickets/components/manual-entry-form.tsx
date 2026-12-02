@@ -6,6 +6,7 @@
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -55,11 +56,17 @@ export function ManualEntryForm({ ticketId, targets }: Props) {
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_7rem_7rem_1fr_auto] sm:items-end">
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-          Fecha
+          <span>
+            Fecha
+            <RequiredMark />
+          </span>
           <DatePicker value={date} onChange={setDate} />
         </Label>
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-          Inicio
+          <span>
+            Inicio
+            <RequiredMark />
+          </span>
           <Input
             type="time"
             step={60}
@@ -70,7 +77,10 @@ export function ManualEntryForm({ ticketId, targets }: Props) {
         </Label>
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
           <span className="flex items-center justify-between">
-            Fin
+            <span>
+              Fin
+              <RequiredMark />
+            </span>
             <button
               type="button"
               className="text-primary hover:underline"

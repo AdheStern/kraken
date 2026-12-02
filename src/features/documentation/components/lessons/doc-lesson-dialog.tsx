@@ -4,6 +4,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { type ReactElement, useId, useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -92,7 +93,10 @@ export function DocLessonDialog(props: Props) {
         <div className="grid gap-3">
           {props.mode === "new" && (
             <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-              Título
+              <span>
+                Título
+                <RequiredMark />
+              </span>
               <Input
                 value={title}
                 maxLength={120}

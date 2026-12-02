@@ -3,6 +3,7 @@
 // objetivos de 48 px para tablet (AGENTS.md §2.8).
 "use client";
 
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OptionSelect } from "@/components/ui/option-select";
@@ -30,7 +31,7 @@ type Props = {
 export function ReceiptHeaderFields({ warehouses, value, onChange }: Props) {
   return (
     <div className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2">
-      <Field label="Almacén">
+      <Field label="Almacén" required>
         <OptionSelect
           aria-label="Almacén"
           value={value.warehouseId}
@@ -39,7 +40,7 @@ export function ReceiptHeaderFields({ warehouses, value, onChange }: Props) {
           className="h-12 w-full"
         />
       </Field>
-      <Field label="Origen">
+      <Field label="Origen" required>
         <OptionSelect
           aria-label="Origen"
           value={value.origin}
@@ -70,14 +71,21 @@ export function ReceiptHeaderFields({ warehouses, value, onChange }: Props) {
 
 function Field({
   label,
+  required,
   children,
 }: {
   label: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className="grid gap-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label className="text-xs text-muted-foreground">
+        <span>
+          {label}
+          {required && <RequiredMark />}
+        </span>
+      </Label>
       {children}
     </div>
   );

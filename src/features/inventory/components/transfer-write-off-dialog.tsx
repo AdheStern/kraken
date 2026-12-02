@@ -6,6 +6,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -71,7 +72,10 @@ export function TransferWriteOffDialog({
           </DialogDescription>
         </DialogHeader>
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-          Qué pasó
+          <span>
+            Qué pasó
+            <RequiredMark />
+          </span>
           <Textarea
             rows={3}
             value={reason}

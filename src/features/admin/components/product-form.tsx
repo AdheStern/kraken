@@ -63,6 +63,7 @@ export function ProductForm({ product, options }: Props) {
       <div className="flex items-end gap-2">
         <LabeledInput
           label="Código"
+          required
           value={draft.code}
           onChange={(code) => set({ code })}
           className="flex-1"
@@ -79,12 +80,14 @@ export function ProductForm({ product, options }: Props) {
       </div>
       <LabeledSelect
         label="Tipo"
+        required
         value={draft.itemType}
         options={ITEM_TYPE_OPTIONS}
         onChange={(itemType) => set({ itemType: itemType as ItemTypeCode })}
       />
       <LabeledInput
         label="Descripción"
+        required
         value={draft.description}
         onChange={(description) => set({ description })}
         className="sm:col-span-2"

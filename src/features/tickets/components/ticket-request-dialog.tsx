@@ -80,6 +80,7 @@ export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
         >
           <FormField
             label="Área"
+            required
             htmlFor="request-area"
             error={errors.areaId?.message}
           >
@@ -100,6 +101,7 @@ export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
           </FormField>
           <FormField
             label="Asunto"
+            required
             htmlFor="request-title"
             error={errors.title?.message}
           >
@@ -111,6 +113,7 @@ export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
           </FormField>
           <FormField
             label="Describe tu problema"
+            required
             htmlFor="request-description"
             error={errors.description?.message}
           >

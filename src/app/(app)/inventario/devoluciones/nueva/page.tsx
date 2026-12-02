@@ -1,6 +1,7 @@
 // src/app/(app)/inventario/devoluciones/nueva/page.tsx
 // Devolución de una salida, buscada por el número de su comprobante (AGENTS.md §2.8, §7 returnItems). Solo para
 // quien opera inventario (§2.9).
+
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { FreshAfterCreate } from "@/components/forms/fresh-after-create";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,7 +57,10 @@ async function ReturnContent({ searchParams }: Pick<Props, "searchParams">) {
         action="/inventario/devoluciones/nueva"
       >
         <Label className="grid flex-1 gap-1.5 text-xs font-normal text-muted-foreground">
-          N.º de la salida (está en su comprobante)
+          <span>
+            N.º de la salida (está en su comprobante)
+            <RequiredMark />
+          </span>
           <Input
             name="salida"
             inputMode="numeric"

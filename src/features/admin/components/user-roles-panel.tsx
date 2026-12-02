@@ -73,6 +73,7 @@ export function UserRolesPanel({ user, options }: Props) {
       >
         <LabeledSelect
           label="Rol"
+          required
           value={role}
           options={roleOptions}
           onChange={(code) => setRole(code as RoleCode)}
@@ -84,6 +85,7 @@ export function UserRolesPanel({ user, options }: Props) {
         ) : (
           <LabeledSelect
             label={rule === "REQUIRED" ? "Área" : "Área (opcional)"}
+            required={rule === "REQUIRED"}
             value={areaId}
             options={options.areas}
             emptyLabel={rule === "REQUIRED" ? "Elige el área" : "Sin área"}

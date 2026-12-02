@@ -78,6 +78,7 @@ export function NewProjectDialog({ options }: Props) {
         >
           <FormField
             label="Nombre"
+            required
             htmlFor="new-project-name"
             error={errors.name?.message}
             className="sm:col-span-2"
@@ -90,6 +91,7 @@ export function NewProjectDialog({ options }: Props) {
           </FormField>
           <FormField
             label="Cliente"
+            required
             htmlFor="new-project-customer"
             error={errors.customerId?.message}
           >
@@ -110,6 +112,7 @@ export function NewProjectDialog({ options }: Props) {
           </FormField>
           <FormField
             label="Áreas"
+            required
             htmlFor="new-project-areas"
             error={errors.areaIds?.message}
             className="sm:col-span-2"

@@ -9,6 +9,7 @@ import {
   CatalogCombobox,
   type CatalogOption,
 } from "@/components/forms/catalog-combobox";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createCustomerAccount } from "../actions/create-customer-account";
@@ -52,7 +53,12 @@ export function NewCustomerAccountForm({
       }}
     >
       <div className="grid gap-1.5 sm:col-span-2">
-        <Label htmlFor={customerFieldId}>Cliente</Label>
+        <Label htmlFor={customerFieldId}>
+          <span>
+            Cliente
+            <RequiredMark />
+          </span>
+        </Label>
         <CatalogCombobox
           id={customerFieldId}
           options={customers}
@@ -67,11 +73,13 @@ export function NewCustomerAccountForm({
       </div>
       <LabeledInput
         label="Nombre de la cuenta"
+        required
         value={name}
         onChange={setName}
       />
       <LabeledInput
         label="Correo (usuario)"
+        required
         type="email"
         autoComplete="off"
         value={email}
@@ -79,6 +87,7 @@ export function NewCustomerAccountForm({
       />
       <LabeledInput
         label="Contraseña (12 o más caracteres)"
+        required
         type="password"
         autoComplete="new-password"
         value={password}

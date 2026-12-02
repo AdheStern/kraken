@@ -89,6 +89,7 @@ export function ContactSheet({
             <LabeledInput
               key={key}
               label={label}
+              required={key === "name"}
               value={text[key]}
               onChange={(value) => setText({ ...text, [key]: value })}
             />

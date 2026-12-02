@@ -29,6 +29,7 @@ export function HeaderGeneral({ form, options, disabled }: Props) {
       <HeaderSection title="Identificación">
         <FormField
           label="Título"
+          required={!disabled}
           htmlFor="cv-title"
           error={errors.title?.message}
           className="sm:col-span-2 lg:col-span-3"
@@ -37,6 +38,7 @@ export function HeaderGeneral({ form, options, disabled }: Props) {
         </FormField>
         <FormField
           label="Fecha"
+          required={!disabled}
           htmlFor="cv-issued-on"
           error={errors.issuedOn?.message}
         >
@@ -58,6 +60,7 @@ export function HeaderGeneral({ form, options, disabled }: Props) {
       <HeaderSection title="Personas">
         <FormField
           label="Vendedores"
+          required={!disabled}
           htmlFor="cv-sellers"
           error={errors.sellerIds?.message}
           className="sm:col-span-2"

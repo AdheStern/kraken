@@ -119,6 +119,7 @@ export function CustomerForm({
           <LabeledInput
             key={f.key}
             label={f.label}
+            required={!readOnly && f.key === "name"}
             type={f.type}
             value={draft[f.key]}
             onChange={(value) => setDraft({ ...draft, [f.key]: value })}

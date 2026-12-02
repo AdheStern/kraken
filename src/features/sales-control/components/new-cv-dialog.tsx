@@ -88,6 +88,7 @@ export function NewCvDialog({
         >
           <FormField
             label="Cliente"
+            required
             htmlFor="new-cv-customer"
             error={errors.customerId?.message}
             className="sm:col-span-3"
@@ -109,6 +110,7 @@ export function NewCvDialog({
           </FormField>
           <FormField
             label="Título"
+            required
             htmlFor="new-cv-title"
             error={errors.title?.message}
             className="sm:col-span-3"
@@ -121,6 +123,7 @@ export function NewCvDialog({
           </FormField>
           <FormField
             label="Ciudad"
+            required
             htmlFor="new-cv-city"
             error={errors.cityId?.message}
           >
@@ -141,6 +144,7 @@ export function NewCvDialog({
           </FormField>
           <FormField
             label="TC de costo"
+            required
             htmlFor="new-cv-cost-fx"
             error={errors.costFxRate?.message}
           >
@@ -153,6 +157,7 @@ export function NewCvDialog({
           </FormField>
           <FormField
             label="TC de venta"
+            required
             htmlFor="new-cv-sale-fx"
             error={errors.saleFxRate?.message}
           >

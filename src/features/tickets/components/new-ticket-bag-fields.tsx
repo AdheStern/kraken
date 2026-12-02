@@ -67,6 +67,7 @@ export function NewTicketBagFields({ form, bags }: Props) {
       </FormField>
       <FormField
         label="Modalidad del SLA"
+        required
         htmlFor="new-ticket-sla"
         hint={bagId ? "Viene de la bolsa elegida." : undefined}
       >

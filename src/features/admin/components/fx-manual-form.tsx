@@ -4,6 +4,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
@@ -32,7 +33,12 @@ export function FxManualForm({ today }: { today: string }) {
       }}
     >
       <div className="grid gap-1.5">
-        <Label htmlFor="tc-rige-desde">Rige desde</Label>
+        <Label htmlFor="tc-rige-desde">
+          <span>
+            Rige desde
+            <RequiredMark />
+          </span>
+        </Label>
         <DatePicker
           id="tc-rige-desde"
           max={today}
@@ -42,6 +48,7 @@ export function FxManualForm({ today }: { today: string }) {
       </div>
       <LabeledInput
         label="TC oficial (compra)"
+        required
         inputMode="decimal"
         placeholder="11.68"
         value={draft.buyRate}

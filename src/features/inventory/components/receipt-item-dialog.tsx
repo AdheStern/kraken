@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { MoneyInput } from "@/components/forms/money-input";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,7 +92,7 @@ function ItemFields({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-end gap-2">
             <div className="flex-1">
-              <Field label="Código">
+              <Field label="Código" required>
                 <Input
                   autoFocus
                   value={row.code}
@@ -120,7 +121,7 @@ function ItemFields({
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Cantidad">
+        <Field label="Cantidad" required>
           <Input
             autoFocus={!draft.isNew && !draft.isSerialized}
             inputMode="decimal"
@@ -131,7 +132,7 @@ function ItemFields({
             className="h-12 text-right text-lg tabular-nums"
           />
         </Field>
-        <Field label="Costo unit. USD">
+        <Field label="Costo unit. USD" required>
           <MoneyInput
             value={row.unitCostUsd}
             onValueChange={(unitCostUsd) => set({ unitCostUsd })}
@@ -184,14 +185,19 @@ function ItemFields({
 
 function Field({
   label,
+  required,
   children,
 }: {
   label: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-      {label}
+      <span>
+        {label}
+        {required && <RequiredMark />}
+      </span>
       {children}
     </Label>
   );

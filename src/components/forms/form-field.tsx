@@ -2,6 +2,7 @@
 // Etiqueta, control, ayuda y error de un campo de formulario, enlazados para lectores de pantalla.
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
+import { RequiredMark } from "./required-mark";
 
 type Props = {
   label: string;
@@ -10,6 +11,8 @@ type Props = {
   hint?: string;
   // La etiqueta queda solo para lectores de pantalla (filas de una lista con un título común).
   hideLabel?: boolean;
+  // Marca la etiqueta con «*»: el campo es obligatorio según su schema.
+  required?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -20,6 +23,7 @@ export function FormField({
   error,
   hint,
   hideLabel,
+  required,
   className,
   children,
 }: Props) {
@@ -29,7 +33,10 @@ export function FormField({
         htmlFor={htmlFor}
         className={hideLabel ? "sr-only" : "text-[13px] text-muted-foreground"}
       >
-        {label}
+        <span>
+          {label}
+          {required && <RequiredMark />}
+        </span>
       </Label>
       {children}
       {error ? (

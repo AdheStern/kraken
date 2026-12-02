@@ -72,6 +72,7 @@ export function ShareContactSheet({
         <div className="grid gap-3 px-4">
           <FormField
             label="Empresas"
+            required
             htmlFor="share-customers"
             hint={
               sisters.length > 0

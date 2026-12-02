@@ -4,6 +4,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { type ReactElement, useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -67,7 +68,10 @@ export function ReasonDialog({
         </DialogHeader>
         {label && (
           <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-            {label}
+            <span>
+              {label}
+              {required && <RequiredMark />}
+            </span>
             <Textarea
               rows={3}
               value={text}

@@ -48,6 +48,7 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
     <div className="grid gap-4 sm:grid-cols-2">
       <FormField
         label="Nombre del proyecto"
+        required
         htmlFor={id("name")}
         error={errors.name?.message}
         className="sm:col-span-2"
@@ -60,6 +61,7 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
       </FormField>
       <FormField
         label="Cliente"
+        required
         htmlFor={id("customer")}
         error={errors.customerId?.message}
       >
@@ -83,6 +85,7 @@ export function DocProjectFields({ form, options, idPrefix }: Props) {
       </FormField>
       <FormField
         label="Encargado"
+        required
         htmlFor={id("owner")}
         error={errors.ownerId?.message}
       >

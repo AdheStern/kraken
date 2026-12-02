@@ -5,6 +5,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -68,7 +69,10 @@ export function ChangeCvCustomerDialog({ cv, customers }: Props) {
         </DialogHeader>
         <div className="grid gap-1.5 text-[13px] text-muted-foreground">
           <Label htmlFor={`cv-customer-${cv.id}`} className="font-normal">
-            Cliente nuevo
+            <span>
+              Cliente nuevo
+              <RequiredMark />
+            </span>
           </Label>
           <CatalogCombobox
             id={`cv-customer-${cv.id}`}
@@ -79,7 +83,10 @@ export function ChangeCvCustomerDialog({ cv, customers }: Props) {
           />
         </div>
         <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-          Motivo (queda en la auditoría)
+          <span>
+            Motivo (queda en la auditoría)
+            <RequiredMark />
+          </span>
           <Textarea
             rows={3}
             value={reason}

@@ -94,6 +94,7 @@ export function TransferContactSheet({
         <div className="grid gap-3 px-4 sm:grid-cols-2">
           <FormField
             label="Nueva empresa"
+            required
             htmlFor="transfer-customer"
             className="sm:col-span-2"
           >

@@ -5,6 +5,7 @@
 
 import Decimal from "decimal.js";
 import { MoneyInput } from "@/components/forms/money-input";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -74,7 +75,10 @@ export function FinalPriceForm({
         </p>
       )}
       <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-        Motivo
+        <span>
+          Motivo
+          <RequiredMark />
+        </span>
         <Textarea
           rows={2}
           value={draft.reason}

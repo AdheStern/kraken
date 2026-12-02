@@ -4,6 +4,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,10 @@ export function SlaPolicyRow({ row }: { row: Row }) {
           {PRIORITY_LABELS[row.priority]}
         </span>
         <Label className="grid gap-1 text-[13px] font-normal text-muted-foreground">
-          Primera respuesta (h)
+          <span>
+            Primera respuesta (h)
+            <RequiredMark />
+          </span>
           <Input
             id={`${id}-first`}
             inputMode="decimal"
@@ -49,7 +53,10 @@ export function SlaPolicyRow({ row }: { row: Row }) {
           />
         </Label>
         <Label className="grid gap-1 text-[13px] font-normal text-muted-foreground">
-          Resolución (h)
+          <span>
+            Resolución (h)
+            <RequiredMark />
+          </span>
           <Input
             id={`${id}-resolution`}
             inputMode="decimal"

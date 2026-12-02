@@ -7,6 +7,7 @@ import { LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
+import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,7 +60,10 @@ export function ManualAdjustmentForm({ warehouses, areas }: Props) {
     <div className="grid gap-5">
       <div className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2">
         <Label className="grid gap-1.5 text-xs font-normal text-muted-foreground">
-          Almacén
+          <span>
+            Almacén
+            <RequiredMark />
+          </span>
           <OptionSelect
             aria-label="Almacén"
             value={warehouseId}
@@ -80,7 +84,10 @@ export function ManualAdjustmentForm({ warehouses, areas }: Props) {
           />
         </Label>
         <Label className="grid gap-1.5 text-xs font-normal text-muted-foreground sm:col-span-2">
-          Motivo
+          <span>
+            Motivo
+            <RequiredMark />
+          </span>
           <Textarea
             rows={2}
             value={reason}

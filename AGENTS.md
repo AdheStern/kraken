@@ -22,7 +22,7 @@
 10. Las Server Actions devuelven `ActionResult`; nunca lanzan al cliente.
 11. **Comentarios:** solo POR QUÉ, REGLA (con referencia a este archivo), TRAMPA o LIMITACIÓN. Cero narración, cero changelog. `TODO(nombre, #issue)` o nada.
 12. Un ingeniero **nunca** recibe costos ni márgenes en el navegador, ni en campos ocultos.
-13. Los casos canónicos (`tests/canon/`: PRECIO-01, HORAS-01, APROB-01, VIGENCIA-01) **no se editan** sin cambiar antes la sección 15 de este archivo.
+13. Los casos canónicos (`tests/canon/`: PRECIO-01, HORAS-01, APROB-01, VIGENCIA-01, ACTIVOS-01) **no se editan** sin cambiar antes la sección 15 de este archivo.
 14. Sin dependencias nuevas sin justificarlas en el PR. PRs < 400 líneas netas.
 15. **Si algo es ambiguo, pregunta antes de asumir.** Si asumes, decláralo al inicio de tu respuesta. Al terminar una tarea, lista supuestos y dudas abiertas.
 16. Las reglas marcadas **[CONFIRMAR]** están vigentes pero pendientes de validación por DIMA: impleméntalas aisladas (una función, un parámetro) para poder cambiarlas sin refactor.
@@ -63,6 +63,8 @@ docker compose -f deploy/compose.dev.yml up -d   # Postgres + correo falso
 | `ticket`, `subtask`, `time-entry` | Ticket, subtarea, registro de tiempo |
 | `transfer` | Traspaso entre almacenes |
 | `fx` | Tipo de cambio |
+| `assets`, `asset` | Inventario de activos, activo (equipo de uso interno) |
+| `component`, `workshop` | Componente (pieza de un equipo), operación de taller (intercambio de piezas) |
 
 ---
 
@@ -97,12 +99,13 @@ La Paz `LP`, Santa Cruz `SC`, Cochabamba `CB`. Cada una tiene su correlativo de 
 | Administración | Consulta los CV en cualquier estado (decisión 2026-11-19) y edita el contenido de cualquier borrador sin enviarlo (decisión 2026-12-02); ajusta el TC en cualquier estado porque factura; exporta, gestiona clientes y proveedores. |
 | Desarrollo de Negocios | Casi un gerente (decisión 2026-11-06): ve lo mismo que el GG (CV con costos, tickets, bolsas, inventario valorizado, tableros) sin heredar sus decisiones (aprobar CV, crear o editar CV, ajustar bolsas o inventario, metas, gestionar tickets); gestiona clientes y contactos. Sin área (`seesEverything`). |
 | Administrador del sistema | Usuarios, grupos de Entra, excepciones de permisos, parámetros. No ve montos por ese rol. |
+| TI / Activos | Gestiona el inventario de activos (§2.12): altas, asignaciones, devoluciones, traspasos, intercambio de piezas, ficha de TI y bajas; atiende las solicitudes aprobadas. Rol `TI_ACTIVOS`. |
 | Cliente (portal) | Cuenta de una empresa cliente, no de una persona: sigue sus tickets y sus horas descontadas (§2.11). Nunca suma roles internos. |
 
 Una persona puede tener varios roles; los permisos se suman.
 
 ### Módulos
-Control de Venta · Horas, tickets y proyectos · Inventario y POS interno · Documentación por proyecto · Tableros · Administración · Notificaciones.
+Control de Venta · Horas, tickets y proyectos · Inventario y POS interno · Inventario de activos · Documentación por proyecto · Tableros · Administración · Notificaciones.
 
 ### Fuera de alcance en v1 (YAGNI)
 Integración con ERP, contabilidad o facturación · migración de los CV de ejemplo (fueron solo material de análisis) · delegación de aprobaciones (regla de negocio: si el gerente está ausente, no se aprueba) · app móvil nativa · Kubernetes y microservicios · multimoneda.
@@ -320,7 +323,7 @@ Roles asignados por grupos de Entra ID, más **excepciones por usuario** gestion
 | Documentación: escribir y editar lecciones aprendidas | Todas | Todas | Todas | Todas | Todas |
 | Documentación: quitar un documento | Los que subió | Los que subió | Los que subió | Los que subió | Los que subió |
 
-La preventa de una versión ve sus costos y margen como los vendedores, sin editarla (decisión 2026-11-27; con ellos, el Excel y los adjuntos, que siguen a los costos). Desarrollo de Negocios ve como el GG y no decide (`seesEverything` en `src/server/authz/roles.ts`). Almacén opera inventario y POS y ve el tablero de inventario; el coordinador ve el operativo y el de ingenieros de su área. El coordinador gestiona los tickets de su área y, como el gerente de área, los cierra y reabre. **Clientes y contactos** (decisión 2026-11-06): crean y editan clientes y sus sucursales, y editan, dan de baja, transfieren, exportan y ven todos los contactos (personas con un puesto por cliente), el GG, los gerentes de área, Desarrollo de Negocios, Administración y el administrador del sistema (`canManageCustomers`, `canManageContacts`); el resto del personal con rol crea contactos (`canCreateContacts`; el alta suma sus áreas) y ve solo los asociados a sus áreas (`scopeContactQuery`); un contacto sin área lo ven solo quienes gestionan. Si al crear un contacto ya existe otro con el mismo correo o teléfono que quien crea no ve, se le avisa sin mostrar su nombre ni su cliente («no está asociado a tus áreas; pide a un gerente o a Administración que le agregue tu área») y puede crearlo igual; nunca por un nombre parecido (`hasHiddenContactMatch`, decisión 2026-11-30). **Contactos de proveedores** (decisión 2026-11-30): los proveedores tienen contactos como los clientes, en la misma tabla de puestos y con la misma persona (`persona_contacto`), sin sucursal; siguen las mismas reglas de visibilidad, duplicados, compartir y transferir, se ven en la libreta junto a los de clientes y en la ficha del proveedor (`/clientes/proveedores/[id]`); el CV y la documentación solo ofrecen contactos de clientes. **Grupos empresariales** (decisión 2026-11-16): clientes hermanos (Banco Bisa, Bisa Seguros, La Vitalicia) se agrupan para compartir contactos; los crean y asignan quienes gestionan clientes; el grupo **no da visibilidad**: los contactos de las demás empresas siguen pasando por `scopeContactQuery`. **Contactos compartidos** (decisión 2026-11-16): una persona puede ser contacto activo de varias empresas a la vez con una sola ficha. «Compartir» (quien crea contactos, solo un puesto que ve) abre en cada empresa elegida un puesto con su cargo, correo, teléfono, municipio, áreas y responsables (las del grupo vienen marcadas; cualquier cliente vale) y suma las áreas de quien comparte; al crear, el aviso de duplicados ofrece «También atiende aquí». Al editar, quien gestiona contactos lleva el correo y el teléfono a los otros puestos activos que marque (marcados si tenían los mismos datos). La ficha muestra los otros puestos de la persona solo si quien mira los ve. «Transferir» a un contacto compartido cierra también sus otros puestos activos (todos marcados; se desmarcan los que sigue atendiendo) con la misma fecha y motivo, y lo mismo al transferir desde el aviso de duplicados: si se cambia de empresa, deja todas. **Catálogos:** proveedores, rubros y productos los gestionan Administración y el administrador del sistema; áreas, ciudades, calendario, tecnologías, unidades, tipos de servicio, usuarios, parámetros y TC, solo el administrador del sistema. **Bolsas:** todo usuario con un rol asignado a un área (ingeniero, coordinador, preventa, gerente…) ve todas las bolsas de esa área, en cualquier estado y con su libro; ajustarlas o cerrarlas sigue siendo solo del gerente del área y del GG. El administrador del sistema gestiona usuarios, permisos y parámetros pero **no** ve montos por ese rol; también gestiona las fases de documentación, quita cualquier documento (2.10) y es el único que cambia el cliente de un CV (§2.3, `canChangeCvCustomer`). **Cada fila de esta tabla es un test.**
+La preventa de una versión ve sus costos y margen como los vendedores, sin editarla (decisión 2026-11-27; con ellos, el Excel y los adjuntos, que siguen a los costos). Desarrollo de Negocios ve como el GG y no decide (`seesEverything` en `src/server/authz/roles.ts`). Almacén opera inventario y POS y ve el tablero de inventario; el coordinador ve el operativo y el de ingenieros de su área. El coordinador gestiona los tickets de su área y, como el gerente de área, los cierra y reabre. **Clientes y contactos** (decisión 2026-11-06): crean y editan clientes y sus sucursales, y editan, dan de baja, transfieren, exportan y ven todos los contactos (personas con un puesto por cliente), el GG, los gerentes de área, Desarrollo de Negocios, Administración y el administrador del sistema (`canManageCustomers`, `canManageContacts`); el resto del personal con rol crea contactos (`canCreateContacts`; el alta suma sus áreas) y ve solo los asociados a sus áreas (`scopeContactQuery`); un contacto sin área lo ven solo quienes gestionan. Si al crear un contacto ya existe otro con el mismo correo o teléfono que quien crea no ve, se le avisa sin mostrar su nombre ni su cliente («no está asociado a tus áreas; pide a un gerente o a Administración que le agregue tu área») y puede crearlo igual; nunca por un nombre parecido (`hasHiddenContactMatch`, decisión 2026-11-30). **Contactos de proveedores** (decisión 2026-11-30): los proveedores tienen contactos como los clientes, en la misma tabla de puestos y con la misma persona (`persona_contacto`), sin sucursal; siguen las mismas reglas de visibilidad, duplicados, compartir y transferir, se ven en la libreta junto a los de clientes y en la ficha del proveedor (`/clientes/proveedores/[id]`); el CV y la documentación solo ofrecen contactos de clientes. **Grupos empresariales** (decisión 2026-11-16): clientes hermanos (Banco Bisa, Bisa Seguros, La Vitalicia) se agrupan para compartir contactos; los crean y asignan quienes gestionan clientes; el grupo **no da visibilidad**: los contactos de las demás empresas siguen pasando por `scopeContactQuery`. **Contactos compartidos** (decisión 2026-11-16): una persona puede ser contacto activo de varias empresas a la vez con una sola ficha. «Compartir» (quien crea contactos, solo un puesto que ve) abre en cada empresa elegida un puesto con su cargo, correo, teléfono, municipio, áreas y responsables (las del grupo vienen marcadas; cualquier cliente vale) y suma las áreas de quien comparte; al crear, el aviso de duplicados ofrece «También atiende aquí». Al editar, quien gestiona contactos lleva el correo y el teléfono a los otros puestos activos que marque (marcados si tenían los mismos datos). La ficha muestra los otros puestos de la persona solo si quien mira los ve. «Transferir» a un contacto compartido cierra también sus otros puestos activos (todos marcados; se desmarcan los que sigue atendiendo) con la misma fecha y motivo, y lo mismo al transferir desde el aviso de duplicados: si se cambia de empresa, deja todas. **Catálogos:** proveedores, rubros y productos los gestionan Administración y el administrador del sistema; áreas, ciudades, calendario, tecnologías, unidades, tipos de servicio, usuarios, parámetros y TC, solo el administrador del sistema. **Bolsas:** todo usuario con un rol asignado a un área (ingeniero, coordinador, preventa, gerente…) ve todas las bolsas de esa área, en cualquier estado y con su libro; ajustarlas o cerrarlas sigue siendo solo del gerente del área y del GG. El administrador del sistema gestiona usuarios, permisos y parámetros pero **no** ve montos por ese rol; también gestiona las fases de documentación, quita cualquier documento (2.10) y es el único que cambia el cliente de un CV (§2.3, `canChangeCvCustomer`). **Activos** (§2.12): todo usuario con rol ve sus activos y su historial, sin costos, pide activos y confirma lo que recibe; el gerente de área ve los activos de las personas de su área y aprueba sus solicitudes; `TI_ACTIVOS` ve y opera todos, sin costos **[CONFIRMAR]**; Administración y el GG ven todo con costos y Administración aprueba las bajas **[CONFIRMAR]**; Desarrollo de Negocios ve como el GG sin decidir (`scopeAssetQuery`, `canOperateAssets`, `canSeeAssetCosts`). **Cada fila de esta tabla es un test.**
 
 ### 2.10 Documentación por proyecto
 Además del CV y del soporte, DIMA documenta sus proyectos por **fases**. No se profundiza como en CV o tickets: en cada fase se suben documentos y se escriben lecciones aprendidas.
@@ -337,6 +340,20 @@ Una empresa cliente sigue en Kraken los tickets que DIMA le atiende. Sustituye a
 - **Siempre ve:** Inicio con un resumen de sus tickets y Tickets: los de su empresa con número, título, estado, prioridad, encargado, fechas, SLA, comentarios públicos, adjuntos y, al cerrarse, las horas descontadas.
 - **Conformidad** (decisión 2026-11-05, siempre disponible): con el ticket `RESUELTO`, el cliente responde si quedó conforme. Conforme lleva una nota de 1 a 5, queda registrado y avisa al encargado (o a los coordinadores); el cierre sigue siendo interno. No conforme exige el motivo, que queda como comentario público, y vuelve el ticket a `EN_PROGRESO` (el SLA se reanuda, §2.7). Una respuesta por cada paso a `RESUELTO` (`tickets.conformidad`, inmutable, con CHECK de nota o comentario). La satisfacción (promedio de notas y % conforme) se ve en los tableros de operación y de ingenieros.
 - **Configurable por empresa** (`core.cliente`: `portal_ve_bolsas`, `portal_pide_trabajo`, `portal_comenta`, apagadas por defecto): ver sus bolsas de horas (saldo, consumo, vencimiento); pedir trabajo (una solicitud con su empresa ya puesta que DIMA convierte en ticket); comentar (siempre público) y adjuntar en sus tickets; cada comentario o adjunto avisa al encargado o, sin encargado, a los coordinadores de las áreas del ticket.
+
+### 2.12 Inventario de activos (decisión 2026-12-02; F9)
+Equipos de uso interno que DIMA entrega a su personal (laptops, desktops, monitores, teléfonos, periféricos). Es un módulo aparte de `inv` (§2.8): no hay stock valorizado ni kardex de venta; cada activo es una unidad única con su historial.
+- **Almacenes de activos** (`activos.almacen`): uno `GENERAL` activo por ciudad (LP, SC, CB), un `TRANSITO` y, opcionalmente, `REPARACION` (servicio técnico). Los gestiona el administrador del sistema; son distintos de `inv.almacen`.
+- **Activo:** etiqueta DIMA correlativa por ciudad `ACT-{ciudad}-{nnnnn}` **[CONFIRMAR]** (con `activos.numerador` y `SELECT … FOR UPDATE`, nunca `MAX()+1`), categoría (catálogo), marca, modelo, serial del fabricante, fecha y costo de compra (`NUMERIC(18,2)`, dato de costo) y garantía. Está siempre en **un solo lugar**: un almacén **o** una persona (custodio, `core.usuario_perfil`), con `CHECK`. Estados en §8.
+- **Ficha de TI** (categorías con `lleva_ficha_ti`): nombre del equipo, sistema operativo y versión, en dominio (sí/no) y dominio, cifrado de disco, antivirus y notas. Se cargan a mano en v1; cada cambio es un movimiento `CAMBIO_FICHA` con el antes y el después.
+- **Componentes** (`activos.componente`): piezas con identidad (tipo del catálogo `tipo_componente`: CPU, RAM, DISCO, BATERIA, CARGADOR…; marca, modelo, capacidad en GB enteros para RAM y disco, serial). Están **instaladas en un activo** o **sueltas en un almacén** (`CHECK`). Cada categoría con `lleva_componentes` define sus **ranuras** (máximo por tipo: una laptop, 1 CPU, 2 RAM, 2 discos, 1 batería). La configuración de un equipo («i5-1135G7 · 16 GB · SSD 256 GB») se deriva de sus componentes instalados (`toConfigurationSummary`), nunca se escribe.
+- **Operación de taller** (intercambio de piezas): TI mueve varias piezas entre equipos y almacenes en **una sola operación y transacción**, con motivo y sin aprobación. Se valida entera antes de guardar (`validateWorkshopOperation`: ninguna ranura excedida, cada pieza está donde se dice, ningún equipo en `BAJA`); si una parte falla no se guarda nada. Se avisa a los custodios de los equipos tocados. Caso ACTIVOS-01 (§15.6).
+- **Libro inmutable** (`activos.movimiento`, regla 6): `ALTA`, `ASIGNACION`, `DEVOLUCION`, `TRASPASO_ENVIO`, `TRASPASO_RECEPCION`, `INSTALACION`, `RETIRO`, `CAMBIO_FICHA`, `REPARACION`, `BAJA`, cada uno con desde → hacia (almacén, persona o activo), actor, motivo y su `activos.operacion`. La ubicación y el estado del activo o la pieza son una caché que cambia solo junto con su movimiento, en la misma transacción. El historial, la línea de tiempo del equipo y el recorrido de una pieza se derivan del libro (`buildAssetTimeline`, `buildComponentTrajectory`).
+- **Asignar y devolver:** TI asigna desde un almacén a una persona (por defecto el almacén de la ciudad de su perfil) y genera el **acta de entrega PDF** (pdf-lib, sin costos). La persona confirma la recepción en «Mis activos» (`recepcion_confirmada_en`) **[CONFIRMAR]**; hasta entonces figura como pendiente. Pasar un equipo de una persona a otra es una devolución y una asignación en una sola operación de TI.
+- **Solicitudes** (`activos.solicitud`, numerada): cualquier usuario con rol pide un activo nuevo, un reemplazo o una devolución, para sí o (el gerente) para alguien de su área. La aprueba o rechaza (con motivo) el gerente del área del beneficiario o, sin gerente, el GG; aprobada, TI la atiende asignando un activo (`ATENDIDA`, enlazada a la asignación en la misma transacción). Quien la pidió la retira mientras esté pendiente. Cada cambio avisa al solicitante.
+- **Traspaso entre almacenes:** en dos pasos como en §2.8 (envío a `TRANSITO`, recepción en destino), por activo y por pieza suelta.
+- **Baja:** la pide TI con motivo y la aprueba Administración **[CONFIRMAR]**; antes, las piezas que se rescatan pasan a un almacén con una operación de taller. Un activo en `BAJA` no se reabre.
+- **Fuera de v1:** accesorios sin serial por cantidad (cables) **[CONFIRMAR]**: en v1 todo activo lleva etiqueta; sincronizar dominio y SO con Intune o Entra; depreciación contable.
 
 ---
 
@@ -357,7 +374,7 @@ Usuarios ─HTTPS→ FortiGate/Radware (WAF + TLS) → IP virtual (keepalived)
 | # | Decisión | Por qué |
 |---|---|---|
 | ADR-01 | Monolito modular Next.js (App Router), un repositorio, módulos con fronteras explícitas. | Equipo pequeño; los microservicios no aportan. |
-| ADR-02 | Un esquema Postgres por dominio (`core`, `cv`, `horas`, `tickets`, `inv`, `fx`, `notif`, `audit`, `auth`) con Prisma `multiSchema`. | Orden, permisos y respaldos selectivos. Prisma es el único dueño del esquema. |
+| ADR-02 | Un esquema Postgres por dominio (`core`, `cv`, `horas`, `tickets`, `inv`, `activos`, `fx`, `notif`, `audit`, `auth`) con Prisma `multiSchema`. | Orden, permisos y respaldos selectivos. Prisma es el único dueño del esquema. |
 | ADR-03 | Libros mayores inmutables (`horas.movimiento`, `inv.movimiento`). El saldo es una caché actualizada en la misma transacción con `SELECT … FOR UPDATE`; `CHECK (saldo >= 0)` como última red. | Auditoría, correcciones sin borrar, sin sobregiros concurrentes. |
 | ADR-04 | Decimales exactos (`NUMERIC`) y `Prisma.Decimal` en TS. | Sin errores de coma flotante. |
 | ADR-05 | Better Auth + Microsoft Entra ID (OIDC, inquilino único). Sesiones en BD. Grupos de Entra → roles. Email/contraseña solo para la cuenta de emergencia `ADMIN_SISTEMA` y las cuentas `CLIENTE` del portal, que crea el administrador con su contraseña (§2.11; sin registro público; el login va por `/api/auth`, no por Server Action, para que aplique el límite de intentos). | SSO, MFA y acceso condicional heredados; dar de baja en Entra corta el acceso. |
@@ -403,6 +420,7 @@ Prisma 7: `prisma.config.ts` en la raíz (esquema multiarchivo en `prisma/schema
 | `horas` | `bolsa` (`tipo` `HORAS` o `VIGENCIA`, `vigente_desde`, `sin_tope`), `bolsa_area`, `movimiento`, `pendiente_sin_bolsa` |
 | `tickets` | `proyecto`, `proyecto_area`, `ticket`, `ticket_area`, `ticket_bolsa` (con `prioridad`), `subtarea`, `registro_tiempo`, `evento_contador`, `evento_estado` (historial inmutable de estados), `comentario`, `adjunto`, `sla_politica`, `sla_medicion`, `solicitud` (solicitud de ticket, §2.6), `conformidad` (respuesta del cliente a cada resolución, §2.11) |
 | `inv` | `almacen`, `stock` (cantidad, reservado y valor: caché de los libros), `unidad_serial`, `movimiento`, `movimiento_linea` (valor y saldo tras la línea), `traspaso`, `traspaso_linea` (valor enviado), `solicitud_ajuste` (el AJUSTE se inserta en el libro solo al aprobarse), `reserva`, `reserva_movimiento` (libro inmutable de lo reservado) |
+| `activos` | `almacen`, `numerador`, `categoria` (con sus ranuras), `tipo_componente`, `activo` (ubicación en almacén o custodio, ficha de TI, costo), `componente` (instalado en un activo o suelto en un almacén), `operacion`, `movimiento` (libro inmutable), `solicitud`, `traspaso`, `traspaso_linea`, `solicitud_baja` (§2.12) |
 | `notif` | `salida` (outbox), `bandeja`, `preferencia` |
 | `audit` | `evento` |
 | `dash` | `meta` (metas mensuales por área o de la empresa); los indicadores se calculan en `src/domain/dashboards` (sección 6) |
@@ -565,7 +583,7 @@ dima-hub/
 │  ├─ generated/prisma/  # cliente Prisma generado (no versionado)
 │  └─ components/ui/     # shadcn
 ├─ templates/            # PA-PR-03-RE-01.xlsx
-├─ tests/canon/          # PRECIO-01, HORAS-01, APROB-01, VIGENCIA-01
+├─ tests/canon/          # PRECIO-01, HORAS-01, APROB-01, VIGENCIA-01, ACTIVOS-01
 ├─ deploy/               # compose, haproxy, patroni, pgbackrest
 ├─ docs/plan-maestro.html
 ├─ AGENTS.md
@@ -656,11 +674,12 @@ type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { code: Error
 - Tickets: `createTicket`, `assignOwner`, `setTicketBags`, `createSubtask`, `updateSubtask`, `addComment`, `createProject`, `startTimer`, `pauseTimer`, `resumeTimer`, `stopTimer`, `addManualTimeEntry`, `deleteTimeEntry`, `changeTicketStatus`, `closeTicket`, `reopenTicket`, `setProjectStatus`, `uploadTicketAttachment`, `deleteTicketAttachment`, `answerTicketConformity` (cliente, §2.11); solicitudes: `createTicketRequest`, `discardTicketRequest`, `withdrawTicketRequest` (`createTicket` recibe `requestId` y la enlaza); carga histórica: `importHistoricalTickets`
 - Inventario: `registerReceipt`, `dispatchItems`, `returnItems`, `findDispatchTicket`, `createTransfer`, `sendTransfer`, `receiveTransfer`, `cancelTransfer`, `requestAdjustment`, `requestManualAdjustment`, `decideAdjustment`, `submitInventoryCount`; almacenes: `upsertWarehouse`, `setWarehouseActive`
 - Administración: CRUD de catálogos (`upsertSimpleCatalogItem` y `setSimpleCatalogItemActive` para áreas, ciudades, tecnologías, unidades, tipos de servicio y proveedores; `upsertCustomer`, `createCustomerGroup`, `upsertCustomerBranch`, `setCustomerBranchActive`, `upsertCustomerContact`, `shareCustomerContact`, `findContactDuplicates`, `transferCustomerContact`, `updateContactPersonPersonal` (correos y teléfonos personales de la persona, solo `canManageCommercialCatalogs`), `upsertProduct`, `markProductReviewed` y sus bajas), usuarios (`updateUserProfile`, `setUserActive`, `grantUserRole`, `revokeUserRole`), cuentas de clientes (`createCustomerAccount`, `updateCustomerAccount`, §2.11), `mapEntraGroup`, `unmapEntraGroup`, `changeCvCustomer` (§2.3, solo el administrador del sistema), `setParameter`, `setManualFxRate`, `sendTestMail`, `retryOutboxMessage`, `upsertSlaPolicy`
+- Activos (§2.12): `registerAsset`, `registerComponent`, `assignAsset`, `returnAsset`, `confirmAssetReceipt`, `updateAssetItProfile`, `submitWorkshopOperation`, `createAssetRequest`, `decideAssetRequest`, `withdrawAssetRequest`, `fulfillAssetRequest`, `createAssetTransfer`, `sendAssetTransfer`, `receiveAssetTransfer`, `requestAssetDisposal`, `decideAssetDisposal`; almacenes: `upsertAssetWarehouse`, `setAssetWarehouseActive`
 - Notificaciones: `markInboxRead`
 - Tableros: `upsertGoal` (meta mensual por área o de la empresa; vacía la quita)
 - Documentación: `createDocProject`, `updateDocProjectHeader`, `uploadDocument`, `deleteDocument`, `createDocLesson`, `updateDocLesson`; fases: `upsertDocPhase`, `setDocPhaseActive`, `moveDocPhase`
 
-**Route handlers:** `GET /api/cv/[versionId]/export.xlsx` (con authz) · `GET /api/tickets/attachments/[id]` (con authz) · `GET /api/cv/attachments/[id]` (con `canSeeCvAttachments`: quien ve costos del CV) · `GET /api/documentation/documents/[id]` (con authz) · `GET /api/inventory/receipts/[id].pdf` (con authz; carpeta `[file]`; con `?acta=1`, el acta de entrega de una salida a un CV con el cliente y los datos de quien recibe, decisión 2026-11-05) · `GET /api/dashboards/[board]/export.xlsx` (ventas, operación o inventario, con los filtros y la authz del tablero) · `GET /api/customers/contacts.xlsx` (directorio de contactos con los filtros de la pantalla, `canBrowseContacts`, decisión 2026-11-06) · `GET /api/admin/access-review.xlsx` (revisión de accesos: cuentas, roles, último inicio de sesión, sin uso en 90 días y roles a mano; solo el administrador del sistema; ISO 27001 A.5.18, decisión 2026-11-04) · `GET /api/health/live` · `GET /api/health/ready` (BD y, si los adjuntos van a `FILES_ROOT`, su carpeta; HAProxy saca el nodo si falla) · `/api/auth/*`.
+**Route handlers:** `GET /api/cv/[versionId]/export.xlsx` (con authz) · `GET /api/tickets/attachments/[id]` (con authz) · `GET /api/cv/attachments/[id]` (con `canSeeCvAttachments`: quien ve costos del CV) · `GET /api/documentation/documents/[id]` (con authz) · `GET /api/inventory/receipts/[id].pdf` (con authz; carpeta `[file]`; con `?acta=1`, el acta de entrega de una salida a un CV con el cliente y los datos de quien recibe, decisión 2026-11-05) · `GET /api/dashboards/[board]/export.xlsx` (ventas, operación o inventario, con los filtros y la authz del tablero) · `GET /api/customers/contacts.xlsx` (directorio de contactos con los filtros de la pantalla, `canBrowseContacts`, decisión 2026-11-06) · `GET /api/admin/access-review.xlsx` (revisión de accesos: cuentas, roles, último inicio de sesión, sin uso en 90 días y roles a mano; solo el administrador del sistema; ISO 27001 A.5.18, decisión 2026-11-04) · `GET /api/assets/handover/[operationId].pdf` (acta de entrega, con authz) · `GET /api/health/live` · `GET /api/health/ready` (BD y, si los adjuntos van a `FILES_ROOT`, su carpeta; HAProxy saca el nodo si falla) · `/api/auth/*`.
 
 **Jobs:**
 | Job | Cuándo | Qué hace |
@@ -692,6 +711,11 @@ Viven en `src/domain/*/state-machine.ts`. La interfaz muestra solo las transicio
 - **Traspaso:** `BORRADOR → EN_TRANSITO → RECIBIDO | RECIBIDO_CON_DIFERENCIAS` · `RECIBIDO_CON_DIFERENCIAS → RECIBIDO` (llega lo que faltaba o se da de baja) · `BORRADOR → CANCELADO`.
 - **Reserva:** `ACTIVA ⇄ CONSUMIDA` (despacho o devolución, ajuste por versión) · `ACTIVA → LIBERADA` (línea quitada, otro producto o CV anulado); con despachos, liberar recorta a lo despachado (`CONSUMIDA`).
 - **Solicitud de ajuste:** `PENDIENTE → APROBADO | RECHAZADO` (rechazar exige comentario).
+- **Activo (§2.12):** `EN_ALMACEN ⇄ ASIGNADO` (asignar, devolver) · `EN_ALMACEN → EN_TRANSITO → EN_ALMACEN` (traspaso) · `EN_ALMACEN | ASIGNADO → EN_REPARACION → EN_ALMACEN | ASIGNADO` · `EN_ALMACEN → BAJA` (aprobada). `BAJA` es terminal.
+- **Componente:** `INSTALADO ⇄ SUELTO` (operación de taller) · `SUELTO → EN_TRANSITO → SUELTO` · `SUELTO → BAJA`.
+- **Solicitud de activo:** `PENDIENTE → APROBADA → ATENDIDA` · `PENDIENTE → RECHAZADA | RETIRADA` · `APROBADA → RECHAZADA` (TI no puede atenderla, con motivo).
+- **Traspaso de activos:** `BORRADOR → EN_TRANSITO → RECIBIDO` · `BORRADOR → CANCELADO`.
+- **Solicitud de baja:** `PENDIENTE → APROBADA | RECHAZADA`.
 
 ---
 
@@ -944,6 +968,20 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Bolsas, solicitudes, comentarios y adjuntos según la configuración de su empresa [SONNET] — bolsas hechas (`/cliente/bolsas`, `scopeCustomerHourBagQuery`); solicitudes hechas (`/cliente/solicitudes`, `tickets.solicitud.cliente_id`; su ticket debe ser de esa empresa); comentarios y adjuntos hechos (`canCommentTicket` con la empresa del ticket; lo que escribe el cliente es público)
 - *Sale cuando:* un cliente piloto sigue sus tickets en Kraken sin ver nada interno.
 
+**F9 · Inventario de activos (§2.12, ~4 semanas)**
+- Especificación en este archivo y caso ACTIVOS-01 (§15.6) [OPUS]
+- Esquema `activos`, triggers y `CHECK` de ubicación, rol `TI_ACTIVOS`, catálogos base (categorías con ranuras, tipos de componente) [OPUS]
+- Dominio `src/domain/assets`: máquinas de estado, `validateWorkshopOperation`, `toConfigurationSummary`, `buildAssetTimeline`, `buildComponentTrajectory` [OPUS]
+- Authz: `canOperateAssets`, `canSeeAssetCosts`, `canDecideAssetRequest`, `scopeAssetQuery`, `scopeAssetRequestQuery` con su tabla de tests [OPUS]
+- Almacenes de activos en `/admin/almacenes-activos`; alta de activos y componentes (formulario, lector o cámara, pegar desde Excel para la carga inicial) [SONNET]
+- Asignar y devolver con acta PDF, confirmación de recepción y «Mis activos» (`/mis-activos`) [SONNET]
+- Ficha del activo (`/activos/[id]`): anatomía del equipo en SVG con sus ranuras, ficha de TI con semáforos (fuera de dominio, sin cifrar) y línea de tiempo [SONNET]
+- Mesa de taller (arrastrar piezas entre dos equipos y la bandeja del almacén, con antes y después) y recorrido de una pieza en carriles [OPUS validación, SONNET UI]
+- Solicitudes con aprobación del gerente y atención de TI; traspasos entre almacenes; bajas [SONNET]
+- Tablero de activos (`/tableros/activos`) y búsqueda global por etiqueta y serial [SONNET]
+- E2E: alta → asignación → confirmación → intercambio de RAM → historial de ambos equipos [SONNET]
+- *Sale cuando:* todo el parque de laptops está cargado con sus piezas, cada persona confirmó sus activos y TI registra los intercambios en Kraken.
+
 ---
 
 ## 13. Cómo trabajar en este repositorio (agentes)
@@ -980,6 +1018,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - **F5:** *Decidido (2026-10-22/23):* KPIs y metas a criterio del equipo sobre la propuesta de §6, ajustables con el uso; venta fechada en la primera aprobación del CV con los montos de la versión vigente; varios vendedores en partes iguales; metas mensuales por área o de la empresa, las define el GG (todas) y el gerente de área (las suyas); Inicio conserva su red y suma la franja «Este mes»; gráficos con Recharts. *Abierto:* validar con gerencia el set definitivo de indicadores tras las primeras reuniones semanales.
 - **F7:** *Decidido (2026-10-26):* las fases son carpetas del proyecto (no etapas), administrables y sin carga inicial; el proyecto de documentación es una entidad propia (`doc.proyecto`) con cliente, contacto, tecnologías y encargado; la documentación es pública para todo usuario con rol y quitar es de quien subió o del administrador del sistema. *Supuestos a validar:* nombre obligatorio del proyecto sin estado ni correlativo; el administrador del sistema gestiona las fases. *Decidido (2026-10-27):* lecciones aprendidas por fase con editor Tiptap, guardadas como `.txt` con marcado Markdown, editables por cualquier usuario con rol y quitadas por su autor o el administrador del sistema. *Abierto:* nombres de las 4 fases; si más adelante hace falta restringir la visibilidad (cambia solo `scopeDocProjectQuery`).
 - **F6:** *Decidido (2026-10-24):* el gerente de área ve los costos de todo el CV si tiene una línea de su área; la infraestructura de DR se escribe en Bicep; los manuales viven dentro de la app. *Abierto (DIMANET):* desplegar `backup.bicep` y custodiar los secretos, primer ensayo de DR con su RTO medido, bloquear la política de inmutabilidad tras el ensayo, TLS y autenticación de etcd.
+- **F9:** *Decidido (2026-12-02):* módulo aparte de `inv`; rol nuevo `TI_ACTIVOS`; aprueban las solicitudes el gerente del área del beneficiario (o el GG) y las bajas Administración; TI registra los intercambios de piezas sin aprobación; las piezas tienen identidad propia. *Abierto:* accesorios sin serial por cantidad (¿segunda etapa?); si TI ve costos de compra; si la baja la aprueba también el GG; si basta un clic para confirmar la recepción o se exige el acta firmada; formato de la etiqueta o etiquetas físicas existentes; aviso a TI cuando una persona con activos se da de baja en Entra; sincronizar dominio y SO con Intune (hoy fuera de alcance).
 
 ---
 
@@ -1058,6 +1097,27 @@ El ticket de HORAS-01 (245 ponderados, 270 con el redondeo) con P1 = contrato po
 | Sin tope | −270 | — | Recibe todo; su saldo queda en −270 (lo usado) |
 | Tope 120 min | −120 (AGOTADA) | −150 | 120 llenan el tope; 125 ponderados pasan a P2, que también absorbe los 25 del redondeo (última bolsa usada) |
 | Sin tope, vigente desde el sábado 17/10 | −80 | −190 | El viernes (165) es anterior al inicio y va a P2; el sábado (80) al contrato; el redondeo, a P2 (la de mayor índice con uso) |
+
+### 15.6 ACTIVOS-01 — intercambio de RAM entre dos laptops
+Ranuras de la categoría Laptop: 1 CPU, 2 RAM, 2 discos, 1 batería. Antes de la operación:
+
+| Lugar | Custodio | Piezas | Configuración |
+|---|---|---|---|
+| `ACT-LP-00001` (A) | Ing. A | C1 i5-1135G7 · R1 RAM 8 GB · D1 SSD 256 GB | i5-1135G7 · 8 GB · SSD 256 GB |
+| `ACT-LP-00002` (B) | Ing. B | C2 i7-1255U · R2 RAM 16 GB · R3 RAM 16 GB · D2 SSD 512 GB | i7-1255U · 32 GB · SSD 512 GB |
+| Almacén general LP | — | R4 RAM 8 GB (suelta) | — |
+
+**Operación válida** (TI, 10/12/2026, motivo «A necesita más memoria»): R2 de B → A; R1 de A → almacén LP. Una operación, dos movimientos (`INSTALACION` R2 B→A, `RETIRO` R1 A→almacén LP).
+
+| Lugar | Piezas después | Configuración después |
+|---|---|---|
+| A | C1 · R2 · D1 | i5-1135G7 · 16 GB · SSD 256 GB |
+| B | C2 · R3 · D2 | i7-1255U · 16 GB · SSD 512 GB |
+| Almacén general LP | R1, R4 | — |
+
+Recorrido de R2: B (desde su alta) hasta el 10/12/2026 → A desde el 10/12/2026. Recorrido de R1: A hasta el 10/12/2026 → almacén LP. Se avisa a Ing. A e Ing. B.
+
+**Operación inválida:** instalar R1 y R4 en B (quedarían 3 RAM con 2 ranuras) → se rechaza entera (`VALIDATION`, «B: ranura RAM excedida (3 de 2)») y no se registra ningún movimiento. Mover R3 «desde A» (está en B) → se rechaza igual.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

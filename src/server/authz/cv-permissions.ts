@@ -51,6 +51,21 @@ export function canEditCvDraft(user: SessionUser, cv: CvAccessFacts): boolean {
   return canEditOwn && isOwnCv(user, cv);
 }
 
+// REGLA: el contenido del borrador (cabecera, TC, líneas y leasing) lo editan además Administración, en cualquier
+// CV; enviar, anular y crear una versión nueva siguen en canEditCvDraft (decisión 2026-12-02).
+export function canEditCvDraftContent(
+  user: SessionUser,
+  cv: CvAccessFacts,
+): boolean {
+  return hasRole(user, "ADMINISTRACION") || canEditCvDraft(user, cv);
+}
+
+// REGLA: Administración ajusta el TC de costo y el de venta en cualquier estado, porque factura; el
+// ajuste queda con quién y cuándo (§2.3, decisión 2026-12-02).
+export function canAdjustCvFx(user: SessionUser): boolean {
+  return hasRole(user, "ADMINISTRACION");
+}
+
 // REGLA: la cabecera (salvo el TC de costo y el de venta) la corrigen en cualquier estado el GG, el gerente de un
 // área con una línea en el CV y Administración (§2.3, decisión 2026-11-03).
 export function canEditCvHeaderAnyState(
@@ -84,7 +99,7 @@ export function canEditPostSaleDetails(
   user: SessionUser,
   cv: CvAccessFacts,
 ): boolean {
-  return hasRole(user, "ADMINISTRACION") || canEditCvDraft(user, cv);
+  return canEditCvDraftContent(user, cv);
 }
 
 // REGLA: el rango de activación de las licencias lo completan en cualquier estado (salvo ANULADA, que valida la

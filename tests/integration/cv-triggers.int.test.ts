@@ -73,7 +73,7 @@ describe("versión fuera de BORRADOR", () => {
     ).rejects.toThrow(/no admite cambios/);
   });
 
-  it("deja cambiar el estado y la cabecera; nunca los TC ni los montos (§2.3)", async () => {
+  it("deja cambiar el estado, la cabecera y el TC ajustado; nunca los montos (§2.3)", async () => {
     const f = await createCvFixture(db);
     await submit(f.version.id);
 
@@ -82,10 +82,21 @@ describe("versión fuera de BORRADOR", () => {
       data: { title: "Cambiado", customerPoNumber: "OC-9" },
     });
     expect(renamed.title).toBe("Cambiado");
+    // REGLA: Administración ajusta el TC en cualquier estado con su marca (decisión 2026-12-02).
+    const adjusted = await db.cvVersion.update({
+      where: { id: f.version.id },
+      data: {
+        costFxRate: "7.00",
+        saleFxRate: "6.99",
+        fxAdjustedAt: new Date(),
+        fxAdjustedById: f.userId,
+      },
+    });
+    expect(adjusted.costFxRate.toString()).toBe("7");
     await expect(
       db.cvVersion.update({
         where: { id: f.version.id },
-        data: { costFxRate: "7.00" },
+        data: { approvalThresholdUsd: "1.00" },
       }),
     ).rejects.toThrow(/es inmutable/);
     await expect(
@@ -97,7 +108,7 @@ describe("versión fuera de BORRADOR", () => {
     await expect(
       db.cvVersion.update({
         where: { id: f.version.id },
-        data: { saleFxRate: "7.00" },
+        data: { totalCostUsd: "1.00" },
       }),
     ).rejects.toThrow(/es inmutable/);
     await expect(

@@ -112,6 +112,8 @@ export type CvEditorHeader = {
   costFxRate: string;
   saleFxRate: string;
   officialFxRate: string | null;
+  // Último ajuste del TC por Administración (decisión 2026-12-02); null si nunca se ajustó.
+  fxAdjustment: { byName: string; at: string } | null;
   revision: string;
 };
 

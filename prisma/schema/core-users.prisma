@@ -21,6 +21,7 @@ model UserProfile {
   cvsCreated              Cv[]
   cvVersionsCreated       CvVersion[]              @relation("CvVersionCreator")
   cvFinalPrices           CvVersion[]              @relation("CvVersionFinalPrice")
+  cvFxAdjustments         CvVersion[]              @relation("CvVersionFxAdjust")
   cvVersionsPresales      CvVersion[]              @relation("CvVersionPresales")
   cvVersionsPostsales     CvVersion[]              @relation("CvVersionPostsales")
   cvVersionsSold          CvVersionSeller[]

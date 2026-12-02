@@ -99,6 +99,9 @@ model CvVersion {
   notes                String?         @map("notas")
   costFxRate           Decimal         @map("tc_costo") @db.Decimal(12, 4)
   saleFxRate           Decimal         @map("tc_venta") @db.Decimal(12, 4)
+  // POR QUÉ: Administración ajusta el TC en cualquier estado al facturar; queda quién y cuándo (decisión 2026-12-02).
+  fxAdjustedAt         DateTime?       @map("tc_ajustado_en") @db.Timestamptz
+  fxAdjustedById       String?         @map("tc_ajustado_por_id")
   officialFxRate       Decimal?        @map("tc_oficial") @db.Decimal(12, 4)
   approvalThresholdUsd Decimal?        @map("umbral_aprobacion_usd") @db.Decimal(18, 2)
   totalCostUsd         Decimal         @default(0) @map("total_costo_usd") @db.Decimal(18, 2)
@@ -124,6 +127,7 @@ model CvVersion {
   postsales        UserProfile?          @relation("CvVersionPostsales", fields: [postsalesId], references: [userId])
   createdBy        UserProfile           @relation("CvVersionCreator", fields: [createdById], references: [userId])
   finalPriceBy     UserProfile?          @relation("CvVersionFinalPrice", fields: [finalPriceById], references: [userId], onDelete: Restrict)
+  fxAdjustedBy     UserProfile?          @relation("CvVersionFxAdjust", fields: [fxAdjustedById], references: [userId], onDelete: Restrict)
   mainTechnology   Technology?           @relation(fields: [mainTechnologyId], references: [id])
   serviceType      ServiceType?          @relation(fields: [serviceTypeId], references: [id])
   endCustomer      Customer?             @relation(fields: [endCustomerId], references: [id])

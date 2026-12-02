@@ -131,17 +131,17 @@ CREATE TRIGGER bloquear_version_cerrada BEFORE INSERT OR UPDATE OR DELETE ON cv.
 CREATE TRIGGER bloquear_version_cerrada BEFORE INSERT OR UPDATE OR DELETE ON cv.linea_serial
   FOR EACH ROW EXECUTE FUNCTION cv.bloquear_serial_version_cerrada();
 
--- REGLA: fuera de BORRADOR solo cambian el estado y sus marcas de tiempo (máquina de estados, AGENTS.md §8) y la
--- cabecera, que gerentes y Administración corrigen en cualquier estado salvo el TC de costo y el de venta
--- (§2.3, decisión 2026-11-03), y el precio final que fijan Administración y el GG (decisión 2026-11-19). Montos de
--- las líneas, totales, TC, umbral y número siguen inmutables.
+-- REGLA: fuera de BORRADOR solo cambian el estado y sus marcas de tiempo (máquina de estados, AGENTS.md §8), la
+-- cabecera, que gerentes y Administración corrigen en cualquier estado (§2.3, decisión 2026-11-03), el TC de costo y
+-- el de venta que ajusta Administración con su marca (decisión 2026-12-02) y el precio final que fijan Administración
+-- y el GG (decisión 2026-11-19). Montos de las líneas, totales, umbral y número siguen inmutables.
 CREATE OR REPLACE FUNCTION cv.proteger_version() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   c_mutables CONSTANT text[] := ARRAY['estado', 'aprobada_en', 'observada_en', 'reemplazada_en', 'anulada_en', 'actualizado_en',
     'titulo', 'fecha', 'preventa_id', 'postventa_id', 'linea_principal_id', 'tipo_servicio_id', 'nueva_tecnologia',
     'cliente_final_id', 'datos_cliente', 'oc_numero', 'oc_fecha', 'terminos_pago', 'pago_exterior', 'fecha_entrega', 'notas',
     'precio_final_usd', 'precio_final_bs', 'precio_final_base_usd', 'precio_final_motivo', 'precio_final_por_id',
-    'precio_final_en'];
+    'precio_final_en', 'tc_costo', 'tc_venta', 'tc_ajustado_en', 'tc_ajustado_por_id'];
 BEGIN
   IF OLD.estado = 'BORRADOR' THEN
     RETURN COALESCE(NEW, OLD);

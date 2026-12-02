@@ -15,6 +15,7 @@ import type { LinesAction } from "./use-cv-lines-state";
 type Props = {
   versionId: string;
   canEdit: boolean;
+  canSubmit: boolean;
   rights: LineEditRights;
   columnsMenu: ReactNode;
   technologies: Option[];
@@ -50,7 +51,11 @@ export function CvLinesTopBar(props: Props) {
           onAddGroup={() => dispatch({ type: "addGroup" })}
           onSave={props.onSave}
           approverLabels={props.approverLabels}
-          onSubmit={() => submitCvVersion({ versionId: props.versionId })}
+          onSubmit={
+            props.canSubmit
+              ? () => submitCvVersion({ versionId: props.versionId })
+              : undefined
+          }
           onSubmitted={() => router.refresh()}
           onApplyTechnologyFactor={props.onApplyTechnologyFactor}
         />

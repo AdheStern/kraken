@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import type { RoleCode } from "@/generated/prisma/enums";
 import {
   type CvAccessFacts,
+  canAdjustCvFx,
   canCreateCv,
   canDecideApproval,
   canEditCvActivation,
   canEditCvDraft,
+  canEditCvDraftContent,
   canEditCvHeaderAnyState,
   canEditCvWithholdings,
   canEditPostSaleDetails,
@@ -98,6 +100,40 @@ describe("§2.9 CV: crear y editar borrador", () => {
     ],
   ])("editar: %s → %s", (_, u, cv, expected) => {
     expect(canEditCvDraft(u, cv)).toBe(expected);
+  });
+});
+
+// REGLA: Administración edita el contenido de cualquier borrador, pero enviar, anular y crear una versión nueva
+// siguen en canEditCvDraft, que ya prueba la tabla anterior (decisión 2026-12-02).
+describe("§2.9 CV: editar el contenido del borrador (decisión 2026-12-02)", () => {
+  it.each<[string, SessionUser, CvAccessFacts, boolean]>([
+    ["comercial, CV propio", user(["COMERCIAL"]), ownCv, true],
+    ["comercial, CV ajeno", user(["COMERCIAL"]), foreignNetCv, false],
+    ["administración, CV ajeno", user(["ADMINISTRACION"]), foreignNetCv, true],
+    [
+      "gerente general, CV ajeno",
+      user(["GERENTE_GENERAL"]),
+      foreignNetCv,
+      true,
+    ],
+    ["preventa del CV", user(["PREVENTA"]), foreignNetCv, false],
+    ["ingeniero", user(["INGENIERO"]), ownCv, false],
+    ["administrador del sistema", user(["ADMIN_SISTEMA"]), ownCv, false],
+  ])("%s → %s", (_, u, cv, expected) => {
+    expect(canEditCvDraftContent(u, cv)).toBe(expected);
+  });
+});
+
+describe("§2.3 CV: ajustar el TC en cualquier estado (decisión 2026-12-02)", () => {
+  it.each<[string, SessionUser, boolean]>([
+    ["administración", user(["ADMINISTRACION"]), true],
+    ["gerente general", user(["GERENTE_GENERAL"]), false],
+    ["gerente de área", user(["GERENTE_AREA", AREA_NET]), false],
+    ["comercial", user(["COMERCIAL"]), false],
+    ["desarrollo de negocios", user(["DESARROLLO_NEGOCIOS"]), false],
+    ["administrador del sistema", user(["ADMIN_SISTEMA"]), false],
+  ])("%s → %s", (_, u, expected) => {
+    expect(canAdjustCvFx(u)).toBe(expected);
   });
 });
 

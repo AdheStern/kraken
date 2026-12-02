@@ -157,7 +157,9 @@ async function CvEditor({
           <p className="basis-full text-sm text-muted-foreground">
             Solo lectura: {readOnlyReason(editor)}
             {editor.canEditHeader &&
-              " Puedes corregir la cabecera, salvo el TC de costo y el de venta."}
+              (editor.fxLocked
+                ? " Puedes corregir la cabecera, salvo el TC de costo y el de venta."
+                : " Puedes corregir la cabecera y ajustar el TC.")}
           </p>
         )}
       </header>
@@ -185,6 +187,7 @@ async function CvEditor({
         }}
         thresholdUsd={thresholdUsd}
         canEdit={editor.canEdit}
+        canSubmit={editor.canManage}
         canEditPostSale={editor.canEditPostSale}
         canEditWithholdings={editor.canEditWithholdings}
         canEditActivation={editor.canEditActivation}

@@ -3,9 +3,11 @@
 // sus solicitudes de aprobación y lo que el usuario puede hacer con ella.
 import { toCvVersionLabel } from "@/domain/sales-control/cv-code";
 import {
+  canAdjustCvFx,
   canDecideApproval,
   canEditCvActivation,
   canEditCvDraft,
+  canEditCvDraftContent,
   canEditCvHeaderAnyState,
   canEditCvWithholdings,
   canEditPostSaleDetails,
@@ -64,6 +66,7 @@ export async function getCvEditor(
     include: {
       sellers: { select: { userId: true } },
       finalPriceBy: { select: { user: { select: { name: true } } } },
+      fxAdjustedBy: { select: { user: { select: { name: true } } } },
       approvalRequests: {
         orderBy: [{ kind: "asc" }, { area: { code: "asc" } }],
         include: {
@@ -77,6 +80,10 @@ export async function getCvEditor(
   if (!shownAccess) return null;
   const canManage = canEditCvDraft(user, latestAccess);
   const isLatest = shown.id === latest.id;
+  const isEditableDraft =
+    isLatest &&
+    version.status === "BORRADOR" &&
+    canEditCvDraftContent(user, latestAccess);
 
   const versions: CvVersionSummary[] = cv.versions.map((v) => ({
     id: v.id,
@@ -112,11 +119,15 @@ export async function getCvEditor(
         FINAL_PRICE_DEVIATION_FALLBACK_PCT,
       ),
     },
-    canEdit: isLatest && version.status === "BORRADOR" && canManage,
+    canEdit: isEditableDraft,
     canEditHeader:
-      (isLatest && version.status === "BORRADOR" && canManage) ||
-      canEditCvHeaderAnyState(user, shownAccess),
-    fxLocked: !(isLatest && version.status === "BORRADOR" && canManage),
+      isEditableDraft || canEditCvHeaderAnyState(user, shownAccess),
+    // REGLA: el TC lo cambia quien edita el borrador y, en cualquier estado salvo ANULADA, Administración
+    // (decisión 2026-12-02).
+    fxLocked: !(
+      isEditableDraft ||
+      (version.status !== "ANULADA" && canAdjustCvFx(user))
+    ),
     canEditPostSale:
       version.status === "APROBADA" &&
       canEditPostSaleDetails(user, latestAccess),

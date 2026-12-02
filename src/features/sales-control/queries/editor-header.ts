@@ -14,7 +14,10 @@ type CvBase = {
   customer: { name: string; taxId: string | null; address: string | null };
 };
 type VersionRow = Prisma.CvVersionGetPayload<{
-  include: { sellers: { select: { userId: true } } };
+  include: {
+    sellers: { select: { userId: true } };
+    fxAdjustedBy: { select: { user: { select: { name: true } } } };
+  };
 }>;
 
 const toDateInput = (date: Date | null) =>
@@ -63,6 +66,13 @@ export function toEditorHeader(
     officialFxRate: version.officialFxRate
       ? toFxText(version.officialFxRate)
       : null,
+    fxAdjustment:
+      version.fxAdjustedAt && version.fxAdjustedBy
+        ? {
+            byName: version.fxAdjustedBy.user.name,
+            at: version.fxAdjustedAt.toISOString(),
+          }
+        : null,
     revision: version.updatedAt.toISOString(),
   };
 }

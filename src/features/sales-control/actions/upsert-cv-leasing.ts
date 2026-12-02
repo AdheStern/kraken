@@ -4,7 +4,7 @@
 
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import { toActionError } from "@/server/action-errors";
-import { canEditCvDraft } from "@/server/authz/cv-permissions";
+import { canEditCvDraftContent } from "@/server/authz/cv-permissions";
 import { prisma, runInTransaction } from "@/server/db";
 import { loadCvAccess } from "@/server/sales-control/cv-access";
 import { getSessionUser } from "@/server/session";
@@ -45,7 +45,7 @@ export async function upsertCvLeasing(
       "Solo se edita la versión en borrador.",
     );
   const access = await loadCvAccess(version.cvId, versionId);
-  if (!access || !canEditCvDraft(user, access))
+  if (!access || !canEditCvDraftContent(user, access))
     return actionError("FORBIDDEN", "No puedes editar este CV.");
 
   try {

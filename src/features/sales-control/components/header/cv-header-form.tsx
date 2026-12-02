@@ -1,6 +1,6 @@
 // src/features/sales-control/components/header/cv-header-form.tsx
 // Cabecera plegable del editor de CV: la edita el comercial en el borrador y gerentes y Administración en cualquier
-// estado, estos sin los TC (AGENTS.md §5 Editor de CV, §2.3).
+// estado; los TC, solo el comercial en el borrador y Administración (AGENTS.md §5 Editor de CV, §2.3).
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -119,7 +119,9 @@ export function CvHeaderForm({
             form={form}
             disabled={!canEdit}
             fxLocked={fxLocked}
+            isDraft={header.status === "BORRADOR"}
             officialFxRate={header.officialFxRate}
+            fxAdjustment={header.fxAdjustment}
             maxFxDeviationPct={maxFxDeviationPct}
           />
           {canEdit && (

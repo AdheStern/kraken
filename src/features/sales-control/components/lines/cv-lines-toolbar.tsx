@@ -24,7 +24,8 @@ type Props = {
   onApplyTechnologyFactor: (technologyId: string, factor: string) => void;
   onSave: () => void;
   approverLabels: string[];
-  onSubmit: () => Promise<ActionResult<unknown>>;
+  // Sin onSubmit no se ofrece enviar: Administración edita el borrador pero no lo envía (decisión 2026-12-02).
+  onSubmit?: () => Promise<ActionResult<unknown>>;
   onSubmitted: () => void;
 };
 
@@ -92,28 +93,30 @@ export function CvLinesToolbar(props: Props) {
         )}
         {props.isSaving ? "Guardando…" : "Guardar líneas"}
       </Button>
-      <ReasonDialog
-        trigger={
-          <Button
-            ref={submitRef}
-            size="sm"
-            variant="secondary"
-            disabled={props.isDirty || props.isSaving}
-            title={
-              props.isDirty ? "Guarda los cambios antes de enviar" : undefined
-            }
-          >
-            <Send aria-hidden="true" />
-            Enviar a aprobación
-          </Button>
-        }
-        title="Enviar a aprobación"
-        description={`Aprobarán en paralelo: ${props.approverLabels.join(", ") || "las áreas de las líneas"}. La versión ya no se podrá editar.`}
-        confirmLabel="Enviar"
-        required={false}
-        onConfirm={props.onSubmit}
-        onDone={props.onSubmitted}
-      />
+      {props.onSubmit && (
+        <ReasonDialog
+          trigger={
+            <Button
+              ref={submitRef}
+              size="sm"
+              variant="secondary"
+              disabled={props.isDirty || props.isSaving}
+              title={
+                props.isDirty ? "Guarda los cambios antes de enviar" : undefined
+              }
+            >
+              <Send aria-hidden="true" />
+              Enviar a aprobación
+            </Button>
+          }
+          title="Enviar a aprobación"
+          description={`Aprobarán en paralelo: ${props.approverLabels.join(", ") || "las áreas de las líneas"}. La versión ya no se podrá editar.`}
+          confirmLabel="Enviar"
+          required={false}
+          onConfirm={props.onSubmit}
+          onDone={props.onSubmitted}
+        />
+      )}
     </div>
   );
 }

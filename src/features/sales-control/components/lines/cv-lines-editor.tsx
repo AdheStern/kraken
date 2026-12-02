@@ -33,6 +33,7 @@ type Props = {
   fxRates: { costFxRate: string; saleFxRate: string };
   thresholdUsd: string;
   canEdit: boolean;
+  canSubmit: boolean;
   canEditPostSale: boolean;
   canEditWithholdings: boolean;
   canEditActivation: boolean;
@@ -49,6 +50,7 @@ export function CvLinesEditor({
   fxRates,
   thresholdUsd,
   canEdit,
+  canSubmit,
   canEditPostSale,
   canEditWithholdings,
   canEditActivation,
@@ -109,6 +111,7 @@ export function CvLinesEditor({
         <CvLinesTopBar
           versionId={versionId}
           canEdit={canEdit}
+          canSubmit={canSubmit}
           rights={rights}
           columnsMenu={columnsMenu}
           technologies={options.technologies}

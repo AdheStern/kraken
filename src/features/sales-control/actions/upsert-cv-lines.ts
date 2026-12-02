@@ -6,7 +6,7 @@
 import Decimal from "decimal.js";
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import { toActionError } from "@/server/action-errors";
-import { canEditCvDraft } from "@/server/authz/cv-permissions";
+import { canEditCvDraftContent } from "@/server/authz/cv-permissions";
 import { prisma, runInTransaction } from "@/server/db";
 import { loadCvAccess } from "@/server/sales-control/cv-access";
 import { replaceVersionLines } from "@/server/sales-control/replace-version-lines";
@@ -48,7 +48,7 @@ export async function upsertCvLines(
       "Solo se edita la versión en borrador.",
     );
   const access = await loadCvAccess(version.cvId, versionId);
-  if (!access || !canEditCvDraft(user, access))
+  if (!access || !canEditCvDraftContent(user, access))
     return actionError("FORBIDDEN", "No puedes editar este CV.");
 
   // REGLA: los Bs y el factor se calculan con el TC guardado en la versión, no con el que envía el navegador.

@@ -2,29 +2,24 @@
 // Secciones Orden del cliente, Cambio y Notas de la cabecera del CV.
 "use client";
 
-import Decimal from "decimal.js";
-import { TriangleAlert } from "lucide-react";
-import {
-  Controller,
-  type UseFormReturn,
-  useFormState,
-  useWatch,
-} from "react-hook-form";
+import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
 import { FormField } from "@/components/forms/form-field";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { isFxRateDeviating } from "@/domain/pricing/fx-deviation";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
+import type { CvEditorHeader } from "../../types";
+import { HeaderFx } from "./header-fx";
 import { HeaderSection } from "./header-section";
 import { PaymentOriginField } from "./payment-origin-field";
 
 type Props = {
   form: UseFormReturn<CvHeaderInput>;
   disabled: boolean;
-  // REGLA: fuera del borrador del comercial los TC se ven pero no cambian (§2.3).
   fxLocked: boolean;
+  isDraft: boolean;
   officialFxRate: string | null;
+  fxAdjustment: CvEditorHeader["fxAdjustment"];
   maxFxDeviationPct: string;
 };
 
@@ -32,25 +27,13 @@ export function HeaderCommercial({
   form,
   disabled,
   fxLocked,
+  isDraft,
   officialFxRate,
+  fxAdjustment,
   maxFxDeviationPct,
 }: Props) {
   const { errors } = useFormState({ control: form.control });
   const { control, register } = form;
-  // TRAMPA: con el React Compiler, form.watch() no vuelve a renderizar; useWatch sí.
-  const [costFxRate, saleFxRate] = useWatch({
-    control,
-    name: ["costFxRate", "saleFxRate"],
-  });
-  const deviates = (rate: string) =>
-    officialFxRate !== null &&
-    /^\d+(\.\d+)?$/.test(rate) &&
-    isFxRateDeviating(
-      new Decimal(rate),
-      new Decimal(officialFxRate),
-      new Decimal(maxFxDeviationPct),
-    );
-  const isDeviating = deviates(costFxRate) || deviates(saleFxRate);
 
   return (
     <>
@@ -121,61 +104,15 @@ export function HeaderCommercial({
         </FormField>
       </HeaderSection>
 
-      <HeaderSection title="Cambio">
-        <FormField
-          label="TC de costo"
-          htmlFor="cv-cost-fx"
-          error={errors.costFxRate?.message}
-        >
-          <Input
-            id="cv-cost-fx"
-            inputMode="decimal"
-            className="tabular-nums"
-            disabled={disabled}
-            // TRAMPA: readOnly y no disabled; react-hook-form no envía los campos deshabilitados.
-            readOnly={fxLocked}
-            {...register("costFxRate")}
-          />
-        </FormField>
-        <FormField
-          label="TC de venta"
-          htmlFor="cv-sale-fx"
-          error={errors.saleFxRate?.message}
-        >
-          <Input
-            id="cv-sale-fx"
-            inputMode="decimal"
-            className="tabular-nums"
-            disabled={disabled}
-            // TRAMPA: readOnly y no disabled; react-hook-form no envía los campos deshabilitados.
-            readOnly={fxLocked}
-            {...register("saleFxRate")}
-          />
-        </FormField>
-        <FormField
-          label="TC oficial BCB"
-          htmlFor="cv-official-fx"
-          hint="Referencia guardada al crear el CV."
-        >
-          <Input
-            id="cv-official-fx"
-            value={officialFxRate ?? "Sin dato"}
-            readOnly
-            disabled
-            className="tabular-nums"
-          />
-        </FormField>
-        {isDeviating && (
-          <p className="flex items-start gap-2 self-end rounded-lg bg-warning/12 px-3 py-2 text-xs text-warning">
-            <TriangleAlert
-              className="mt-px size-3.5 shrink-0"
-              aria-hidden="true"
-            />
-            El TC ingresado se aleja más de {maxFxDeviationPct}% del oficial.
-            Revísalo antes de enviar.
-          </p>
-        )}
-      </HeaderSection>
+      <HeaderFx
+        form={form}
+        disabled={disabled}
+        fxLocked={fxLocked}
+        isDraft={isDraft}
+        officialFxRate={officialFxRate}
+        fxAdjustment={fxAdjustment}
+        maxFxDeviationPct={maxFxDeviationPct}
+      />
 
       <HeaderSection title="Notas">
         <FormField

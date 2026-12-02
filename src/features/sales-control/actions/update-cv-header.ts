@@ -1,15 +1,18 @@
 // src/features/sales-control/actions/update-cv-header.ts
 // Guarda la cabecera de una versión y vuelve a congelar el snapshot del cliente (§2.1). En el borrador la edita su
-// comercial con los TC; en cualquier estado, gerentes y Administración sin los TC (§2.3, decisión 2026-11-03).
+// comercial con los TC; en cualquier estado, gerentes y Administración (§2.3, decisión 2026-11-03), y Administración
+// ajusta además el TC con su marca de quién y cuándo (decisión 2026-12-02).
 "use server";
 
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import { toActionError } from "@/server/action-errors";
 import {
-  canEditCvDraft,
+  canAdjustCvFx,
+  canEditCvDraftContent,
   canEditCvHeaderAnyState,
 } from "@/server/authz/cv-permissions";
 import { prisma, runInTransaction } from "@/server/db";
+import { adjustCvFx } from "@/server/sales-control/adjust-cv-fx";
 import { lockVersion } from "@/server/sales-control/approvers";
 import { loadCvAccess } from "@/server/sales-control/cv-access";
 import { saveCvHeader } from "@/server/sales-control/save-cv-header";
@@ -53,7 +56,9 @@ export async function updateCvHeader(
         select: { status: true, costFxRate: true, saleFxRate: true },
       });
       const isDraft = current.status === "BORRADOR";
-      const fullDraft = isDraft && canEditCvDraft(user, access);
+      const canAdjustFx = current.status !== "ANULADA" && canAdjustCvFx(user);
+      const fullDraft =
+        isDraft && canEditCvDraftContent(user, access) && !canAdjustFx;
       if (!fullDraft && !canEditCvHeaderAnyState(user, access))
         return actionError(
           isDraft ? "FORBIDDEN" : "INVALID_STATE",
@@ -61,15 +66,14 @@ export async function updateCvHeader(
             ? "Solo el comercial del CV, sus gerentes o Administración pueden editarlo."
             : "Solo el borrador se edita. Para cambiarlo, crea una versión nueva.",
         );
-      // REGLA: el TC de costo y el de venta solo los cambia quien edita el borrador completo (§2.3).
-      if (
-        !fullDraft &&
-        (!current.costFxRate.equals(data.costFxRate) ||
-          !current.saleFxRate.equals(data.saleFxRate))
-      )
+      // REGLA: el TC lo cambia quien edita el borrador completo o, con su marca, Administración (§2.3).
+      const fxChanged =
+        !current.costFxRate.equals(data.costFxRate) ||
+        !current.saleFxRate.equals(data.saleFxRate);
+      if (fxChanged && !fullDraft && !canAdjustFx)
         return actionError(
           "VALIDATION",
-          "El TC de costo y el de venta no se modifican aquí; solo en el borrador, por su comercial.",
+          "El TC de costo y el de venta los cambia el comercial en el borrador o Administración.",
         );
       const endCustomer = data.endCustomerId
         ? await tx.customer.findUnique({ where: { id: data.endCustomerId } })
@@ -105,6 +109,14 @@ export async function updateCvHeader(
           notes: orNull(data.notes),
         },
       });
+      if (fxChanged && canAdjustFx)
+        await adjustCvFx(tx, {
+          versionId: data.versionId,
+          cvId: version.cvId,
+          costFxRate: data.costFxRate,
+          saleFxRate: data.saleFxRate,
+          actorId: user.id,
+        });
       return actionOk(null);
     });
   } catch (error) {

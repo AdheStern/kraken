@@ -92,6 +92,7 @@ export function CvLineGrid({
       label: numbering.labels[row],
       isOrphan: numbering.orphans.includes(row),
       color: line.color,
+      canColor: canEdit || rights.canEditLineMarks,
       onColor: (color: string | null) =>
         dispatch({ type: "updateLine", key: line.key, patch: { color } }),
     };

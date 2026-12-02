@@ -166,6 +166,8 @@ export type CvEditorData = {
   canEditWithholdings: boolean;
   // Rango de activación de las licencias, en cualquier estado salvo ANULADA (§2.3, decisión 2026-11-27).
   canEditActivation: boolean;
+  // Color de fila y seriales, en cualquier estado salvo ANULADA (decisión 2026-12-02).
+  canEditLineMarks: boolean;
   // Cabecera editable; fuera del borrador del comercial, sin los TC (§2.3).
   canEditHeader: boolean;
   fxLocked: boolean;

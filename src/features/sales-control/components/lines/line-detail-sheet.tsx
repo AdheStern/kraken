@@ -31,7 +31,8 @@ type Props = {
   areas: Option[];
   projects: Option[];
   canEdit: boolean;
-  canEditPostSale: boolean;
+  // Los seriales se cargan en cualquier estado salvo anulado (decisión 2026-12-02).
+  canEditSerials: boolean;
   onChange: (patch: Partial<CvLineDraft>) => void;
   onClose: () => void;
 };
@@ -45,7 +46,7 @@ export function LineDetailSheet({
   areas,
   projects,
   canEdit,
-  canEditPostSale,
+  canEditSerials,
   onChange,
   onClose,
 }: Props) {
@@ -111,7 +112,7 @@ export function LineDetailSheet({
                 <h3 className="text-sm font-semibold">Seriales</h3>
                 <Textarea
                   rows={5}
-                  disabled={disabled && !canEditPostSale}
+                  disabled={disabled && !canEditSerials}
                   placeholder="Uno por línea. Puedes pegarlos desde Excel."
                   key={line.key}
                   defaultValue={line.serials.join("\n")}

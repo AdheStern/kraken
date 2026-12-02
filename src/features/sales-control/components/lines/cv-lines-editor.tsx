@@ -37,6 +37,7 @@ type Props = {
   canEditPostSale: boolean;
   canEditWithholdings: boolean;
   canEditActivation: boolean;
+  canEditLineMarks: boolean;
   canSeeCosts: boolean;
   isOpeningBalance: boolean;
   finalPrice: CvFinalPriceState;
@@ -54,11 +55,17 @@ export function CvLinesEditor({
   canEditPostSale,
   canEditWithholdings,
   canEditActivation,
+  canEditLineMarks,
   canSeeCosts,
   isOpeningBalance,
   finalPrice,
 }: Props) {
-  const rights = { canEditPostSale, canEditWithholdings, canEditActivation };
+  const rights = {
+    canEditPostSale,
+    canEditWithholdings,
+    canEditActivation,
+    canEditLineMarks,
+  };
   const [costs] = useState(() => new Map(Object.entries(stockCosts)));
   const [state, dispatch] = useCvLinesState(initial, costs);
   const [baseline] = useState(() => JSON.stringify(state));
@@ -168,7 +175,7 @@ export function CvLinesEditor({
         areas={options.areas}
         projects={options.projects}
         canEdit={canEdit}
-        canEditPostSale={canEditPostSale}
+        canEditSerials={canEditLineMarks}
         onChange={(patch) =>
           detailKey && dispatch({ type: "updateLine", key: detailKey, patch })
         }

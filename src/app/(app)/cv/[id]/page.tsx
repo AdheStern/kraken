@@ -191,6 +191,7 @@ async function CvEditor({
         canEditPostSale={editor.canEditPostSale}
         canEditWithholdings={editor.canEditWithholdings}
         canEditActivation={editor.canEditActivation}
+        canEditLineMarks={editor.canEditLineMarks}
         canSeeCosts={editor.canSeeCosts}
         isOpeningBalance={header.isOpeningBalance}
         finalPrice={editor.finalPrice}

@@ -26,6 +26,7 @@ export function catalogCells(
     issue,
     disabled,
     postSaleDisabled,
+    marksDisabled,
     activationDisabled,
     onChange,
   }: ItemCellContext,
@@ -141,7 +142,7 @@ export function catalogCells(
         col={col("serials")}
         serials={line.serials}
         quantity={line.quantity}
-        disabled={postSaleDisabled}
+        disabled={marksDisabled}
         onChange={(serials) => onChange({ serials })}
       />
     ),

@@ -19,6 +19,7 @@ type Props = {
   onMove: (offset: -1 | 1) => void;
   onRemove: () => void;
   color: string | null;
+  canColor: boolean;
   onColor: (color: string | null) => void;
 };
 
@@ -31,6 +32,7 @@ export function CvNoteRow({
   onMove,
   onRemove,
   color,
+  canColor,
   onColor,
 }: Props) {
   const span = columns.length - 2;
@@ -60,12 +62,10 @@ export function CvNoteRow({
         />
       </td>
       <td className="px-0.5 py-0.5">
-        {canEdit && (
-          <div className="flex items-center justify-end">
-            <RowColorPicker value={color} onChange={onColor} />
-            <RowActions onMove={onMove} onRemove={onRemove} />
-          </div>
-        )}
+        <div className="flex items-center justify-end">
+          {canColor && <RowColorPicker value={color} onChange={onColor} />}
+          {canEdit && <RowActions onMove={onMove} onRemove={onRemove} />}
+        </div>
       </td>
     </tr>
   );

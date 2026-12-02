@@ -9,6 +9,7 @@ import {
   canEditCvDraft,
   canEditCvDraftContent,
   canEditCvHeaderAnyState,
+  canEditCvLineMarks,
   canEditCvWithholdings,
   canEditPostSaleDetails,
   canExportCvVersion,
@@ -135,6 +136,10 @@ export async function getCvEditor(
     canEditActivation:
       version.status !== "ANULADA" &&
       (canEditCvActivation(user, shownAccess) ||
+        canEditPostSaleDetails(user, latestAccess)),
+    canEditLineMarks:
+      version.status !== "ANULADA" &&
+      (canEditCvLineMarks(user, shownAccess) ||
         canEditPostSaleDetails(user, latestAccess)),
     canSeeCosts: canSeeCvCosts(user, shownAccess),
     canExport: canExportCvVersion(user, shownAccess),

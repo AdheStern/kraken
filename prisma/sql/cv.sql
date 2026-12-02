@@ -75,10 +75,10 @@ DECLARE
     WHEN 'leasing_linea' THEN ARRAY['notas', 'seriales', 'po_numero']
     ELSE ARRAY[]::text[]
   END;
-  v_cualquier_estado text[] := ARRAY['gross_up', 'ret_dima', 'activacion_inicio', 'activacion_fin'];
+  v_cualquier_estado text[] := ARRAY['gross_up', 'ret_dima', 'activacion_inicio', 'activacion_fin', 'color'];
 BEGIN
-  -- REGLA: GROSS UP y RET DIMA (§2.3, decisión 2026-11-16) y el rango de activación (decisión 2026-11-27) se
-  -- corrigen en cualquier estado de la versión.
+  -- REGLA: GROSS UP y RET DIMA (§2.3, decisión 2026-11-16), el rango de activación (decisión 2026-11-27) y el color
+  -- de fila (decisión 2026-12-02) se corrigen en cualquier estado de la versión.
   IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'linea'
     AND (to_jsonb(NEW) - v_cualquier_estado) = (to_jsonb(OLD) - v_cualquier_estado) THEN
     RETURN NEW;
@@ -101,15 +101,16 @@ BEGIN
   RETURN COALESCE(NEW, OLD);
 END $$;
 
+-- REGLA: los seriales de una línea se agregan y quitan en cualquier estado salvo ANULADA; cambiar un serial es
+-- quitarlo y agregarlo (decisión 2026-12-02). Un UPDATE sigue exigiendo el borrador.
+-- TRAMPA: en el borrado en cascada de un borrador la línea ya no existe; el estado sale NULL y se permite.
 CREATE OR REPLACE FUNCTION cv.bloquear_serial_version_cerrada() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  v_linea uuid := CASE WHEN TG_OP = 'DELETE' THEN OLD.linea_id ELSE NEW.linea_id END;
+  v_estado text := (SELECT v.estado::text FROM cv.linea l JOIN cv.version v ON v.id = l.version_id WHERE l.id = v_linea);
 BEGIN
-  IF TG_OP = 'INSERT'
-    AND cv.admite_datos_posventa((SELECT version_id FROM cv.linea WHERE id = NEW.linea_id)) THEN
-    RETURN NEW;
-  END IF;
-  IF TG_OP = 'DELETE'
-    AND cv.admite_datos_posventa((SELECT version_id FROM cv.linea WHERE id = OLD.linea_id)) THEN
-    RETURN OLD;
+  IF TG_OP IN ('INSERT', 'DELETE') AND v_estado IS DISTINCT FROM 'ANULADA' THEN
+    RETURN COALESCE(NEW, OLD);
   END IF;
   IF TG_OP IN ('UPDATE', 'DELETE') THEN
     PERFORM cv.exigir_version_borrador((SELECT version_id FROM cv.linea WHERE id = OLD.linea_id));

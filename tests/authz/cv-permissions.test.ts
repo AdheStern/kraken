@@ -12,6 +12,7 @@ import {
   canEditCvDraft,
   canEditCvDraftContent,
   canEditCvHeaderAnyState,
+  canEditCvLineMarks,
   canEditCvWithholdings,
   canEditPostSaleDetails,
   canExportCvVersion,
@@ -134,6 +135,30 @@ describe("§2.3 CV: ajustar el TC en cualquier estado (decisión 2026-12-02)", (
     ["administrador del sistema", user(["ADMIN_SISTEMA"]), false],
   ])("%s → %s", (_, u, expected) => {
     expect(canAdjustCvFx(u)).toBe(expected);
+  });
+});
+
+describe("§2.3 CV: color de fila y seriales en cualquier estado (decisión 2026-12-02)", () => {
+  it.each<[string, SessionUser, CvAccessFacts, boolean]>([
+    ["comercial, vendedor del CV", user(["COMERCIAL"]), sellerCv, true],
+    ["comercial, CV ajeno", user(["COMERCIAL"]), foreignNetCv, false],
+    [
+      "gerente de área con una línea",
+      user(["GERENTE_AREA", AREA_NET]),
+      foreignNetCv,
+      true,
+    ],
+    ["administración, CV ajeno", user(["ADMINISTRACION"]), foreignNetCv, true],
+    [
+      "gerente general, CV ajeno",
+      user(["GERENTE_GENERAL"]),
+      foreignNetCv,
+      true,
+    ],
+    ["ingeniero, CV propio", user(["INGENIERO"]), ownCv, false],
+    ["administrador del sistema", user(["ADMIN_SISTEMA"]), ownCv, false],
+  ])("%s → %s", (_, u, cv, expected) => {
+    expect(canEditCvLineMarks(u, cv)).toBe(expected);
   });
 });
 

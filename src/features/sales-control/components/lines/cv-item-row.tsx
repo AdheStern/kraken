@@ -35,6 +35,7 @@ type Props = {
   onMove: (offset: -1 | 1) => void;
   onRemove: () => void;
   color: string | null;
+  canColor: boolean;
   onColor: (color: string | null) => void;
   detailState: "empty" | "filled" | "issues";
   onDetail: () => void;
@@ -55,6 +56,7 @@ export function CvItemRow({
   onMove,
   onRemove,
   color,
+  canColor,
   onColor,
   detailState,
   onDetail,
@@ -76,6 +78,7 @@ export function CvItemRow({
     withholdingsDisabled: !canEdit && !rights.canEditWithholdings,
     activationDisabled:
       !canEdit && !rights.canEditPostSale && !rights.canEditActivation,
+    marksDisabled: !canEdit && !rights.canEditLineMarks,
     stockCostUsd:
       line.supplyMode === "STOCK_DIMA" && line.productId
         ? (options.stockCosts?.get(line.productId) ?? null)
@@ -107,7 +110,7 @@ export function CvItemRow({
             onToggle={() => onChange({ isSubItem: !line.isSubItem })}
           />
         )}
-        {canEdit && <RowColorPicker value={color} onChange={onColor} />}
+        {canColor && <RowColorPicker value={color} onChange={onColor} />}
         {canEdit && <RowActions onMove={onMove} onRemove={onRemove} />}
       </div>
     ),

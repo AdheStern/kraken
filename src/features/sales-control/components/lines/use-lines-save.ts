@@ -1,12 +1,14 @@
 // src/features/sales-control/components/lines/use-lines-save.ts
 // Guardado del editor de líneas: el borrador completo (sin las líneas nuevas que quedaron vacías) o, fuera del
-// borrador, los datos posventa de la versión aprobada, GROSS UP y RET DIMA y el rango de activación (AGENTS.md §2.3).
+// borrador, los datos posventa de la versión aprobada, GROSS UP y RET DIMA, el rango de activación, el color y los
+// seriales (AGENTS.md §2.3).
 "use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type ActionResult, actionOk } from "@/lib/action-result";
 import { updateCvActivation } from "../../actions/update-cv-activation";
+import { updateCvLineMarks } from "../../actions/update-cv-line-marks";
 import { updateCvWithholdings } from "../../actions/update-cv-withholdings";
 import { updatePostSaleDetails } from "../../actions/update-post-sale-details";
 import { upsertCvLines } from "../../actions/upsert-cv-lines";
@@ -81,6 +83,24 @@ async function saveAfterDraft(
         activationStart,
         activationEnd,
       })),
+    });
+    if (!result.ok) return result;
+  }
+  if (rights.canEditLineMarks) {
+    // POR QUÉ: el color va también en las notas; en la aprobada, los seriales ya iguales a lo guardado no cambian nada.
+    const result = await updateCvLineMarks({
+      versionId,
+      lines: state.lines.flatMap((line) =>
+        line.id
+          ? [
+              {
+                id: line.id,
+                color: line.color,
+                serials: line.kind === "ITEM" ? line.serials : [],
+              },
+            ]
+          : [],
+      ),
     });
     if (!result.ok) return result;
   }

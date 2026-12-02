@@ -111,6 +111,15 @@ export function canEditCvActivation(
   return canEditPostSaleDetails(user, cv) || canEditCvHeaderAnyState(user, cv);
 }
 
+// REGLA: el color de fila y los seriales de las líneas los cambian en cualquier estado (salvo ANULADA, que valida la
+// action) los mismos que el rango de activación: quienes editan algo del CV (decisión 2026-12-02).
+export function canEditCvLineMarks(
+  user: SessionUser,
+  cv: CvAccessFacts,
+): boolean {
+  return canEditCvActivation(user, cv);
+}
+
 // REGLA: un ingeniero nunca recibe costos ni márgenes; ese rol no otorga nada aquí (regla 12). Administración ve
 // todas las versiones con sus costos, también borradores, para fijar el precio final (decisión 2026-11-19). Los
 // involucrados en la venta (vendedores y la preventa de la versión) ven costo y venta (decisión 2026-11-27).

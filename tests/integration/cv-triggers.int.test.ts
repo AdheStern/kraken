@@ -32,7 +32,7 @@ async function submit(versionId: string) {
 }
 
 describe("versión fuera de BORRADOR", () => {
-  it("bloquea crear, editar y borrar líneas, grupos y leasing; los vendedores se corrigen (§2.3)", async () => {
+  it("bloquea crear, editar y borrar líneas, grupos y leasing; los vendedores, el color y los seriales se corrigen (§2.3)", async () => {
     const f = await createCvFixture(db);
     const line = await db.cvLine.create({ data: itemLine(f) });
     await submit(f.version.id);
@@ -68,8 +68,27 @@ describe("versión fuera de BORRADOR", () => {
     await db.cvVersionSeller.create({
       data: { versionId: f.version.id, userId: f.userId },
     });
+    // REGLA: color y seriales en cualquier estado salvo ANULADA (decisión 2026-12-02).
+    await db.cvLine.update({
+      where: { id: line.id },
+      data: { color: "FFFF00" },
+    });
+    const serial = await db.cvLineSerial.create({
+      data: { lineId: line.id, serial: "FOC123" },
+    });
     await expect(
-      db.cvLineSerial.create({ data: { lineId: line.id, serial: "FOC123" } }),
+      db.cvLineSerial.update({
+        where: { id: serial.id },
+        data: { serial: "FOC124" },
+      }),
+    ).rejects.toThrow(/no admite cambios/);
+    await db.cvLineSerial.delete({ where: { id: serial.id } });
+    await db.cvVersion.update({
+      where: { id: f.version.id },
+      data: { status: "ANULADA", voidedAt: new Date() },
+    });
+    await expect(
+      db.cvLineSerial.create({ data: { lineId: line.id, serial: "FOC125" } }),
     ).rejects.toThrow(/no admite cambios/);
   });
 

@@ -96,15 +96,13 @@ describe("trigger: versión APROBADA", () => {
     ).rejects.toThrow(/no admite cambios/);
   });
 
-  it("una versión REEMPLAZADA sigue inmutable", async () => {
+  it("una versión REEMPLAZADA no admite datos posventa; los seriales sí (decisión 2026-12-02)", async () => {
     const f = await approvedCv();
     await setStatus(f.version.id, "REEMPLAZADA");
     await expect(
       db.cvLine.update({ where: { id: f.line.id }, data: { notes: "x" } }),
     ).rejects.toThrow(/no admite cambios/);
-    await expect(
-      db.cvLineSerial.create({ data: { lineId: f.line.id, serial: "S1" } }),
-    ).rejects.toThrow(/no admite cambios/);
+    await db.cvLineSerial.create({ data: { lineId: f.line.id, serial: "S1" } });
   });
 });
 

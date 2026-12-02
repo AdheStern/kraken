@@ -2,6 +2,7 @@
 // Siembra idempotente de los catálogos base: solo crea lo que falta y nunca renombra, reactiva ni borra lo que
 // el administrador ya cambió. La usan `pnpm db:seed:base` (producción) y el seed de desarrollo.
 import type { Tx } from "@/server/db";
+import { seedAssetCatalogs } from "./asset-catalogs";
 import * as data from "./base-catalog-data";
 import { BOLIVIA_DEPARTMENTS } from "./bolivia-municipalities";
 import { upsertRoles } from "./roles";
@@ -15,6 +16,7 @@ export async function seedBaseCatalogs(tx: Tx): Promise<number> {
     created++;
   }
   created += await seedWarehouses(tx);
+  created += await seedAssetCatalogs(tx);
   for (const area of data.AREAS) {
     if (await tx.area.findUnique({ where: { code: area.code } })) continue;
     await tx.area.create({ data: area });

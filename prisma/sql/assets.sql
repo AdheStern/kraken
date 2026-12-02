@@ -1,0 +1,47 @@
+-- prisma/sql/assets.sql
+-- Restricciones del esquema activos: un solo lugar por activo, pieza y existencia, y libro inmutable (AGENTS.md §2.12).
+
+-- REGLA: un activo está en un almacén o con una persona, nunca en los dos ni en ninguno; ASIGNADO ⇔ custodio.
+ALTER TABLE activos.activo
+  ADD CONSTRAINT activo_lugar_ck CHECK ((almacen_id IS NULL) <> (custodio_id IS NULL)),
+  ADD CONSTRAINT activo_asignado_ck CHECK ((estado = 'ASIGNADO') = (custodio_id IS NOT NULL)),
+  ADD CONSTRAINT activo_costo_ck CHECK (costo_compra_usd IS NULL OR costo_compra_usd >= 0);
+
+-- REGLA: una pieza está instalada en un activo o suelta en un almacén; INSTALADO ⇔ activo.
+ALTER TABLE activos.componente
+  ADD CONSTRAINT componente_lugar_ck CHECK ((activo_id IS NULL) <> (almacen_id IS NULL)),
+  ADD CONSTRAINT componente_instalado_ck CHECK ((estado = 'INSTALADO') = (activo_id IS NOT NULL)),
+  ADD CONSTRAINT componente_capacidad_ck CHECK (capacidad_gb IS NULL OR capacidad_gb > 0);
+
+ALTER TABLE activos.existencia
+  ADD CONSTRAINT existencia_lugar_ck CHECK ((almacen_id IS NULL) <> (custodio_id IS NULL)),
+  ADD CONSTRAINT existencia_cantidad_ck CHECK (cantidad >= 0);
+
+ALTER TABLE activos.categoria_ranura
+  ADD CONSTRAINT categoria_ranura_maximo_ck CHECK (maximo > 0);
+
+ALTER TABLE activos.almacen
+  ADD CONSTRAINT almacen_general_ciudad_ck CHECK (tipo <> 'GENERAL' OR ciudad_id IS NOT NULL);
+
+-- REGLA: cada movimiento mueve exactamente una cosa (un activo, una pieza o una cantidad de una categoría) y tiene a
+-- lo más un origen y un destino.
+ALTER TABLE activos.movimiento
+  ADD CONSTRAINT movimiento_objeto_ck CHECK (
+    num_nonnulls(activo_id, componente_id, categoria_id) = 1
+    AND (categoria_id IS NULL) = (cantidad IS NULL)
+    AND (cantidad IS NULL OR cantidad > 0)
+  ),
+  ADD CONSTRAINT movimiento_desde_ck CHECK (num_nonnulls(desde_almacen_id, desde_custodio_id, desde_activo_id) <= 1),
+  ADD CONSTRAINT movimiento_hacia_ck CHECK (num_nonnulls(hacia_almacen_id, hacia_custodio_id, hacia_activo_id) <= 1),
+  ADD CONSTRAINT movimiento_ficha_ck CHECK ((tipo = 'CAMBIO_FICHA') = (ficha_despues IS NOT NULL));
+
+CREATE FUNCTION activos.movimiento_inmutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION '% es inmutable; registra una operación nueva', TG_TABLE_SCHEMA || '.' || TG_TABLE_NAME
+    USING ERRCODE = 'check_violation';
+END $$;
+
+CREATE TRIGGER movimiento_inmutable BEFORE UPDATE OR DELETE ON activos.movimiento
+  FOR EACH ROW EXECUTE FUNCTION activos.movimiento_inmutable();
+CREATE TRIGGER operacion_inmutable BEFORE UPDATE OR DELETE ON activos.operacion
+  FOR EACH ROW EXECUTE FUNCTION activos.movimiento_inmutable();

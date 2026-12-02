@@ -16,6 +16,7 @@ export const ROLE_AREA_RULES: Record<RoleCode, RoleAreaRule> = {
   DESARROLLO_NEGOCIOS: "NONE",
   ADMINISTRACION: "NONE",
   ALMACEN: "NONE",
+  TI_ACTIVOS: "NONE",
   ADMIN_SISTEMA: "NONE",
   CLIENTE: "NONE",
 };

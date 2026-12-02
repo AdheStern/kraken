@@ -1,0 +1,276 @@
+// prisma/schema/assets.prisma
+// Esquema activos: almacenes de activos, catálogo con ranuras, activos, componentes, existencias por cantidad y su
+// libro inmutable de movimientos agrupados en operaciones (AGENTS.md §2.12).
+
+enum AssetWarehouseKind {
+  GENERAL
+  TRANSITO
+  REPARACION
+
+  @@schema("activos")
+}
+
+// UNIDAD: cada activo con etiqueta y su historial. CANTIDAD: accesorios sin serial (cables), por existencia.
+enum AssetTracking {
+  UNIDAD
+  CANTIDAD
+
+  @@schema("activos")
+}
+
+enum AssetStatus {
+  EN_ALMACEN
+  ASIGNADO
+  EN_TRANSITO
+  EN_REPARACION
+  BAJA
+
+  @@schema("activos")
+}
+
+enum ComponentStatus {
+  INSTALADO
+  SUELTO
+  EN_TRANSITO
+  BAJA
+
+  @@schema("activos")
+}
+
+enum AssetOperationKind {
+  ALTA
+  ASIGNACION
+  DEVOLUCION
+  TRASPASO
+  TALLER
+  FICHA
+  REPARACION
+  BAJA
+
+  @@schema("activos")
+}
+
+enum AssetMovementKind {
+  ALTA
+  ASIGNACION
+  DEVOLUCION
+  TRASPASO_ENVIO
+  TRASPASO_RECEPCION
+  INSTALACION
+  RETIRO
+  CAMBIO_FICHA
+  REPARACION
+  BAJA
+
+  @@schema("activos")
+}
+
+model AssetWarehouse {
+  id       String             @id @default(uuid(7)) @db.Uuid
+  code     String             @unique @map("codigo")
+  name     String             @map("nombre")
+  cityId   String?            @map("ciudad_id") @db.Uuid
+  kind     AssetWarehouseKind @map("tipo")
+  isActive Boolean            @default(true) @map("activo")
+
+  city       City?            @relation(fields: [cityId], references: [id])
+  assets     Asset[]
+  components AssetComponent[]
+  holdings   AssetHolding[]
+  movesFrom  AssetMovement[]  @relation("MovementFromWarehouse")
+  movesTo    AssetMovement[]  @relation("MovementToWarehouse")
+
+  // REGLA: un almacén general activo por ciudad y un solo TRANSITO (§2.12).
+  @@unique([cityId], map: "almacen_general_ciudad_unico", where: raw("tipo = 'GENERAL' AND activo"))
+  @@unique([kind], map: "almacen_transito_unico", where: raw("tipo = 'TRANSITO'"))
+  @@map("almacen")
+  @@schema("activos")
+}
+
+model AssetCounter {
+  cityId     String @id @map("ciudad_id") @db.Uuid
+  lastNumber Int    @default(0) @map("ultimo_numero")
+
+  city City @relation(fields: [cityId], references: [id])
+
+  @@map("numerador")
+  @@schema("activos")
+}
+
+model AssetCategory {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  name         String        @unique @map("nombre")
+  tracking     AssetTracking @default(UNIDAD) @map("seguimiento")
+  hasItProfile Boolean       @default(false) @map("lleva_ficha_ti")
+  isActive     Boolean       @default(true) @map("activo")
+
+  slots    AssetCategorySlot[]
+  assets   Asset[]
+  holdings AssetHolding[]
+  moves    AssetMovement[]
+
+  @@map("categoria")
+  @@schema("activos")
+}
+
+model ComponentType {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  code        String  @unique @map("codigo")
+  name        String  @map("nombre")
+  hasCapacity Boolean @default(false) @map("lleva_capacidad")
+  isActive    Boolean @default(true) @map("activo")
+
+  slots      AssetCategorySlot[]
+  components AssetComponent[]
+
+  @@map("tipo_componente")
+  @@schema("activos")
+}
+
+// Ranuras de una categoría: cuántas piezas de cada tipo admite un equipo (una laptop: 2 RAM).
+model AssetCategorySlot {
+  categoryId      String @map("categoria_id") @db.Uuid
+  componentTypeId String @map("tipo_componente_id") @db.Uuid
+  maxCount        Int    @map("maximo")
+
+  category      AssetCategory @relation(fields: [categoryId], references: [id])
+  componentType ComponentType @relation(fields: [componentTypeId], references: [id])
+
+  @@id([categoryId, componentTypeId])
+  @@map("categoria_ranura")
+  @@schema("activos")
+}
+
+// REGLA: ubicación y estado son caché de activos.movimiento; cambian solo junto a su movimiento (§0.6).
+model Asset {
+  id                 String      @id @default(uuid(7)) @db.Uuid
+  tag                String      @unique @map("etiqueta")
+  categoryId         String      @map("categoria_id") @db.Uuid
+  brand              String?     @map("marca")
+  model              String?     @map("modelo")
+  serial             String?
+  status             AssetStatus @map("estado")
+  warehouseId        String?     @map("almacen_id") @db.Uuid
+  custodianId        String?     @map("custodio_id")
+  receiptConfirmedAt DateTime?   @map("recepcion_confirmada_en") @db.Timestamptz
+  purchasedOn        DateTime?   @map("fecha_compra") @db.Date
+  purchaseCostUsd    Decimal?    @map("costo_compra_usd") @db.Decimal(18, 2)
+  warrantyUntil      DateTime?   @map("garantia_hasta") @db.Date
+  hostname           String?     @map("nombre_equipo")
+  operatingSystem    String?     @map("sistema_operativo")
+  osVersion          String?     @map("so_version")
+  isDomainJoined     Boolean?    @map("en_dominio")
+  domain             String?     @map("dominio")
+  isDiskEncrypted    Boolean?    @map("disco_cifrado")
+  antivirus          String?
+  notes              String?     @map("notas")
+  createdAt          DateTime    @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt          DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  category   AssetCategory    @relation(fields: [categoryId], references: [id])
+  warehouse  AssetWarehouse?  @relation(fields: [warehouseId], references: [id])
+  custodian  UserProfile?     @relation("AssetCustodian", fields: [custodianId], references: [userId])
+  components AssetComponent[]
+  moves      AssetMovement[]  @relation("MovementAsset")
+  movesFrom  AssetMovement[]  @relation("MovementFromAsset")
+  movesTo    AssetMovement[]  @relation("MovementToAsset")
+
+  @@index([custodianId])
+  @@index([warehouseId])
+  @@map("activo")
+  @@schema("activos")
+}
+
+model AssetComponent {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  componentTypeId String          @map("tipo_componente_id") @db.Uuid
+  brand           String?         @map("marca")
+  model           String?         @map("modelo")
+  capacityGb      Int?            @map("capacidad_gb")
+  serial          String?
+  status          ComponentStatus @map("estado")
+  assetId         String?         @map("activo_id") @db.Uuid
+  warehouseId     String?         @map("almacen_id") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("creado_en") @db.Timestamptz
+
+  componentType ComponentType   @relation(fields: [componentTypeId], references: [id])
+  asset         Asset?          @relation(fields: [assetId], references: [id])
+  warehouse     AssetWarehouse? @relation(fields: [warehouseId], references: [id])
+  moves         AssetMovement[]
+
+  @@index([assetId])
+  @@index([warehouseId])
+  @@map("componente")
+  @@schema("activos")
+}
+
+// Existencia de un accesorio por cantidad (CANTIDAD) en un almacén o con una persona. Caché del libro (§0.6).
+model AssetHolding {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  categoryId  String   @map("categoria_id") @db.Uuid
+  warehouseId String?  @map("almacen_id") @db.Uuid
+  custodianId String?  @map("custodio_id")
+  quantity    Int      @default(0) @map("cantidad")
+  updatedAt   DateTime @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  category  AssetCategory   @relation(fields: [categoryId], references: [id])
+  warehouse AssetWarehouse? @relation(fields: [warehouseId], references: [id])
+  custodian UserProfile?    @relation("AssetHoldingCustodian", fields: [custodianId], references: [userId])
+
+  @@unique([categoryId, warehouseId], map: "existencia_almacen_unica", where: raw("almacen_id IS NOT NULL"))
+  @@unique([categoryId, custodianId], map: "existencia_custodio_unica", where: raw("custodio_id IS NOT NULL"))
+  @@map("existencia")
+  @@schema("activos")
+}
+
+model AssetOperation {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  kind      AssetOperationKind @map("tipo")
+  actorId   String             @map("actor_id")
+  reason    String?            @map("motivo")
+  createdAt DateTime           @default(now()) @map("creado_en") @db.Timestamptz
+
+  actor     UserProfile     @relation("AssetOperationActor", fields: [actorId], references: [userId])
+  movements AssetMovement[]
+
+  @@map("operacion")
+  @@schema("activos")
+}
+
+// REGLA: inmutable (trigger activos.movimiento_inmutable). Mueve un activo, un componente o una cantidad de una
+// categoría por cantidad, desde → hacia un almacén, una persona o un activo (§2.12).
+model AssetMovement {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  operationId     String            @map("operacion_id") @db.Uuid
+  kind            AssetMovementKind @map("tipo")
+  assetId         String?           @map("activo_id") @db.Uuid
+  componentId     String?           @map("componente_id") @db.Uuid
+  categoryId      String?           @map("categoria_id") @db.Uuid
+  quantity        Int?              @map("cantidad")
+  fromWarehouseId String?           @map("desde_almacen_id") @db.Uuid
+  fromCustodianId String?           @map("desde_custodio_id")
+  fromAssetId     String?           @map("desde_activo_id") @db.Uuid
+  toWarehouseId   String?           @map("hacia_almacen_id") @db.Uuid
+  toCustodianId   String?           @map("hacia_custodio_id")
+  toAssetId       String?           @map("hacia_activo_id") @db.Uuid
+  profileBefore   Json?             @map("ficha_antes")
+  profileAfter    Json?             @map("ficha_despues")
+  createdAt       DateTime          @default(now()) @map("creado_en") @db.Timestamptz
+
+  operation     AssetOperation  @relation(fields: [operationId], references: [id])
+  asset         Asset?          @relation("MovementAsset", fields: [assetId], references: [id])
+  component     AssetComponent? @relation(fields: [componentId], references: [id])
+  category      AssetCategory?  @relation(fields: [categoryId], references: [id])
+  fromAsset     Asset?          @relation("MovementFromAsset", fields: [fromAssetId], references: [id])
+  toAsset       Asset?          @relation("MovementToAsset", fields: [toAssetId], references: [id])
+  fromWarehouse AssetWarehouse? @relation("MovementFromWarehouse", fields: [fromWarehouseId], references: [id])
+  toWarehouse   AssetWarehouse? @relation("MovementToWarehouse", fields: [toWarehouseId], references: [id])
+  fromCustodian UserProfile?    @relation("MovementFromCustodian", fields: [fromCustodianId], references: [userId])
+  toCustodian   UserProfile?    @relation("MovementToCustodian", fields: [toCustodianId], references: [userId])
+
+  @@index([operationId])
+  @@index([assetId, createdAt])
+  @@index([componentId, createdAt])
+  @@map("movimiento")
+  @@schema("activos")
+}

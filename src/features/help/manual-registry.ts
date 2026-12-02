@@ -7,6 +7,7 @@ import { AREA_MANAGER_MANUAL } from "./manuals/area-manager";
 import { CUSTOMER_PORTAL_MANUAL } from "./manuals/customer-portal";
 import { ENGINEER_MANUAL } from "./manuals/engineer";
 import { GENERAL_MANAGER_MANUAL } from "./manuals/general-manager";
+import { IT_ASSETS_MANUAL } from "./manuals/it-assets";
 import { PRESALES_MANUAL } from "./manuals/presales";
 import { SALES_MANUAL } from "./manuals/sales";
 import { SUPPORT_COORDINATOR_MANUAL } from "./manuals/support-coordinator";
@@ -27,6 +28,7 @@ export const MANUALS: Record<RoleCode, Manual> = {
   ALMACEN: withRequests(WAREHOUSE_MANUAL),
   ADMINISTRACION: withRequests(ADMINISTRATION_MANUAL),
   ADMIN_SISTEMA: withRequests(SYSTEM_ADMIN_MANUAL),
+  TI_ACTIVOS: withRequests(IT_ASSETS_MANUAL),
   // POR QUÉ: el cliente no usa las solicitudes internas; las suyas se habilitan por empresa (§2.11).
   CLIENTE: CUSTOMER_PORTAL_MANUAL,
 };
@@ -44,6 +46,7 @@ const ORDER: readonly RoleCode[] = [
   "INGENIERO",
   "COORDINADOR_SOPORTE",
   "ALMACEN",
+  "TI_ACTIVOS",
   "ADMINISTRACION",
   "ADMIN_SISTEMA",
 ];

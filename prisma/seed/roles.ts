@@ -15,6 +15,7 @@ const ROLE_NAMES: Record<RoleCode, string> = {
   ADMIN_SISTEMA: "Administrador del sistema",
   DESARROLLO_NEGOCIOS: "Desarrollo de Negocios",
   CLIENTE: "Cliente (portal)",
+  TI_ACTIVOS: "TI / Activos",
 };
 
 export async function upsertRoles(tx: Tx): Promise<void> {

@@ -58,6 +58,11 @@ model UserProfile {
   docDocumentsEdited      DocDocument[]            @relation("DocDocumentEditor")
   ticketRequests          TicketRequest[]          @relation("TicketRequester")
   ticketRequestsHandled   TicketRequest[]          @relation("TicketRequestHandler")
+  assetsHeld              Asset[]                  @relation("AssetCustodian")
+  assetHoldings           AssetHolding[]           @relation("AssetHoldingCustodian")
+  assetOperations         AssetOperation[]         @relation("AssetOperationActor")
+  assetMovesFrom          AssetMovement[]          @relation("MovementFromCustodian")
+  assetMovesTo            AssetMovement[]          @relation("MovementToCustodian")
 
   @@map("usuario_perfil")
   @@schema("core")

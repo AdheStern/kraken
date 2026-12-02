@@ -16,6 +16,8 @@ enum RoleCode {
   DESARROLLO_NEGOCIOS
   // Cuenta de una empresa cliente en el portal (AGENTS.md §2.11): nunca se combina con roles internos.
   CLIENTE
+  // TI / Activos (AGENTS.md §2.12): opera el inventario de activos; no ve costos de compra.
+  TI_ACTIVOS
 
   @@schema("core")
 }
@@ -60,13 +62,15 @@ model City {
   isActive         Boolean  @default(true) @map("activo")
   createdAt        DateTime @default(now()) @map("creado_en") @db.Timestamptz
 
-  officeSchedule OfficeSchedule? @relation(fields: [officeScheduleId], references: [id])
-  holidays       Holiday[]
-  profiles       UserProfile[]
-  cvCounters     CvCounter[]
-  cvs            Cv[]
-  tickets        Ticket[]
-  warehouses     Warehouse[]
+  officeSchedule  OfficeSchedule?  @relation(fields: [officeScheduleId], references: [id])
+  holidays        Holiday[]
+  profiles        UserProfile[]
+  cvCounters      CvCounter[]
+  cvs             Cv[]
+  tickets         Ticket[]
+  warehouses      Warehouse[]
+  assetWarehouses AssetWarehouse[]
+  assetCounter    AssetCounter?
 
   @@map("ciudad")
   @@schema("core")

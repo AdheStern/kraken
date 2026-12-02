@@ -4,8 +4,8 @@
 // va después de la descripción y los precios a continuación, para verse sin desplazar. Modalidad y tipo quedan
 // a la derecha, y el rango de activación (solo licencias) justo antes de las observaciones. BC (junto a la
 // tecnología, como en el Excel), GROSS UP y RET DIMA (tras el costo total, como en el Excel), los seriales (tras las
-// observaciones) y el PO# (al final) son opcionales: se ocultan para no cargar la grilla y aparecen al marcarlos o
-// cuando alguna línea ya los tiene.
+// observaciones), el PO#, el N° de factura y el cobro (al final) son opcionales: se ocultan para no cargar la grilla y
+// aparecen al marcarlos o cuando alguna línea ya los tiene.
 import type { ItemType, SupplyMode } from "@/generated/prisma/enums";
 
 export type GridColumn = {
@@ -61,6 +61,8 @@ export const COLUMNS = {
   notes: { label: "Observaciones", width: 200 },
   serials: { label: "Seriales", width: 180, optional: true },
   poNumber: { label: "PO#", width: 100, optional: true },
+  invoiceNumber: { label: "N° factura", width: 120, optional: true },
+  collected: { label: "Cobrado", width: 84, optional: true },
   actions: { label: "", width: 180 },
 } as const satisfies Record<string, GridColumn>;
 

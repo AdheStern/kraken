@@ -10,6 +10,7 @@ export type LineEditRights = {
   canEditWithholdings: boolean;
   canEditActivation: boolean;
   canEditLineMarks: boolean;
+  canEditBilling: boolean;
 };
 
 export function hasAfterDraftRights(rights: LineEditRights): boolean {
@@ -17,7 +18,8 @@ export function hasAfterDraftRights(rights: LineEditRights): boolean {
     rights.canEditPostSale ||
     rights.canEditWithholdings ||
     rights.canEditActivation ||
-    rights.canEditLineMarks
+    rights.canEditLineMarks ||
+    rights.canEditBilling
   );
 }
 
@@ -36,6 +38,8 @@ export type ItemCellContext = {
   activationDisabled: boolean;
   // Seriales (y el color de la fila): en cualquier estado del CV salvo anulado (decisión 2026-12-02).
   marksDisabled: boolean;
+  // N° de factura y cobro: los llevan Administración y el GG en cualquier estado salvo anulado (decisión 2026-12-02).
+  billingDisabled: boolean;
   // Costo promedio del inventario para una línea «Stock DIMA» con producto; null si no aplica (§2.1).
   stockCostUsd: string | null;
   onChange: (patch: Partial<CvLineDraft>) => void;

@@ -79,6 +79,8 @@ export function CvItemRow({
     activationDisabled:
       !canEdit && !rights.canEditPostSale && !rights.canEditActivation,
     marksDisabled: !canEdit && !rights.canEditLineMarks,
+    // POR QUÉ: el cobro lo guarda updateCvBilling sobre líneas ya guardadas; una línea nueva se guarda antes.
+    billingDisabled: !rights.canEditBilling || line.id === null,
     stockCostUsd:
       line.supplyMode === "STOCK_DIMA" && line.productId
         ? (options.stockCosts?.get(line.productId) ?? null)

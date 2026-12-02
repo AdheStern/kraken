@@ -88,6 +88,8 @@ function applyCell(
       return { ...line, poNumber: value };
     case "bc":
       return { ...line, bc: value };
+    case "invoiceNumber":
+      return { ...line, invoiceNumber: value };
     case "notes":
       return { ...line, notes: value };
     case "serials":

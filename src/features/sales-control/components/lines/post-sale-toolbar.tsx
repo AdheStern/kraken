@@ -51,6 +51,7 @@ function message(rights: LineEditRights) {
     ...(rights.canEditLineMarks
       ? ["el color de las filas", "los seriales"]
       : []),
+    ...(rights.canEditBilling ? ["la factura y el cobro"] : []),
   ];
   const list =
     fields.length > 1

@@ -168,6 +168,8 @@ export type CvEditorData = {
   canEditActivation: boolean;
   // Color de fila y seriales, en cualquier estado salvo ANULADA (decisión 2026-12-02).
   canEditLineMarks: boolean;
+  // N° de factura y cobro de las líneas, en cualquier estado salvo ANULADA (decisión 2026-12-02).
+  canEditBilling: boolean;
   // Cabecera editable; fuera del borrador del comercial, sin los TC (§2.3).
   canEditHeader: boolean;
   fxLocked: boolean;

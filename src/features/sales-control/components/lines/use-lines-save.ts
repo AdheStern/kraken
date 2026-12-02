@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type ActionResult, actionOk } from "@/lib/action-result";
 import { updateCvActivation } from "../../actions/update-cv-activation";
+import { updateCvBilling } from "../../actions/update-cv-billing";
 import { updateCvLineMarks } from "../../actions/update-cv-line-marks";
 import { updateCvWithholdings } from "../../actions/update-cv-withholdings";
 import { updatePostSaleDetails } from "../../actions/update-post-sale-details";
@@ -36,13 +37,18 @@ export function useLinesSave(
     if (!canSave || isSaving || !isDirty) return;
     setIsSaving(true);
     setNotice(null);
-    const result = canEdit
+    const saved = canEdit
       ? await upsertCvLines({
           versionId,
           groups: state.groups,
           lines: orderBySection(state).filter((line) => !isBlankLine(line)),
         })
       : await saveAfterDraft(versionId, state, rights);
+    // POR QUÉ: en el borrador upsertCvLines no toca la facturación; va aparte, también para Administración.
+    const result =
+      saved.ok && canEdit && rights.canEditBilling
+        ? await saveBilling(versionId, state)
+        : saved;
     setIsSaving(false);
     if (!result.ok)
       return setNotice({ tone: "error", text: result.error.message });
@@ -104,6 +110,10 @@ async function saveAfterDraft(
     });
     if (!result.ok) return result;
   }
+  if (rights.canEditBilling) {
+    const result = await saveBilling(versionId, state);
+    if (!result.ok) return result;
+  }
   if (!rights.canEditWithholdings) return actionOk(null);
   return updateCvWithholdings({
     versionId,
@@ -112,5 +122,22 @@ async function saveAfterDraft(
       grossUpUsd,
       retDimaUsd,
     })),
+  });
+}
+
+function saveBilling(versionId: string, state: LinesState) {
+  return updateCvBilling({
+    versionId,
+    lines: state.lines.flatMap((line) =>
+      line.kind === "ITEM" && line.id
+        ? [
+            {
+              id: line.id,
+              invoiceNumber: line.invoiceNumber,
+              collected: line.collected,
+            },
+          ]
+        : [],
+    ),
   });
 }

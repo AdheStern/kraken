@@ -38,6 +38,7 @@ type Props = {
   canEditWithholdings: boolean;
   canEditActivation: boolean;
   canEditLineMarks: boolean;
+  canEditBilling: boolean;
   canSeeCosts: boolean;
   isOpeningBalance: boolean;
   finalPrice: CvFinalPriceState;
@@ -56,6 +57,7 @@ export function CvLinesEditor({
   canEditWithholdings,
   canEditActivation,
   canEditLineMarks,
+  canEditBilling,
   canSeeCosts,
   isOpeningBalance,
   finalPrice,
@@ -65,6 +67,7 @@ export function CvLinesEditor({
     canEditWithholdings,
     canEditActivation,
     canEditLineMarks,
+    canEditBilling,
   };
   const [costs] = useState(() => new Map(Object.entries(stockCosts)));
   const [state, dispatch] = useCvLinesState(initial, costs);

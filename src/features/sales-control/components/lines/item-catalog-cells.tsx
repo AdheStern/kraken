@@ -1,9 +1,10 @@
 // src/features/sales-control/components/lines/item-catalog-cells.tsx
 // Celdas descriptivas de una fila de ítem: área, producto, descripción, unidad, cantidad, clasificación, BC, PO#,
-// rango de activación (licencias), observaciones y seriales.
+// rango de activación (licencias), observaciones, seriales, N° de factura y cobro.
 "use client";
 
 import type { ReactNode } from "react";
+import { CheckboxCell } from "@/components/grid/checkbox-cell";
 import {
   CELL_INPUT,
   NumberCell,
@@ -27,6 +28,7 @@ export function catalogCells(
     disabled,
     postSaleDisabled,
     marksDisabled,
+    billingDisabled,
     activationDisabled,
     onChange,
   }: ItemCellContext,
@@ -144,6 +146,26 @@ export function catalogCells(
         quantity={line.quantity}
         disabled={marksDisabled}
         onChange={(serials) => onChange({ serials })}
+      />
+    ),
+    invoiceNumber: (
+      <TextCell
+        row={row}
+        col={col("invoiceNumber")}
+        label="N° de factura"
+        value={line.invoiceNumber}
+        disabled={billingDisabled}
+        onChange={(event) => onChange({ invoiceNumber: event.target.value })}
+      />
+    ),
+    collected: (
+      <CheckboxCell
+        row={row}
+        col={col("collected")}
+        label="Cobrado"
+        checked={line.collected}
+        disabled={billingDisabled}
+        onCheckedChange={(collected) => onChange({ collected })}
       />
     ),
   };

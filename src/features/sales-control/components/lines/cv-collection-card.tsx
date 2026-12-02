@@ -6,10 +6,17 @@
 import type { Dispatch } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import { ProgressRing } from "@/components/progress-ring";
+import { numberItems } from "@/domain/sales-control/number-items";
+import { parseItemSelection } from "@/domain/sales-control/parse-item-selection";
 import { summarizeCollection } from "../../billing-summary";
 import { markCollected } from "../../mark-collected";
 import type { CvGridOptions, Option } from "../../types";
-import { CollectPopover, NO_GROUP, type ScopeChoices } from "./collect-popover";
+import {
+  CollectPopover,
+  type ItemsResolution,
+  NO_GROUP,
+  type ScopeChoices,
+} from "./collect-popover";
 import type { LinesNoticeValue } from "./lines-notice";
 import type { LinesAction, LinesState } from "./use-cv-lines-state";
 
@@ -64,6 +71,7 @@ export function CvCollectionCard(props: Props) {
       {canCollect && (
         <CollectPopover
           choices={scopeChoices(state, props.options)}
+          resolveItems={(text) => resolveItems(state, text)}
           onApply={(scope, collected, invoiceNumber) => {
             const result = markCollected(state.lines, scope, {
               collected,
@@ -110,5 +118,24 @@ function scopeChoices(state: LinesState, options: CvGridOptions): ScopeChoices {
       options.areas,
       items.map((l) => l.areaId),
     ),
+  };
+}
+
+// TRAMPA: state.lines ya está en el orden visible (por lote); los números se calculan como en la grilla.
+function resolveItems(state: LinesState, text: string): ItemsResolution {
+  const { labels } = numberItems(
+    state.lines.map((line) => ({ ...line, sectionKey: line.groupKey })),
+  );
+  const byLabel = new Map(
+    labels.flatMap((label, index) => {
+      const key = state.lines[index]?.key;
+      return label && key ? [[label, key] as const] : [];
+    }),
+  );
+  const selection = parseItemSelection(text, [...byLabel.keys()]);
+  if (!selection.ok) return selection;
+  return {
+    ok: true,
+    keys: selection.labels.flatMap((label) => byLabel.get(label) ?? []),
   };
 }

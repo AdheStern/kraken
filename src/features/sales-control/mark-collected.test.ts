@@ -55,6 +55,11 @@ describe("markCollected", () => {
       true,
     ]);
     expect(collectedBy({ kind: "AREA", id: "a-net" })).toEqual([false, true]);
+    const second = lines[1]?.key ?? "";
+    expect(collectedBy({ kind: "ITEMS", keys: [second] })).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it("escribe la factura solo en las líneas que no la tienen", () => {

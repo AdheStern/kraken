@@ -1,13 +1,15 @@
 // src/features/sales-control/mark-collected.ts
-// Cobro de varias líneas de una vez: todas, un lote, una tecnología, un proveedor o un área (AGENTS.md §2.1,
-// decisión 2026-12-02). Solo ítems ya guardados: el cobro se guarda sobre líneas que existen en la base.
+// Cobro de varias líneas de una vez: todas, un lote, una tecnología, un proveedor, un área o los ítems elegidos por
+// número (AGENTS.md §2.1, decisión 2026-12-02). Solo ítems ya guardados: el cobro se guarda sobre líneas que existen en la base.
 import type { CvLineDraft } from "./schemas/cv-lines-schema";
 
 export type CollectScope =
   | { kind: "ALL" }
   // groupKey null = líneas sin lote.
   | { kind: "GROUP"; groupKey: string | null }
-  | { kind: "TECHNOLOGY" | "SUPPLIER" | "AREA"; id: string };
+  | { kind: "TECHNOLOGY" | "SUPPLIER" | "AREA"; id: string }
+  // Claves de las líneas elegidas por su número de ítem («1-3, 5, 7.1»).
+  | { kind: "ITEMS"; keys: readonly string[] };
 
 type Mark = {
   collected: boolean;
@@ -47,5 +49,6 @@ export function markCollected(
 function inScope(line: CvLineDraft, scope: CollectScope): boolean {
   if (scope.kind === "ALL") return true;
   if (scope.kind === "GROUP") return line.groupKey === scope.groupKey;
+  if (scope.kind === "ITEMS") return scope.keys.includes(line.key);
   return line[FIELD[scope.kind]] === scope.id;
 }

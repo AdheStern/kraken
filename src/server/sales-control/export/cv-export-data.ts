@@ -29,6 +29,8 @@ export type CvExportItem = {
   unitSaleUsd: string;
   observations: string;
   poNumber: string;
+  /** N° de factura que lleva Administración (decisión 2026-12-02); "" = sin factura. */
+  invoiceNumber: string;
   /** Relleno de la fila como RRGGBB; null = el de la plantilla. */
   color: string | null;
 };

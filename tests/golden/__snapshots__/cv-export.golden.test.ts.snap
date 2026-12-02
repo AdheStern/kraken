@@ -298,6 +298,11 @@ exports[`con GROSS UP y RET DIMA (decisión 2026-11-25) > coincide celda por cel
   "R3": "Revisión: 0",
   "R31": "=IFERROR(ROUND(SUMIFS(M24:M30,A24:A30,"<>",I24:I30,">0")/SUMIFS(I24:I30,A24:A30,"<>",I24:I30,">0"),2),"")",
   "R36": "PO#",
+  "S1": "Código: PA-PR-03-RE-01    ",
+  "S2": "Fecha: 04/04/2021",
+  "S23": "N° FACTURA",
+  "S24": "F-001",
+  "S3": "Revisión: 0",
 }
 `;
 
@@ -585,5 +590,10 @@ exports[`exportación del CV a PA-PR-03-RE-01 > coincide celda por celda con el 
   "P3": "Revisión: 0",
   "P31": "=IFERROR(ROUND(SUMIFS(K24:K30,A24:A30,"<>",I24:I30,">0")/SUMIFS(I24:I30,A24:A30,"<>",I24:I30,">0"),2),"")",
   "P36": "PO#",
+  "Q1": "Código: PA-PR-03-RE-01    ",
+  "Q2": "Fecha: 04/04/2021",
+  "Q23": "N° FACTURA",
+  "Q24": "F-001",
+  "Q3": "Revisión: 0",
 }
 `;

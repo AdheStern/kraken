@@ -13,6 +13,8 @@ type InsertColumns = {
   styleFromRow: number;
   /** La franja del título (filas 1 a 3) se ensancha sin tocar los anchos de las columnas. */
   keepWidths?: boolean;
+  /** Una combinada que termina justo antes de la primera columna nueva también se ensancha (columna al final). */
+  widenEnding?: boolean;
 };
 
 type Merge = { top: number; left: number; bottom: number; right: number };
@@ -21,6 +23,7 @@ type Merge = { top: number; left: number; bottom: number; right: number };
 // tramo pedido y las combinadas de ese tramo se deshacen y se rehacen desplazadas o ensanchadas.
 export function insertColumns(ws: Worksheet, options: InsertColumns): void {
   const { at, count, fromRow, toRow, styleFromRow, keepWidths } = options;
+  const edge = options.widenEnding ? at - 1 : at;
   const merges = takeMerges(ws, fromRow, toRow);
   for (let r = fromRow; r <= toRow; r++) {
     const row = ws.getRow(r);
@@ -31,7 +34,7 @@ export function insertColumns(ws: Worksheet, options: InsertColumns): void {
   // ensancha; las de la izquierda no cambian.
   for (const merge of merges) {
     const left = merge.left >= at ? merge.left + count : merge.left;
-    const right = merge.right >= at ? merge.right + count : merge.right;
+    const right = merge.right >= edge ? merge.right + count : merge.right;
     ws.mergeCellsWithoutStyle(merge.top, left, merge.bottom, right);
   }
   if (!keepWidths) shiftColumnWidths(ws, at, count);

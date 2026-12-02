@@ -39,10 +39,11 @@ export async function exportCvToXlsx(
 
   const layout = toCvSheetLayout(options.withWithholdings);
   if (options.withWithholdings) addWithholdingColumns(sheet);
+  addInvoiceColumn(sheet, layout.lastColumn);
   writeCvHeader(sheet, data);
   const shift = writeCvLines(sheet, data, layout);
   const lastRow = writeCvLeasing(sheet, data.leasing, shift, layout);
-  sheet.pageSetup.printArea = `A1:${layout.poNumber}${lastRow}`;
+  sheet.pageSetup.printArea = `A1:${layout.invoiceNumber}${lastRow}`;
   dropEmptyNoteRuns(sheet);
   // LIMITACIÓN: las fórmulas se guardan sin resultado; Excel las calcula al abrir. Un visor que no
   // calcula (vista previa de algunos clientes de correo) muestra esas celdas vacías.
@@ -77,4 +78,24 @@ function addWithholdingColumns(ws: ExcelJS.Worksheet): void {
       fill: { type: "pattern", pattern: "solid", fgColor: { argb: YELLOW } },
     };
   });
+}
+
+// REGLA: el N° de factura va al final de la tabla, tras el PO#, con su estilo (decisión 2026-12-02); la franja del
+// título se ensancha hasta él.
+function addInvoiceColumn(ws: ExcelJS.Worksheet, at: number): void {
+  const table = { at, count: 1, toRow: ws.rowCount };
+  insertColumns(ws, {
+    ...table,
+    fromRow: TABLE_FIRST_ROW,
+    styleFromRow: HEADER_ROW,
+  });
+  insertColumns(ws, {
+    ...table,
+    fromRow: 1,
+    toRow: 3,
+    styleFromRow: 1,
+    keepWidths: true,
+    widenEnding: true,
+  });
+  ws.getRow(HEADER_ROW).getCell(at).value = "N° FACTURA";
 }

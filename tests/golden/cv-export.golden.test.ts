@@ -35,6 +35,7 @@ const item = (overrides: Partial<CvExportItem>): CvExportItem => ({
   unitSaleUsd: "0.00",
   observations: "",
   poNumber: "",
+  invoiceNumber: "",
   color: null,
   ...overrides,
 });
@@ -75,6 +76,7 @@ const DATA: CvExportData = {
           unitSaleUsd: "985.76",
           observations: "S/N: FOC1, FOC2",
           poNumber: "PO-1",
+          invoiceNumber: "F-001",
           bc: "BC-ADM",
           grossUpUsd: "74.15",
           retDimaUsd: "593.18",
@@ -192,8 +194,8 @@ describe("exportación del CV a PA-PR-03-RE-01", async () => {
     expect(cells.L3).toBe("Revisión: 0");
   });
 
-  it("columnas del formulario más BC, sin GROSS UP ni RET DIMA", () => {
-    const headers = "ABCDEFGHIJKLMNOP".split("").map((c) => cells[`${c}23`]);
+  it("columnas del formulario más BC y el N° de factura, sin GROSS UP ni RET DIMA", () => {
+    const headers = "ABCDEFGHIJKLMNOPQ".split("").map((c) => cells[`${c}23`]);
     expect(headers).toEqual([
       "ITEM ",
       "PROVEEDOR",
@@ -211,15 +213,17 @@ describe("exportación del CV a PA-PR-03-RE-01", async () => {
       "Prec. Tot. Venta Bs.",
       "OBS /  TECNICOS",
       "PO#",
+      "N° FACTURA",
     ]);
     expect(Object.values(cells)).not.toContain("GROSS UP");
-    expect(sheet.pageSetup.printArea).toBe("A1:P41");
+    expect(sheet.pageSetup.printArea).toBe("A1:Q41");
   });
 
   it("líneas con fórmulas redondeadas; subítem 1.1; lote con subtotal; nota sin importe", () => {
     expect(cells.D24).toBe("BC-ADM");
     expect(cells.J24).toBe("985.76");
     expect(cells.P24).toBe("PO-1");
+    expect(cells.Q24).toBe("F-001");
     expect(cells.I24).toBe("=ROUND(H24*G24,2)");
     expect(cells.K24).toBe("=ROUND(J24*G24,2)");
     expect(cells.M24).toBe("=ROUND(J24*L24,2)");
@@ -261,10 +265,10 @@ describe("exportación del CV a PA-PR-03-RE-01", async () => {
     expect(cells.I41).toBe("=SUM(I37:I40)");
   });
 
-  it("las filas con color llevan su relleno de A a P; las demás conservan el de la plantilla", () => {
+  it("las filas con color llevan su relleno de A a Q; las demás conservan el de la plantilla", () => {
     expect(fill("A24")).toBe("FFFFC000");
-    expect(fill("P24")).toBe("FFFFC000");
-    expect(fill("Q24")).not.toBe("FFFFC000");
+    expect(fill("Q24")).toBe("FFFFC000");
+    expect(fill("R24")).not.toBe("FFFFC000");
     // TRAMPA: las filas copiadas de la 24 no deben heredar el color (estilo compartido de duplicateRow).
     expect(fill("A25")).not.toBe("FFFFC000");
     expect(fill("F27")).toBe("FFDDEBF7");
@@ -317,6 +321,8 @@ describe("con GROSS UP y RET DIMA (decisión 2026-11-25)", async () => {
     expect(cells.M24).toBe("=ROUND(L24*G24,2)");
     expect(cells.P24).toBe("=ROUND(M24*N24,2)");
     expect(cells.R24).toBe("PO-1");
+    expect(cells.S23).toBe("N° FACTURA");
+    expect(cells.S24).toBe("F-001");
   });
 
   it("subtotales, totales, fila 22, leasing y área de impresión siguen a las columnas", () => {
@@ -327,7 +333,7 @@ describe("con GROSS UP y RET DIMA (decisión 2026-11-25)", async () => {
     expect(cells.R31).toContain("IFERROR(ROUND(SUMIFS(M24:M30");
     expect(cells.M22).toBe("=M31");
     expect(cells.L37).toBe("36 meses");
-    expect(sheet.pageSetup.printArea).toBe("A1:R41");
+    expect(sheet.pageSetup.printArea).toBe("A1:S41");
   });
 
   it("la franja del título se ensancha con la tabla; la cabecera del cliente no se mueve", () => {

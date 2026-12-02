@@ -1,6 +1,7 @@
 // src/server/sales-control/export/cv-sheet-layout.ts
 // Columnas de la tabla de líneas de la hoja «CONTROL DE VENTAS»: las del formulario de DIMA (como el CV 085LP-26)
-// más BC, y GROSS UP y RET DIMA tras el costo total solo si se piden (AGENTS.md §5, decisión 2026-11-25).
+// más BC y el N° de factura al final (decisión 2026-12-02), y GROSS UP y RET DIMA tras el costo total solo si se
+// piden (AGENTS.md §5, decisión 2026-11-25).
 
 const BASE_COLUMNS = [
   "item",
@@ -19,6 +20,7 @@ const BASE_COLUMNS = [
   "totalSaleBs",
   "observations",
   "poNumber",
+  "invoiceNumber",
 ] as const;
 const WITHHOLDING_COLUMNS = ["grossUp", "retDima"] as const;
 
@@ -27,7 +29,7 @@ type WithholdingColumn = (typeof WITHHOLDING_COLUMNS)[number];
 
 export type CvSheetLayout = Record<BaseColumn, string> &
   Record<WithholdingColumn, string | null> & {
-    /** Número de la última columna de la tabla (PO#). */
+    /** Número de la última columna de la tabla (N° de factura). */
     lastColumn: number;
   };
 

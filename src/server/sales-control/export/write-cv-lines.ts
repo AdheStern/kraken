@@ -93,6 +93,7 @@ function writeItemRow(
     [c.totalSaleBs]: formula(`ROUND(${c.totalSale}${r}*${c.fxRate}${r},2)`),
     [c.observations]: line.observations,
     [c.poNumber]: line.poNumber,
+    [c.invoiceNumber]: line.invoiceNumber,
   };
   if (c.grossUp) values[c.grossUp] = toExcelNumber(line.grossUpUsd);
   if (c.retDima) values[c.retDima] = toExcelNumber(line.retDimaUsd);

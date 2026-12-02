@@ -142,6 +142,7 @@ function toSections(version: VersionRow): CvExportSection[] {
                   serials: line.serials.map((s) => s.serial),
                 }),
                 poNumber: line.poNumber ?? "",
+                invoiceNumber: line.invoiceNumber ?? "",
                 color: line.color,
               },
         ),

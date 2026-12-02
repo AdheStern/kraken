@@ -346,9 +346,9 @@ Equipos de uso interno que DIMA entrega a su personal (laptops, desktops, monito
 - **Almacenes de activos** (`activos.almacen`): uno `GENERAL` activo por ciudad (LP, SC, CB), un `TRANSITO` y, opcionalmente, `REPARACION` (servicio técnico). Los gestiona el administrador del sistema; son distintos de `inv.almacen`.
 - **Activo:** etiqueta DIMA correlativa por ciudad `ACT-{ciudad}-{nnnnn}` **[CONFIRMAR]** (con `activos.numerador` y `SELECT … FOR UPDATE`, nunca `MAX()+1`), categoría (catálogo), marca, modelo, serial del fabricante, fecha y costo de compra (`NUMERIC(18,2)`, dato de costo) y garantía. Está siempre en **un solo lugar**: un almacén **o** una persona (custodio, `core.usuario_perfil`), con `CHECK`. Estados en §8.
 - **Ficha de TI** (categorías con `lleva_ficha_ti`): nombre del equipo, sistema operativo y versión, en dominio (sí/no) y dominio, cifrado de disco, antivirus y notas. Se cargan a mano en v1; cada cambio es un movimiento `CAMBIO_FICHA` con el antes y el después.
-- **Componentes** (`activos.componente`): piezas con identidad (tipo del catálogo `tipo_componente`: CPU, RAM, DISCO, BATERIA, CARGADOR…; marca, modelo, capacidad en GB enteros para RAM y disco, serial). Están **instaladas en un activo** o **sueltas en un almacén** (`CHECK`). Cada categoría con `lleva_componentes` define sus **ranuras** (máximo por tipo: una laptop, 1 CPU, 2 RAM, 2 discos, 1 batería). La configuración de un equipo («i5-1135G7 · 16 GB · SSD 256 GB») se deriva de sus componentes instalados (`toConfigurationSummary`), nunca se escribe.
+- **Componentes** (`activos.componente`): piezas con identidad (tipo del catálogo `tipo_componente`: CPU, RAM, DISCO, BATERIA, CARGADOR…; marca, modelo, capacidad en GB enteros para RAM y disco, serial). Están **instaladas en un activo** o **sueltas en un almacén** (`CHECK`). Cada categoría con `lleva_componentes` define sus **ranuras** (máximo por tipo: una laptop, 1 CPU, 2 RAM, 2 discos, 1 batería). La configuración de un equipo («i5-1135G7 · 16 GB · Disco 256 GB») se deriva de sus componentes instalados (`toConfigurationSummary`), nunca se escribe.
 - **Operación de taller** (intercambio de piezas): TI mueve varias piezas entre equipos y almacenes en **una sola operación y transacción**, con motivo y sin aprobación. Se valida entera antes de guardar (`validateWorkshopOperation`: ninguna ranura excedida, cada pieza está donde se dice, ningún equipo en `BAJA`); si una parte falla no se guarda nada. Se avisa a los custodios de los equipos tocados. Caso ACTIVOS-01 (§15.6).
-- **Libro inmutable** (`activos.movimiento`, regla 6): `ALTA`, `ASIGNACION`, `DEVOLUCION`, `TRASPASO_ENVIO`, `TRASPASO_RECEPCION`, `INSTALACION`, `RETIRO`, `CAMBIO_FICHA`, `REPARACION`, `BAJA`, cada uno con desde → hacia (almacén, persona o activo), actor, motivo y su `activos.operacion`. La ubicación y el estado del activo o la pieza son una caché que cambia solo junto con su movimiento, en la misma transacción. El historial, la línea de tiempo del equipo y el recorrido de una pieza se derivan del libro (`buildAssetTimeline`, `buildComponentTrajectory`).
+- **Libro inmutable** (`activos.movimiento`, regla 6): `ALTA`, `ASIGNACION`, `DEVOLUCION`, `TRASPASO_ENVIO`, `TRASPASO_RECEPCION`, `INSTALACION`, `RETIRO`, `CAMBIO_FICHA`, `REPARACION`, `BAJA`, cada uno con desde → hacia (almacén, persona o activo), actor, motivo y su `activos.operacion`. La ubicación y el estado del activo o la pieza son una caché que cambia solo junto con su movimiento, en la misma transacción. El historial, la línea de tiempo del equipo y el recorrido de una pieza se derivan del libro (`buildTrajectory`: los tramos de dónde estuvo un equipo o una pieza).
 - **Asignar y devolver:** TI asigna desde un almacén a una persona (por defecto el almacén de la ciudad de su perfil) y genera el **acta de entrega PDF** (pdf-lib, sin costos). La persona confirma la recepción en «Mis activos» (`recepcion_confirmada_en`) **[CONFIRMAR]**; hasta entonces figura como pendiente. Pasar un equipo de una persona a otra es una devolución y una asignación en una sola operación de TI.
 - **Solicitudes** (`activos.solicitud`, numerada): cualquier usuario con rol pide un activo nuevo, un reemplazo o una devolución, para sí o (el gerente) para alguien de su área. La aprueba o rechaza (con motivo) el gerente del área del beneficiario o, sin gerente, el GG; aprobada, TI la atiende asignando un activo (`ATENDIDA`, enlazada a la asignación en la misma transacción). Quien la pidió la retira mientras esté pendiente. Cada cambio avisa al solicitante.
 - **Traspaso entre almacenes:** en dos pasos como en §2.8 (envío a `TRANSITO`, recepción en destino), por activo y por pieza suelta.
@@ -972,7 +972,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 **F9 · Inventario de activos (§2.12, ~4 semanas)**
 - Especificación en este archivo y caso ACTIVOS-01 (§15.6) [OPUS]
 - Esquema `activos`, triggers y `CHECK` de ubicación, rol `TI_ACTIVOS`, catálogos base (categorías con ranuras, tipos de componente) [OPUS] — hecho (`prisma/schema/assets.prisma`, `prisma/sql/assets.sql`, `prisma/seed/asset-catalogs.ts`; solicitudes, traspasos y bajas entran con su entrega)
-- Dominio `src/domain/assets`: máquinas de estado, `validateWorkshopOperation`, `toConfigurationSummary`, `buildAssetTimeline`, `buildComponentTrajectory` [OPUS]
+- Dominio `src/domain/assets`: máquinas de estado, `validateWorkshopOperation`, `toConfigurationSummary`, `buildTrajectory` [OPUS] — hecho, con ACTIVOS-01 en `tests/canon/activos-01.test.ts`
 - Authz: `canOperateAssets`, `canSeeAssetCosts`, `canDecideAssetRequest`, `scopeAssetQuery`, `scopeAssetRequestQuery` con su tabla de tests [OPUS]
 - Almacenes de activos en `/admin/almacenes-activos`; alta de activos y componentes (formulario, lector o cámara, pegar desde Excel para la carga inicial) [SONNET]
 - Asignar y devolver con acta PDF, confirmación de recepción y «Mis activos» (`/mis-activos`) [SONNET]
@@ -1104,21 +1104,21 @@ Ranuras de la categoría Laptop: 1 CPU, 2 RAM, 2 discos, 1 batería. Antes de la
 
 | Lugar | Custodio | Piezas | Configuración |
 |---|---|---|---|
-| `ACT-LP-00001` (A) | Ing. A | C1 i5-1135G7 · R1 RAM 8 GB · D1 SSD 256 GB | i5-1135G7 · 8 GB · SSD 256 GB |
-| `ACT-LP-00002` (B) | Ing. B | C2 i7-1255U · R2 RAM 16 GB · R3 RAM 16 GB · D2 SSD 512 GB | i7-1255U · 32 GB · SSD 512 GB |
+| `ACT-LP-00001` (A) | Ing. A | C1 i5-1135G7 · R1 RAM 8 GB · D1 SSD 256 GB | i5-1135G7 · 8 GB · Disco 256 GB |
+| `ACT-LP-00002` (B) | Ing. B | C2 i7-1255U · R2 RAM 16 GB · R3 RAM 16 GB · D2 SSD 512 GB | i7-1255U · 32 GB · Disco 512 GB |
 | Almacén general LP | — | R4 RAM 8 GB (suelta) | — |
 
 **Operación válida** (TI, 10/12/2026, motivo «A necesita más memoria»): R2 de B → A; R1 de A → almacén LP. Una operación, dos movimientos (`INSTALACION` R2 B→A, `RETIRO` R1 A→almacén LP).
 
 | Lugar | Piezas después | Configuración después |
 |---|---|---|
-| A | C1 · R2 · D1 | i5-1135G7 · 16 GB · SSD 256 GB |
-| B | C2 · R3 · D2 | i7-1255U · 16 GB · SSD 512 GB |
+| A | C1 · R2 · D1 | i5-1135G7 · 16 GB · Disco 256 GB |
+| B | C2 · R3 · D2 | i7-1255U · 16 GB · Disco 512 GB |
 | Almacén general LP | R1, R4 | — |
 
 Recorrido de R2: B (desde su alta) hasta el 10/12/2026 → A desde el 10/12/2026. Recorrido de R1: A hasta el 10/12/2026 → almacén LP. Se avisa a Ing. A e Ing. B.
 
-**Operación inválida:** instalar R1 y R4 en B (quedarían 3 RAM con 2 ranuras) → se rechaza entera (`VALIDATION`, «B: ranura RAM excedida (3 de 2)») y no se registra ningún movimiento. Mover R3 «desde A» (está en B) → se rechaza igual.
+**Operación inválida:** instalar R4 en B (quedarían 3 RAM con 2 ranuras) → se rechaza entera (`VALIDATION`, «ACT-LP-00002: ranura RAM excedida (3 de 2).») y no se registra ningún movimiento. Mover R3 «desde A» (está en B) → se rechaza igual.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

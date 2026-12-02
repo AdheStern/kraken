@@ -10,13 +10,19 @@ allowBuilds:
   unrs-resolver: false
 # POR QUÉ: correcciones de seguridad dentro de la misma versión mayor que sus dependientes (F6, pnpm audit);
 # cross-spawn por GHSA-ghv9-86vm-4v8m (crítico, llega por prisma > @prisma/dev > foreground-child).
-# Riesgo aceptado, sin forzar la mayor: deepmerge-ts 7 (solo mezcla la configuración de Prisma) y uuid 8 de
-# exceljs (usa v4; el aviso es de v3/v5/v6).
+# undici 8 (testcontainers), hono y @hono/node-server (CLI de shadcn): herramientas de desarrollo, corregidas igual
+# en su mayor (2026-12-02).
+# Riesgo aceptado, sin forzar la mayor: deepmerge-ts 7 (solo mezcla la configuración de Prisma), uuid 8 de exceljs
+# (usa v4; el aviso es de v3/v5/v6), y glob 10 y minimatch 9/10 de testcontainers y del CLI de shadcn (solo en
+# desarrollo, sobre rutas propias; la corrección está en otra mayor).
 overrides:
   cross-spawn: ">=7.1.2 <8"
   effect: ">=3.22.1 <4"
   fast-uri: ">=3.1.9 <4"
   mysql2: ">=3.23.1 <4"
+  "undici@8": ">=8.12.2 <9"
+  hono: ">=4.13.16 <5"
+  "@hono/node-server": ">=2.1.6 <3"
 # REGLA: el CI falla con avisos altos de runtime; estos son los riesgos aceptados de arriba (y minimatch de exceljs,
 # que solo lee patrones propios). Un aviso nuevo se corrige o se acepta aquí con su motivo.
 auditConfig:
@@ -24,3 +30,5 @@ auditConfig:
     - GHSA-ggr8-5vv4-36mx
     - GHSA-w5hq-g745-h8pq
     - GHSA-g3hv-75wg-m249
+    - GHSA-3g3m-2fjr-6pw4
+    - GHSA-c859-jr93-m5j4

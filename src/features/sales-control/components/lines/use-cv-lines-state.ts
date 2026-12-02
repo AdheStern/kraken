@@ -63,6 +63,8 @@ export function blankLine(
     notes: "",
     color: null,
     serials: [],
+    invoiceNumber: "",
+    collected: false,
     coverageStart: "",
     coverageEnd: "",
     activationStart: "",

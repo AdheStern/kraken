@@ -70,6 +70,9 @@ export const cvLineDraftSchema = z.object({
     .regex(/^[0-9A-F]{6}$/, "Elige un color de la paleta.")
     .nullable(),
   serials: z.array(z.string().trim().min(1).max(80)).max(1000),
+  // Facturación (decisión 2026-12-02): la guarda updateCvBilling, nunca upsertCvLines.
+  invoiceNumber: z.string().trim().max(60),
+  collected: z.boolean(),
   coverageStart: dateText,
   coverageEnd: dateText,
   // Solo en líneas INTANGIBLE (licencias): cuándo se activarán (AGENTS.md §2.1).

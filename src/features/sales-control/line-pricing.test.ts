@@ -35,6 +35,8 @@ function draft(overrides: Partial<CvLineDraft>): CvLineDraft {
     notes: "",
     color: null,
     serials: [],
+    invoiceNumber: "",
+    collected: false,
     coverageStart: "",
     coverageEnd: "",
     activationStart: "",

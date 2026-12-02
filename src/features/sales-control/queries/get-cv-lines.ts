@@ -53,6 +53,8 @@ export async function getCvLines(
       color: l.color,
       isSubItem: l.isSubItem,
       serials: l.serials.map((s) => s.serial),
+      invoiceNumber: l.invoiceNumber ?? "",
+      collected: l.collectedAt !== null,
       coverageStart: toDateText(l.coverageStart),
       coverageEnd: toDateText(l.coverageEnd),
       activationStart: toDateText(l.activationStart),

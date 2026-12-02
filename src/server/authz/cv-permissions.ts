@@ -111,6 +111,12 @@ export function canEditCvActivation(
   return canEditPostSaleDetails(user, cv) || canEditCvHeaderAnyState(user, cv);
 }
 
+// REGLA: el N° de factura y el cobro de cada línea los llevan Administración y el GG en cualquier estado salvo
+// ANULADA, que valida la action; todos los que ven el CV los ven (decisión 2026-12-02).
+export function canEditCvBilling(user: SessionUser): boolean {
+  return hasRole(user, "ADMINISTRACION") || hasRole(user, "GERENTE_GENERAL");
+}
+
 // REGLA: el color de fila y los seriales de las líneas los cambian en cualquier estado (salvo ANULADA, que valida la
 // action) los mismos que el rango de activación: quienes editan algo del CV (decisión 2026-12-02).
 export function canEditCvLineMarks(

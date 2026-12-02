@@ -1,8 +1,9 @@
 // src/server/sales-control/copy-version-content.ts
 // Copia lotes, líneas y leasing de una versión a otra en BORRADOR (duplicar CV, nueva versión); al renovar, solo
 // las líneas elegidas con su vigencia siguiente y sin leasing (§2.1 "Vigencia").
-// POR QUÉ: una versión nueva del mismo CV (sameSale) conserva los seriales (de las líneas y del leasing) y el linaje
-// de cada línea, que enlaza su bolsa de horas (§2.4); un CV duplicado no, porque es otra venta con otras entregas.
+// POR QUÉ: una versión nueva del mismo CV (sameSale) conserva los seriales (de las líneas y del leasing), la factura y
+// el cobro, y el linaje de cada línea, que enlaza su bolsa de horas (§2.4); un CV duplicado no, porque es otra venta
+// con otras entregas y otra facturación.
 import { shiftCoverage } from "@/domain/sales-control/shift-coverage";
 import type { CvLine } from "@/generated/prisma/client";
 import type { Tx } from "@/server/db";
@@ -57,6 +58,9 @@ export async function copyVersionContent(
       hourBagSpec,
       originLineId,
       serials,
+      invoiceNumber,
+      collectedAt,
+      collectedById,
       ...line
     } = renewLineIds ? toRenewal(source, index) : source;
     await tx.cvLine.create({
@@ -66,6 +70,7 @@ export async function copyVersionContent(
         groupId: groupId ? (groupIds.get(groupId) ?? null) : null,
         hourBagSpec: hourBagSpec ?? undefined,
         originLineId: sameSale ? (originLineId ?? id) : null,
+        ...(sameSale && { invoiceNumber, collectedAt, collectedById }),
         serials: sameSale
           ? { create: serials.map(({ serial }) => ({ serial })) }
           : undefined,

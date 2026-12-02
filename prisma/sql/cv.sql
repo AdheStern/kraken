@@ -53,6 +53,10 @@ BEGIN
   END IF;
 END $$;
 
+-- REGLA: una línea está cobrada con quién la marcó, o sin cobrar del todo (decisión 2026-12-02).
+ALTER TABLE cv.linea
+  ADD CONSTRAINT linea_cobro_ck CHECK ((cobrado_en IS NULL) = (cobrado_por_id IS NULL));
+
 -- REGLA: en la versión APROBADA siguen editables los datos que se completan después de la venta y no tocan montos
 -- (AGENTS.md §2.3, decisión 2026-11-03): observaciones, PO#, BC y rango de activación de la línea, notas, seriales
 -- y PO# del leasing, y los seriales de la línea. Lo demás sigue inmutable. Una versión posterior EN_APROBACION u OBSERVADA
@@ -75,10 +79,11 @@ DECLARE
     WHEN 'leasing_linea' THEN ARRAY['notas', 'seriales', 'po_numero']
     ELSE ARRAY[]::text[]
   END;
-  v_cualquier_estado text[] := ARRAY['gross_up', 'ret_dima', 'activacion_inicio', 'activacion_fin', 'color'];
+  v_cualquier_estado text[] := ARRAY['gross_up', 'ret_dima', 'activacion_inicio', 'activacion_fin', 'color',
+    'factura_numero', 'cobrado_en', 'cobrado_por_id'];
 BEGIN
-  -- REGLA: GROSS UP y RET DIMA (§2.3, decisión 2026-11-16), el rango de activación (decisión 2026-11-27) y el color
-  -- de fila (decisión 2026-12-02) se corrigen en cualquier estado de la versión.
+  -- REGLA: GROSS UP y RET DIMA (§2.3, decisión 2026-11-16), el rango de activación (decisión 2026-11-27), el color
+  -- de fila y la facturación (decisión 2026-12-02) se corrigen en cualquier estado de la versión.
   IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'linea'
     AND (to_jsonb(NEW) - v_cualquier_estado) = (to_jsonb(OLD) - v_cualquier_estado) THEN
     RETURN NEW;

@@ -9,6 +9,7 @@ import {
   canCreateCv,
   canDecideApproval,
   canEditCvActivation,
+  canEditCvBilling,
   canEditCvDraft,
   canEditCvDraftContent,
   canEditCvHeaderAnyState,
@@ -135,6 +136,19 @@ describe("§2.3 CV: ajustar el TC en cualquier estado (decisión 2026-12-02)", (
     ["administrador del sistema", user(["ADMIN_SISTEMA"]), false],
   ])("%s → %s", (_, u, expected) => {
     expect(canAdjustCvFx(u)).toBe(expected);
+  });
+});
+
+describe("§2.3 CV: N° de factura y cobro en cualquier estado (decisión 2026-12-02)", () => {
+  it.each<[string, SessionUser, boolean]>([
+    ["administración", user(["ADMINISTRACION"]), true],
+    ["gerente general", user(["GERENTE_GENERAL"]), true],
+    ["gerente de área", user(["GERENTE_AREA", AREA_NET]), false],
+    ["comercial", user(["COMERCIAL"]), false],
+    ["desarrollo de negocios", user(["DESARROLLO_NEGOCIOS"]), false],
+    ["administrador del sistema", user(["ADMIN_SISTEMA"]), false],
+  ])("%s → %s", (_, u, expected) => {
+    expect(canEditCvBilling(u)).toBe(expected);
   });
 });
 

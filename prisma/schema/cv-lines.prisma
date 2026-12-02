@@ -65,6 +65,11 @@ model CvLine {
   color           String?        @db.VarChar(6)
   // Subítem de la línea principal anterior del mismo lote: se numera 1.1, 1.2 (número derivado, no guardado).
   isSubItem       Boolean        @default(false) @map("es_subitem")
+  // Facturación que lleva Administración en cualquier estado (decisión 2026-12-02): N° de factura y cobro al
+  // cliente; cobrada = cobrado_en no nulo, con quién lo marcó.
+  invoiceNumber   String?        @map("factura_numero") @db.VarChar(60)
+  collectedAt     DateTime?      @map("cobrado_en") @db.Timestamptz
+  collectedById   String?        @map("cobrado_por_id")
 
   version      CvVersion      @relation(fields: [versionId], references: [id], onDelete: Cascade)
   group        CvGroup?       @relation(fields: [groupId], references: [id])
@@ -77,6 +82,7 @@ model CvLine {
   hourBag      HourBag?
   reservations Reservation[]
   invMovements InvMovement[]
+  collectedBy  UserProfile?   @relation("CvLineCollector", fields: [collectedById], references: [userId], onDelete: Restrict)
 
   @@index([versionId, position])
   @@index([originLineId])

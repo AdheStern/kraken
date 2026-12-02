@@ -1,0 +1,133 @@
+// tests/integration/assets-register.int.test.ts
+// Alta de un activo (AGENTS.md §2.12): etiqueta correlativa por ciudad, almacén general de su ciudad, piezas
+// instaladas dentro de las ranuras, ficha de TI solo si la categoría la lleva y una operación ALTA en el libro.
+import { randomUUID } from "node:crypto";
+import { afterAll, describe, expect, it } from "vitest";
+import { type NewAsset, registerAsset } from "@/server/assets/register-asset";
+import { createCity, createTestPrisma, createUserWithRoles } from "./test-db";
+
+const db = createTestPrisma();
+afterAll(() => db.$disconnect());
+
+const code = () => randomUUID().slice(0, 8).toUpperCase();
+
+async function fixture() {
+  const city = await createCity(db);
+  await db.assetWarehouse.create({
+    data: { code: code(), name: "Activos", kind: "GENERAL", cityId: city.id },
+  });
+  const ram = await db.componentType.create({
+    data: { code: `RAM${code()}`, name: "RAM", hasCapacity: true },
+  });
+  const laptop = await db.assetCategory.create({
+    data: {
+      name: `Laptop ${code()}`,
+      hasItProfile: true,
+      slots: { create: [{ componentTypeId: ram.id, maxCount: 2 }] },
+    },
+  });
+  const monitor = await db.assetCategory.create({
+    data: { name: `Monitor ${code()}` },
+  });
+  const ti = await createUserWithRoles(db, "TI", [{ code: "TI_ACTIVOS" }]);
+  return { city, ram, laptop, monitor, actorId: ti.id };
+}
+
+type Fixture = Awaited<ReturnType<typeof fixture>>;
+
+const asset = (f: Fixture, over: Partial<NewAsset> = {}): NewAsset => ({
+  categoryId: f.laptop.id,
+  cityId: f.city.id,
+  brand: "Dell",
+  model: "Latitude 5440",
+  serial: code(),
+  purchasedOn: "2026-03-02",
+  warrantyUntil: null,
+  components: [],
+  ...over,
+});
+
+const ramPiece = (f: Fixture, capacityGb: number) => ({
+  componentTypeId: f.ram.id,
+  brand: "Kingston",
+  model: null,
+  capacityGb,
+  serial: code(),
+});
+
+const register = (f: Fixture, data: NewAsset) =>
+  db.$transaction((tx) => registerAsset(tx, f.actorId, data));
+
+describe("registerAsset", () => {
+  it("numera por ciudad y deja el equipo con sus piezas en el almacén general", async () => {
+    const f = await fixture();
+    const first = await register(
+      f,
+      asset(f, { components: [ramPiece(f, 8), ramPiece(f, 8)] }),
+    );
+    const second = await register(f, asset(f));
+    expect(first.tag).toBe(`ACT-${f.city.code}-00001`);
+    expect(second.tag).toBe(`ACT-${f.city.code}-00002`);
+
+    const saved = await db.asset.findUniqueOrThrow({
+      where: { id: first.id },
+      include: { components: true, warehouse: true },
+    });
+    expect(saved.status).toBe("EN_ALMACEN");
+    expect(saved.warehouse?.cityId).toBe(f.city.id);
+    expect(saved.components.map((c) => c.status)).toEqual([
+      "INSTALADO",
+      "INSTALADO",
+    ]);
+
+    const moves = await db.assetMovement.findMany({
+      where: { operation: { movements: { some: { assetId: first.id } } } },
+    });
+    expect(moves.map((m) => m.kind)).toEqual(["ALTA", "ALTA", "ALTA"]);
+  });
+
+  it("rechaza más piezas que ranuras y no deja nada a medias", async () => {
+    const f = await fixture();
+    const pieces = [ramPiece(f, 8), ramPiece(f, 8), ramPiece(f, 8)];
+    await expect(register(f, asset(f, { components: pieces }))).rejects.toThrow(
+      /ranura RAM excedida \(3 de 2\)/,
+    );
+    expect(await db.asset.count({ where: { categoryId: f.laptop.id } })).toBe(
+      0,
+    );
+  });
+
+  it("un monitor no admite piezas ni guarda ficha de TI", async () => {
+    const f = await fixture();
+    await expect(
+      register(
+        f,
+        asset(f, { categoryId: f.monitor.id, components: [ramPiece(f, 8)] }),
+      ),
+    ).rejects.toThrow(/no admite RAM/);
+    const itProfile = {
+      hostname: "LP-ANA",
+      operatingSystem: "Windows 11",
+      osVersion: null,
+      isDomainJoined: true,
+      domain: null,
+      isDiskEncrypted: null,
+      antivirus: null,
+      notes: null,
+    };
+    const { id } = await register(
+      f,
+      asset(f, { categoryId: f.monitor.id, itProfile }),
+    );
+    const monitor = await db.asset.findUniqueOrThrow({ where: { id } });
+    expect(monitor.hostname).toBeNull();
+  });
+
+  it("exige un almacén general activo en la ciudad", async () => {
+    const f = await fixture();
+    const other = await createCity(db);
+    await expect(register(f, asset(f, { cityId: other.id }))).rejects.toThrow(
+      /almacén general/,
+    );
+  });
+});

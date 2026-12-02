@@ -2,6 +2,8 @@
 // Valida una operación de taller completa (intercambio de piezas entre equipos y almacenes) y devuelve los
 // movimientos a registrar, o todos sus errores. Regla normativa: AGENTS.md §2.12 y caso ACTIVOS-01.
 
+import { findSlotOverflows } from "./find-slot-overflows";
+
 export type WorkshopLocation = { kind: "WAREHOUSE" | "ASSET"; id: string };
 
 export type WorkshopAsset = {
@@ -107,28 +109,7 @@ function checkSlots(
       const place = finalPlace.get(c.id);
       return place?.kind === "ASSET" && place.id === assetId;
     });
-    errors.push(...slotErrors(asset, installed));
-  }
-  return errors;
-}
-
-function slotErrors(
-  asset: WorkshopAsset,
-  installed: readonly WorkshopComponent[],
-): string[] {
-  const counts = new Map<string, { name: string; count: number }>();
-  for (const c of installed) {
-    const entry = counts.get(c.typeCode) ?? { name: c.typeName, count: 0 };
-    counts.set(c.typeCode, { ...entry, count: entry.count + 1 });
-  }
-  const errors: string[] = [];
-  for (const [typeCode, { name, count }] of counts) {
-    const max = asset.slots[typeCode] ?? 0;
-    if (max === 0) errors.push(`${asset.tag}: no admite ${name}.`);
-    else if (count > max)
-      errors.push(
-        `${asset.tag}: ranura ${name} excedida (${count} de ${max}).`,
-      );
+    errors.push(...findSlotOverflows(asset.tag, asset.slots, installed));
   }
   return errors;
 }

@@ -2,6 +2,7 @@
 // Traduce errores inesperados de una Server Action a ActionResult; nunca se lanzan al cliente (regla 10).
 import { type ActionResult, actionError } from "@/lib/action-result";
 import { formatMinutes } from "@/lib/format-minutes";
+import { AssetRuleError } from "@/server/assets/asset-errors";
 import { FileStoreError } from "@/server/files/file-store";
 import {
   BagPlanError,
@@ -42,6 +43,9 @@ export function toActionError<T>(
       "EXTERNAL_UNAVAILABLE",
       "El almacén de archivos no respondió. Intenta de nuevo en unos minutos.",
     );
+  }
+  if (error instanceof AssetRuleError) {
+    return actionError(error.code, error.message);
   }
   if (error instanceof BagStateError || error instanceof InventoryStateError) {
     return actionError("INVALID_STATE", error.message);

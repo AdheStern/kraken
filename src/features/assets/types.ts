@@ -123,3 +123,20 @@ export type WorkshopBoard = {
   assetOptions: { id: string; label: string; hint?: string }[];
   warehouseOptions: { id: string; label: string }[];
 };
+
+export type TrajectorySegmentView = {
+  kind: "ASSET" | "WAREHOUSE";
+  placeId: string;
+  placeName: string;
+  from: string;
+  // null: la pieza sigue ahí.
+  until: string | null;
+  reason: string | null;
+};
+
+export type ComponentTrajectory = {
+  id: string;
+  label: string;
+  serial: string | null;
+  segments: TrajectorySegmentView[];
+};

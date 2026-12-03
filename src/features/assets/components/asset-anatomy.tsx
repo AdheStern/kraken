@@ -1,6 +1,7 @@
 // src/features/assets/components/asset-anatomy.tsx
 // Anatomía de un equipo: el chasis con cada ranura de su categoría como una casilla, ocupada por su pieza o
-// libre (AGENTS.md §2.12). Se lee de un vistazo qué procesador, cuánta RAM y qué discos lleva.
+// libre (AGENTS.md §2.12). Se lee de un vistazo qué procesador, cuánta RAM y qué discos lleva; cada pieza
+// abre su recorrido.
 import {
   BatteryFull,
   Cpu,
@@ -9,6 +10,7 @@ import {
   MemoryStick,
   Puzzle,
 } from "lucide-react";
+import Link from "next/link";
 import type { AnatomySlot } from "../types";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -74,23 +76,29 @@ function SlotTile({ slot }: { slot: AnatomySlot }) {
       </li>
     );
   return (
-    <li className="kr-solid flex items-center gap-2.5 rounded-lg px-3 py-2.5">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[11px] text-muted-foreground">
-          {slot.typeName}
+    <li>
+      <Link
+        href={`/activos/piezas/${slot.piece.id}`}
+        title="Ver por qué equipos pasó"
+        className="kr-solid kr-lift flex items-center gap-2.5 rounded-lg px-3 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
+          <Icon className="size-4" aria-hidden="true" />
         </span>
-        <span className="block truncate text-sm font-medium tabular-nums">
-          {slot.piece.label}
-        </span>
-        {slot.piece.serial && (
-          <span className="block truncate font-mono text-[11px] text-muted-foreground">
-            S/N {slot.piece.serial}
+        <span className="min-w-0">
+          <span className="block text-[11px] text-muted-foreground">
+            {slot.typeName}
           </span>
-        )}
-      </span>
+          <span className="block truncate text-sm font-medium tabular-nums">
+            {slot.piece.label}
+          </span>
+          {slot.piece.serial && (
+            <span className="block truncate font-mono text-[11px] text-muted-foreground">
+              S/N {slot.piece.serial}
+            </span>
+          )}
+        </span>
+      </Link>
     </li>
   );
 }

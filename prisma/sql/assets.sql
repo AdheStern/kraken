@@ -54,3 +54,12 @@ ALTER TABLE activos.solicitud
   ADD CONSTRAINT solicitud_decision_ck CHECK ((decidido_por_id IS NULL) = (decidido_en IS NULL)),
   ADD CONSTRAINT solicitud_atendida_ck CHECK ((estado = 'ATENDIDA') = (operacion_id IS NOT NULL)),
   ADD CONSTRAINT solicitud_equipo_ck CHECK (tipo = 'NUEVO' OR activo_id IS NOT NULL);
+
+-- (traspasos y bajas, §2.12)
+ALTER TABLE activos.traspaso
+  ADD CONSTRAINT traspaso_almacenes_distintos_ck CHECK (almacen_origen_id <> almacen_destino_id),
+  ADD CONSTRAINT traspaso_recibido_ck CHECK ((estado = 'RECIBIDO') = (recibido_en IS NOT NULL AND recibido_por_id IS NOT NULL));
+ALTER TABLE activos.traspaso_linea
+  ADD CONSTRAINT traspaso_linea_objeto_ck CHECK (num_nonnulls(activo_id, componente_id) = 1);
+ALTER TABLE activos.solicitud_baja
+  ADD CONSTRAINT solicitud_baja_decision_ck CHECK ((estado = 'PENDIENTE') = (decidido_en IS NULL));

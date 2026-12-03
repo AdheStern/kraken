@@ -73,12 +73,14 @@ model AssetWarehouse {
   kind     AssetWarehouseKind @map("tipo")
   isActive Boolean            @default(true) @map("activo")
 
-  city       City?            @relation(fields: [cityId], references: [id])
-  assets     Asset[]
-  components AssetComponent[]
-  holdings   AssetHolding[]
-  movesFrom  AssetMovement[]  @relation("MovementFromWarehouse")
-  movesTo    AssetMovement[]  @relation("MovementToWarehouse")
+  city         City?            @relation(fields: [cityId], references: [id])
+  assets       Asset[]
+  components   AssetComponent[]
+  holdings     AssetHolding[]
+  movesFrom    AssetMovement[]  @relation("MovementFromWarehouse")
+  transfersOut AssetTransfer[]  @relation("AssetTransferOrigin")
+  transfersIn  AssetTransfer[]  @relation("AssetTransferDestination")
+  movesTo      AssetMovement[]  @relation("MovementToWarehouse")
 
   // REGLA: un almacén general activo por ciudad y un solo TRANSITO (§2.12).
   @@unique([cityId], map: "almacen_general_ciudad_unico", where: raw("tipo = 'GENERAL' AND activo"))
@@ -179,14 +181,16 @@ model Asset {
   createdAt          DateTime    @default(now()) @map("creado_en") @db.Timestamptz
   updatedAt          DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz
 
-  category   AssetCategory    @relation(fields: [categoryId], references: [id])
-  warehouse  AssetWarehouse?  @relation(fields: [warehouseId], references: [id])
-  custodian  UserProfile?     @relation("AssetCustodian", fields: [custodianId], references: [userId])
-  components AssetComponent[]
-  requests   AssetRequest[]
-  moves      AssetMovement[]  @relation("MovementAsset")
-  movesFrom  AssetMovement[]  @relation("MovementFromAsset")
-  movesTo    AssetMovement[]  @relation("MovementToAsset")
+  category      AssetCategory       @relation(fields: [categoryId], references: [id])
+  warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])
+  custodian     UserProfile?        @relation("AssetCustodian", fields: [custodianId], references: [userId])
+  components    AssetComponent[]
+  requests      AssetRequest[]
+  transferLines AssetTransferLine[]
+  disposals     AssetDisposal[]
+  moves         AssetMovement[]     @relation("MovementAsset")
+  movesFrom     AssetMovement[]     @relation("MovementFromAsset")
+  movesTo       AssetMovement[]     @relation("MovementToAsset")
 
   @@index([custodianId])
   @@index([warehouseId])
@@ -206,10 +210,11 @@ model AssetComponent {
   warehouseId     String?         @map("almacen_id") @db.Uuid
   createdAt       DateTime        @default(now()) @map("creado_en") @db.Timestamptz
 
-  componentType ComponentType   @relation(fields: [componentTypeId], references: [id])
-  asset         Asset?          @relation(fields: [assetId], references: [id])
-  warehouse     AssetWarehouse? @relation(fields: [warehouseId], references: [id])
+  componentType ComponentType       @relation(fields: [componentTypeId], references: [id])
+  asset         Asset?              @relation(fields: [assetId], references: [id])
+  warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])
   moves         AssetMovement[]
+  transferLines AssetTransferLine[]
 
   @@index([assetId])
   @@index([warehouseId])
@@ -337,5 +342,83 @@ model AssetRequest {
   @@index([status])
   @@index([beneficiaryId])
   @@map("solicitud")
+  @@schema("activos")
+}
+
+enum AssetTransferStatus {
+  EN_TRANSITO
+  RECIBIDO
+
+  @@schema("activos")
+}
+
+// Traspaso entre almacenes de activos en dos pasos (AGENTS.md §2.12): al enviar, los equipos y piezas sueltas pasan a
+// TRANSITO; al recibir, al destino. Cada paso con su movimiento por cosa.
+model AssetTransfer {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  number        Int                 @unique @default(autoincrement()) @map("numero")
+  status        AssetTransferStatus @default(EN_TRANSITO) @map("estado")
+  originId      String              @map("almacen_origen_id") @db.Uuid
+  destinationId String              @map("almacen_destino_id") @db.Uuid
+  notes         String?             @map("notas")
+  sentById      String              @map("enviado_por_id")
+  sentAt        DateTime            @default(now()) @map("enviado_en") @db.Timestamptz
+  receivedById  String?             @map("recibido_por_id")
+  receivedAt    DateTime?           @map("recibido_en") @db.Timestamptz
+
+  origin      AssetWarehouse      @relation("AssetTransferOrigin", fields: [originId], references: [id])
+  destination AssetWarehouse      @relation("AssetTransferDestination", fields: [destinationId], references: [id])
+  sentBy      UserProfile         @relation("AssetTransferSender", fields: [sentById], references: [userId])
+  receivedBy  UserProfile?        @relation("AssetTransferReceiver", fields: [receivedById], references: [userId])
+  lines       AssetTransferLine[]
+
+  @@index([status])
+  @@map("traspaso")
+  @@schema("activos")
+}
+
+model AssetTransferLine {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  transferId  String  @map("traspaso_id") @db.Uuid
+  assetId     String? @map("activo_id") @db.Uuid
+  componentId String? @map("componente_id") @db.Uuid
+
+  transfer  AssetTransfer   @relation(fields: [transferId], references: [id])
+  asset     Asset?          @relation(fields: [assetId], references: [id])
+  component AssetComponent? @relation(fields: [componentId], references: [id])
+
+  @@index([transferId])
+  @@map("traspaso_linea")
+  @@schema("activos")
+}
+
+enum AssetDisposalStatus {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+
+  @@schema("activos")
+}
+
+// Baja de un equipo (AGENTS.md §2.12): la pide TI con motivo y la aprueba solo Administración (decisión 2026-12-03).
+model AssetDisposal {
+  id              String              @id @default(uuid(7)) @db.Uuid
+  number          Int                 @unique @default(autoincrement()) @map("numero")
+  status          AssetDisposalStatus @default(PENDIENTE) @map("estado")
+  assetId         String              @map("activo_id") @db.Uuid
+  reason          String              @map("motivo")
+  requestedById   String              @map("solicitado_por_id")
+  requestedAt     DateTime            @default(now()) @map("solicitado_en") @db.Timestamptz
+  decidedById     String?             @map("decidido_por_id")
+  decidedAt       DateTime?           @map("decidido_en") @db.Timestamptz
+  decisionComment String?             @map("comentario_decision")
+
+  asset       Asset        @relation(fields: [assetId], references: [id])
+  requestedBy UserProfile  @relation("AssetDisposalRequester", fields: [requestedById], references: [userId])
+  decidedBy   UserProfile? @relation("AssetDisposalDecider", fields: [decidedById], references: [userId])
+
+  // REGLA: una sola baja pendiente por equipo.
+  @@unique([assetId], map: "solicitud_baja_pendiente_unica", where: raw("estado = 'PENDIENTE'"))
+  @@map("solicitud_baja")
   @@schema("activos")
 }

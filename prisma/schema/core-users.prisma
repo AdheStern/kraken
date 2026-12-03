@@ -66,6 +66,10 @@ model UserProfile {
   assetRequestsMade       AssetRequest[]           @relation("AssetRequestRequester")
   assetRequestsFor        AssetRequest[]           @relation("AssetRequestBeneficiary")
   assetRequestsDecided    AssetRequest[]           @relation("AssetRequestDecider")
+  assetTransfersSent      AssetTransfer[]          @relation("AssetTransferSender")
+  assetTransfersReceived  AssetTransfer[]          @relation("AssetTransferReceiver")
+  assetDisposalsRequested AssetDisposal[]          @relation("AssetDisposalRequester")
+  assetDisposalsDecided   AssetDisposal[]          @relation("AssetDisposalDecider")
 
   @@map("usuario_perfil")
   @@schema("core")

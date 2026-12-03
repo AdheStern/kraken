@@ -35,6 +35,7 @@ export const NOTIFICATION_EVENTS = {
   ACTIVO_DEVUELTO: "Se registró la devolución de un equipo",
   ACTIVO_PIEZAS: "Cambiaron las piezas de tu equipo",
   ACTIVO_SOLICITUD: "Una solicitud de activo cambió o espera tu decisión",
+  ACTIVO_BAJA: "Una baja de activo espera tu decisión o fue decidida",
   CONTADOR_OLVIDADO: "Un contador lleva más de 10 h corriendo",
   SLA_ALERTA: "Un ticket se acerca a su SLA o lo superó",
   SISTEMA_CORREO_FALLIDO: "Un correo no se pudo enviar",

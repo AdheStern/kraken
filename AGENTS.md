@@ -351,7 +351,7 @@ Equipos de uso interno que DIMA entrega a su personal (laptops, desktops, monito
 - **Libro inmutable** (`activos.movimiento`, regla 6): `ALTA`, `ASIGNACION`, `DEVOLUCION`, `TRASPASO_ENVIO`, `TRASPASO_RECEPCION`, `INSTALACION`, `RETIRO`, `CAMBIO_FICHA`, `REPARACION`, `BAJA`, cada uno con desde → hacia (almacén, persona o activo), actor, motivo y su `activos.operacion`. La ubicación y el estado del activo o la pieza son una caché que cambia solo junto con su movimiento, en la misma transacción. El historial, la línea de tiempo del equipo y el recorrido de una pieza se derivan del libro (`buildTrajectory`: los tramos de dónde estuvo un equipo o una pieza).
 - **Asignar y devolver:** TI asigna desde un almacén a una persona (por defecto el almacén de la ciudad de su perfil) y genera el **acta de entrega PDF** (pdf-lib, sin costos). La persona confirma la recepción con «Lo recibí» en la ficha del equipo (`recepcion_confirmada_en`; un clic basta, decisión 2026-12-03); hasta entonces figura como pendiente. Pasar un equipo de una persona a otra es una devolución y una asignación en una sola operación de TI.
 - **Solicitudes** (`activos.solicitud`, numerada): cualquier usuario con rol pide un activo nuevo, un reemplazo o una devolución, para sí o (el gerente) para alguien de su área. La aprueba o rechaza (con motivo) el gerente de un área del beneficiario o el GG, nunca el propio beneficiario (`canDecideAssetRequest`); aprobada, TI la atiende asignando un activo (`ATENDIDA`, enlazada a la asignación en la misma transacción). Quien la pidió la retira mientras esté pendiente. Cada cambio avisa al solicitante.
-- **Traspaso entre almacenes:** en dos pasos como en §2.8 (envío a `TRANSITO`, recepción en destino), por activo y por pieza suelta.
+- **Traspaso entre almacenes:** en dos pasos como en §2.8 (envío a `TRANSITO`, recepción en destino), por activo y por pieza suelta; solo sale lo que está en el origen (`sendAssetTransfer`, `receiveAssetTransfer`).
 - **Baja:** la pide TI con motivo y la aprueba solo Administración (decisión 2026-12-03); antes, las piezas que se rescatan pasan a un almacén con una operación de taller. Un activo en `BAJA` no se reabre.
 - **Accesorios por cantidad** (decisión 2026-12-02): las categorías con seguimiento `CANTIDAD` (cables, mouse, teclado) no llevan etiqueta; se llevan como existencia por almacén o por persona (`activos.existencia`, nunca negativa) y cada entrega, devolución o traspaso es un movimiento por cantidad en el mismo libro.
 - **Fuera de v1:** sincronizar dominio y SO con Intune o Entra; depreciación contable.
@@ -715,7 +715,7 @@ Viven en `src/domain/*/state-machine.ts`. La interfaz muestra solo las transicio
 - **Activo (§2.12):** `EN_ALMACEN ⇄ ASIGNADO` (asignar, devolver) · `EN_ALMACEN → EN_TRANSITO → EN_ALMACEN` (traspaso) · `EN_ALMACEN | ASIGNADO → EN_REPARACION → EN_ALMACEN | ASIGNADO` · `EN_ALMACEN → BAJA` (aprobada). `BAJA` es terminal.
 - **Componente:** `INSTALADO ⇄ SUELTO` (operación de taller) · `SUELTO → EN_TRANSITO → SUELTO` · `SUELTO → BAJA`.
 - **Solicitud de activo:** `PENDIENTE → APROBADA → ATENDIDA` · `PENDIENTE → RECHAZADA | RETIRADA` · `APROBADA → RECHAZADA` (TI no puede atenderla, con motivo).
-- **Traspaso de activos:** `BORRADOR → EN_TRANSITO → RECIBIDO` · `BORRADOR → CANCELADO`.
+- **Traspaso de activos:** `EN_TRANSITO → RECIBIDO`; nace enviado, sin borrador, porque TI opera los dos extremos (decisión 2026-12-03).
 - **Solicitud de baja:** `PENDIENTE → APROBADA | RECHAZADA`.
 
 ---

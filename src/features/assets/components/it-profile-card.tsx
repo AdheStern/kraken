@@ -50,8 +50,11 @@ export function ItProfileCard({
     ["Antivirus", profile.antivirus ?? "—"],
   ];
   if (sync && sync.source !== "MANUAL") {
-    const compliant = flag(sync.isCompliant, "bad", "Sí", "No cumple");
-    rows.push(["Cumple políticas", compliant.text, compliant.tone]);
+    // POR QUÉ: el cumplimiento solo lo conoce Intune; con Entra la fila diría siempre «Sin dato».
+    if (sync.source === "INTUNE") {
+      const compliant = flag(sync.isCompliant, "bad", "Sí", "No cumple");
+      rows.push(["Cumple políticas", compliant.text, compliant.tone]);
+    }
     if (sync.lastSeenAgo) rows.push(["Última conexión", sync.lastSeenAgo]);
   }
   return (

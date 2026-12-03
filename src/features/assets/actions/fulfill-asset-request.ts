@@ -1,0 +1,40 @@
+// src/features/assets/actions/fulfill-asset-request.ts
+// TI atiende una solicitud aprobada entregando un equipo o registrando la devolución (AGENTS.md §2.12).
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
+import { toActionError } from "@/server/action-errors";
+import { fulfillAssetRequest as fulfillRequest } from "@/server/assets/requests/fulfill-asset-request";
+import { canOperateAssets } from "@/server/authz/asset-permissions";
+import { runInTransaction } from "@/server/db";
+import { getSessionUser } from "@/server/session";
+import {
+  type FulfillAssetRequestInput,
+  fulfillAssetRequestSchema,
+} from "../schemas/asset-request-schemas";
+
+export async function fulfillAssetRequest(
+  input: FulfillAssetRequestInput,
+): Promise<ActionResult<{ operationId: string }>> {
+  const user = await getSessionUser();
+  if (!user)
+    return actionError(
+      "UNAUTHENTICATED",
+      "Tu sesión expiró. Vuelve a iniciar sesión.",
+    );
+  if (!canOperateAssets(user))
+    return actionError("FORBIDDEN", "Solo TI atiende solicitudes.");
+  const parsed = fulfillAssetRequestSchema.safeParse(input);
+  if (!parsed.success)
+    return actionError("VALIDATION", parsed.error.issues[0].message);
+  try {
+    const result = await runInTransaction((tx) =>
+      fulfillRequest(tx, user.id, parsed.data, new Date()),
+    );
+    revalidatePath("/activos/solicitudes");
+    return actionOk(result);
+  } catch (error) {
+    return toActionError(error, "fulfillAssetRequest");
+  }
+}

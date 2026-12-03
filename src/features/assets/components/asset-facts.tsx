@@ -1,0 +1,51 @@
+// src/features/assets/components/asset-facts.tsx
+// Datos del equipo: serial, compra, garantía (con aviso si venció) y el costo de compra solo para quien lo ve
+// (AGENTS.md §2.12, regla 12: el costo llega null a quien no lo ve).
+import { formatAmount } from "@/lib/format-amount";
+import { formatTypedDate } from "@/lib/parse-typed-date";
+import type { AssetDetail } from "../types";
+
+type Props = {
+  asset: Pick<
+    AssetDetail,
+    "serial" | "purchasedOn" | "warrantyUntil" | "purchaseCostUsd"
+  >;
+};
+
+export function AssetFacts({ asset }: Props) {
+  const today = new Date().toISOString().slice(0, 10);
+  const expired = asset.warrantyUntil !== null && asset.warrantyUntil < today;
+  const rows: [string, string][] = [
+    ["Serial", asset.serial ?? "—"],
+    ["Compra", asset.purchasedOn ? formatTypedDate(asset.purchasedOn) : "—"],
+    [
+      "Garantía",
+      asset.warrantyUntil
+        ? `${expired ? "Venció el" : "Hasta el"} ${formatTypedDate(asset.warrantyUntil)}`
+        : "—",
+    ],
+  ];
+  if (asset.purchaseCostUsd !== null)
+    rows.push([
+      "Costo de compra",
+      `$us ${formatAmount(asset.purchaseCostUsd)}`,
+    ]);
+  return (
+    <section
+      className="kr-surface rounded-xl p-4"
+      aria-labelledby="datos-equipo"
+    >
+      <h2 id="datos-equipo" className="mb-3 text-sm font-medium">
+        Datos del equipo
+      </h2>
+      <dl className="grid gap-2.5 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[9rem_1fr] gap-2">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="truncate tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

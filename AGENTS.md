@@ -976,7 +976,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Authz: `canOperateAssets`, `canSeeAssetCosts`, `canDecideAssetRequest`, `scopeAssetQuery`, `scopeAssetRequestQuery` con su tabla de tests [OPUS] — hecho (`asset-permissions.ts`, `scope-asset-query.ts`, `tests/authz/asset-permissions.test.ts`; `scopeAssetRequestQuery` entra con las solicitudes)
 - Almacenes de activos en `/admin/almacenes-activos`; alta de activos y componentes (formulario, lector o cámara, pegar desde Excel para la carga inicial) [SONNET] — alta hecha (`/activos/nuevo`, `registerAsset`; listado con alcance en `/activos`); pendientes los almacenes en administración, el lector o la cámara y pegar desde Excel
 - Asignar y devolver con acta PDF, confirmación de recepción y «Mis activos» (`/mis-activos`) [SONNET]
-- Ficha del activo (`/activos/[id]`): anatomía del equipo en SVG con sus ranuras, ficha de TI con semáforos (fuera de dominio, sin cifrar) y línea de tiempo [SONNET]
+- Ficha del activo (`/activos/[id]`): anatomía del equipo en SVG con sus ranuras, ficha de TI con semáforos (fuera de dominio, sin cifrar) y línea de tiempo [SONNET] — hecho (anatomía con una casilla por ranura, ficha de TI con semáforo, datos del equipo con el costo solo para quien lo ve y el historial del libro con el alta y sus piezas en una línea; `getAssetDetail`, `describeMovement`)
 - Mesa de taller (arrastrar piezas entre dos equipos y la bandeja del almacén, con antes y después) y recorrido de una pieza en carriles [OPUS validación, SONNET UI]
 - Solicitudes con aprobación del gerente y atención de TI; traspasos entre almacenes; bajas [SONNET]
 - Tablero de activos (`/tableros/activos`) y búsqueda global por etiqueta y serial [SONNET]

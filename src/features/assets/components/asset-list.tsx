@@ -1,5 +1,7 @@
 // src/features/assets/components/asset-list.tsx
-// Listado de activos con su etiqueta, configuración, estado y quién o dónde lo tiene (AGENTS.md §2.12).
+// Listado de activos con su etiqueta, configuración, estado y quién o dónde lo tiene; cada uno abre su ficha
+// (AGENTS.md §2.12).
+import Link from "next/link";
 import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Badge } from "@/components/ui/badge";
 import type { AssetListRow } from "../types";
@@ -23,29 +25,31 @@ export function AssetList({ assets, search, canOperate }: Props) {
   return (
     <ul className="kr-solid divide-y divide-border/60 rounded-xl">
       {assets.map((asset) => (
-        <li
-          key={asset.id}
-          className="flex items-center gap-4 px-4 py-3 text-sm"
-        >
-          <span className="w-28 shrink-0 font-mono text-xs tabular-nums">
-            {asset.tag}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">
-              {asset.categoryName}
-              {asset.description && ` · ${asset.description}`}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {asset.configuration || "Sin piezas registradas"}
-            </p>
-          </div>
-          {asset.isDomainJoined === false && (
-            <Badge variant="destructive">Fuera de dominio</Badge>
-          )}
-          <span className="hidden w-44 truncate text-xs text-muted-foreground sm:block">
-            {asset.placeLabel}
-          </span>
-          <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+        <li key={asset.id}>
+          <Link
+            href={`/activos/${asset.id}`}
+            className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+          >
+            <span className="w-28 shrink-0 font-mono text-xs tabular-nums">
+              {asset.tag}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">
+                {asset.categoryName}
+                {asset.description && ` · ${asset.description}`}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {asset.configuration || "Sin piezas registradas"}
+              </p>
+            </div>
+            {asset.isDomainJoined === false && (
+              <Badge variant="destructive">Fuera de dominio</Badge>
+            )}
+            <span className="hidden w-44 truncate text-xs text-muted-foreground sm:block">
+              {asset.placeLabel}
+            </span>
+            <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+          </Link>
         </li>
       ))}
     </ul>

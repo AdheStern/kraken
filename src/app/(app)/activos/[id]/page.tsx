@@ -1,13 +1,14 @@
 // src/app/(app)/activos/[id]/page.tsx
 // Ficha de un activo: anatomía con sus piezas, ficha de TI, datos del equipo e historial (AGENTS.md §2.12).
 // Lo ve quien lo ve en el listado (scopeAssetQuery); el costo de compra, solo quien ve costos.
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetAnatomy } from "@/features/assets/components/asset-anatomy";
 import { AssetFacts } from "@/features/assets/components/asset-facts";
@@ -62,6 +63,15 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
             {canOperateAssets(user) && <TiActions asset={asset} />}
+            {canOperateAssets(user) && asset.slots.length > 0 && (
+              <Link
+                href={`/activos/taller?a=${asset.id}`}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                <Wrench aria-hidden="true" />
+                Cambiar piezas
+              </Link>
+            )}
           </div>
         }
       />

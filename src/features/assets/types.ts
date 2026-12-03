@@ -154,6 +154,8 @@ export type HoldingRow = {
 export type AccessoryOptions = {
   categories: { id: string; label: string }[];
   warehouses: { id: string; label: string }[];
+  // El almacén general de la ciudad de quien opera, si tiene; si no, null.
+  defaultWarehouseId: string | null;
   people: AssignmentOptions["people"];
 };
 

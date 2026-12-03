@@ -43,7 +43,7 @@ async function Accessories() {
   const user = await requireUser();
   if (!canRequestAssets(user)) notFound();
   const canOperate = canOperateAssets(user);
-  const options = canOperate ? await getAccessoryOptions() : null;
+  const options = canOperate ? await getAccessoryOptions(user.id) : null;
   return (
     <>
       <ModuleHeading

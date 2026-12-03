@@ -45,7 +45,7 @@ export function AccessoryMoveDialog({ kind, options }: Props) {
   const [open, setOpen] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [warehouseId, setWarehouseId] = useState<string | null>(
-    options.warehouses[0]?.id ?? null,
+    options.defaultWarehouseId ?? options.warehouses[0]?.id ?? null,
   );
   const [personId, setPersonId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState("1");

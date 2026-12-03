@@ -1,11 +1,12 @@
 // src/features/help/manuals/it-assets.ts
-// Manual de TI / Activos (AGENTS.md §2.12 inventario de activos). Crece con cada pantalla de F9.
+// Manual de TI / Activos (AGENTS.md §2.12 inventario de activos): registrar, entregar, cambiar piezas, cargar,
+// atender solicitudes, traspasos y bajas, buscar y el tablero.
 import type { Manual } from "../types";
 
 export const IT_ASSETS_MANUAL: Manual = {
   title: "TI / Activos",
   summary:
-    "Llevas el inventario de equipos de uso interno: qué tiene cada persona, qué hay en cada almacén y qué piezas tiene cada laptop. Las pantallas se habilitan por etapas.",
+    "Llevas el inventario de equipos de uso interno: qué tiene cada persona, qué hay en cada almacén y qué piezas tiene cada laptop.",
   sections: [
     {
       heading: "Qué registras",
@@ -24,6 +25,49 @@ export const IT_ASSETS_MANUAL: Manual = {
         "Las piezas aparecen una fila por ranura: escribe el modelo del procesador y la capacidad y el serial de la RAM y los discos. Las filas vacías no se guardan.",
       ],
       link: { href: "/activos/nuevo", label: "Registrar un activo" },
+    },
+    {
+      heading: "Carga inicial y lectura con cámara",
+      steps: [
+        "Activos → Cargar desde Excel: pega las filas de tu planilla (una por equipo, con sus piezas); se validan todas antes de guardar.",
+        "En el buscador de Activos y en el alta, el botón de la cámara lee la etiqueta o el serial del fabricante.",
+      ],
+      link: { href: "/activos/carga", label: "Cargar desde Excel" },
+    },
+    {
+      heading: "Entregar y devolver",
+      steps: [
+        "En la ficha del equipo, Entregar: elige a la persona; sale del almacén con sus piezas y queda el acta de entrega en PDF en el historial.",
+        "La persona confirma con «Lo recibí» en la ficha; hasta entonces figura como recepción pendiente.",
+        "Registrar devolución lo vuelve al almacén que elijas. Para pasarlo a otra persona, devuélvelo y entrégalo.",
+      ],
+    },
+    {
+      heading: "Cambiar piezas",
+      steps: [
+        "Cambiar piezas abre la mesa de taller: elige hasta dos equipos y la bandeja de piezas sueltas de un almacén.",
+        "Arrastra cada pieza a su destino, o tócala y usa «Mover … aquí»; ves la configuración antes y después y el aviso si una ranura se excede.",
+        "Escribe el motivo y guarda: todo entra en una sola operación, queda en el historial de cada equipo y se avisa a sus custodios.",
+        "Desde la anatomía del equipo, cada pieza abre su recorrido por equipos y almacenes.",
+      ],
+      link: { href: "/activos/taller", label: "Mesa de taller" },
+    },
+    {
+      heading: "Solicitudes, traspasos y bajas",
+      steps: [
+        "Solicitudes: atiendes las que aprobó el gerente entregando un equipo del almacén, o las rechazas con motivo si no hay cómo atenderlas.",
+        "Traspasos: envía equipos o piezas sueltas a otro almacén; quedan en tránsito hasta que se reciben en el destino.",
+        "Bajas: pídela con motivo; la aprueba Administración. Antes, rescata las piezas que sirvan con la mesa de taller.",
+        "Catálogo: tipos de equipo, sus ranuras y los tipos de pieza.",
+      ],
+    },
+    {
+      heading: "Buscar y medir",
+      steps: [
+        "Ctrl+K encuentra un equipo por etiqueta, serial, modelo o nombre, y una pieza por su serial.",
+        "Tableros → Activos muestra el parque de hoy: por estado, tipo, ciudad y antigüedad, y lo que pide atención (fuera de dominio, disco sin cifrar, garantías, recepciones y solicitudes pendientes).",
+      ],
+      link: { href: "/tableros/activos", label: "Tablero de activos" },
     },
   ],
 };

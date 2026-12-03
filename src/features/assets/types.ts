@@ -183,3 +183,39 @@ export type RequestOptions = {
   stock: { id: string; label: string; hint?: string; categoryId: string }[];
   warehouses: { id: string; label: string }[];
 };
+
+export type TransferRow = {
+  id: string;
+  number: number;
+  status: "EN_TRANSITO" | "RECIBIDO";
+  originName: string;
+  destinationName: string;
+  sentByName: string;
+  sentAt: string;
+  receivedAt: string | null;
+  items: string[];
+};
+
+export type TransferOptions = {
+  warehouses: { id: string; label: string }[];
+  items: {
+    id: string;
+    kind: "ASSET" | "COMPONENT";
+    warehouseId: string;
+    label: string;
+  }[];
+};
+
+export type DisposalRow = {
+  id: string;
+  number: number;
+  status: "PENDIENTE" | "APROBADA" | "RECHAZADA";
+  assetId: string;
+  assetLabel: string;
+  reason: string;
+  requestedByName: string;
+  requestedAt: string;
+  decidedByName: string | null;
+  decisionComment: string | null;
+  canDecide: boolean;
+};

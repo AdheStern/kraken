@@ -14,10 +14,12 @@ import type { SessionUser } from "@/server/authz/roles";
 import {
   scopeAssetComponentQuery,
   scopeAssetCustodianQuery,
+  scopeAssetDisposalQuery,
   scopeAssetHoldingQuery,
   scopeAssetMovementQuery,
   scopeAssetQuery,
   scopeAssetRequestQuery,
+  scopeAssetTransferQuery,
 } from "@/server/authz/scope-asset-query";
 
 function user(...roles: [RoleCode, string?][]): SessionUser {
@@ -187,6 +189,19 @@ describe("§2.12 Activos: qué solicitudes ve cada rol", () => {
           },
         },
       ],
+    });
+  });
+});
+
+describe("§2.12 Activos: traspasos y bajas", () => {
+  it("los ven quienes ven todos los activos; el resto, nada", () => {
+    expect(scopeAssetTransferQuery(user(["TI_ACTIVOS"]))).toEqual({});
+    expect(scopeAssetDisposalQuery(user(["ADMINISTRACION"]))).toEqual({});
+    expect(scopeAssetTransferQuery(user(["INGENIERO"]))).toEqual({
+      id: { in: [] },
+    });
+    expect(scopeAssetDisposalQuery(user(["GERENTE_AREA", "net"]))).toEqual({
+      id: { in: [] },
     });
   });
 });

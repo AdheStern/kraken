@@ -70,3 +70,19 @@ export function scopeAssetRequestQuery(
     OR: [{ requesterId: user.id }, { beneficiary: people }],
   };
 }
+
+const NO_TRANSFER: Prisma.AssetTransferWhereInput = { id: { in: [] } };
+const NO_DISPOSAL: Prisma.AssetDisposalWhereInput = { id: { in: [] } };
+
+// REGLA: traspasos y bajas son de la operación de TI; los ven quienes ven todos los activos (§2.12).
+export function scopeAssetTransferQuery(
+  user: SessionUser,
+): Prisma.AssetTransferWhereInput {
+  return canSeeAllAssets(user) ? {} : NO_TRANSFER;
+}
+
+export function scopeAssetDisposalQuery(
+  user: SessionUser,
+): Prisma.AssetDisposalWhereInput {
+  return canSeeAllAssets(user) ? {} : NO_DISPOSAL;
+}

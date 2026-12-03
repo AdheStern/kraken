@@ -1,9 +1,10 @@
 // src/features/search/queries/search-everything.ts
-// Búsqueda global (Ctrl+K, decisión 2026-11-05): CV, tickets, productos, seriales, proyectos de documentación y
-// clientes, hasta 5 por grupo. REGLA: cada grupo pasa por su alcance (regla 7) y solo aparece si el rol lo ve.
+// Búsqueda global (Ctrl+K, decisión 2026-11-05): CV, tickets, productos, seriales, proyectos de documentación,
+// clientes, activos y piezas, hasta 5 por grupo. REGLA: cada grupo pasa por su alcance (regla 7) y solo aparece si el rol lo ve.
 // POR QUÉ: el CV se busca por número y cliente (razón social o sigla), no por título: el título de un borrador no lo ve Administración.
 
 import { customerHint } from "@/lib/customer-hint";
+import { canRequestAssets } from "@/server/authz/asset-permissions";
 import { canBrowseContacts } from "@/server/authz/contact-permissions";
 import { canListCvs } from "@/server/authz/cv-permissions";
 import { canUseDocumentation } from "@/server/authz/documentation-permissions";
@@ -16,6 +17,7 @@ import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { canSeeTickets } from "@/server/authz/ticket-permissions";
 import { prisma } from "@/server/db";
 import type { SearchGroup, SearchItem } from "../types";
+import { searchAssets } from "./search-assets";
 import { searchContacts } from "./search-contacts";
 
 const TAKE = 5;
@@ -36,6 +38,7 @@ export async function searchEverything(
   if (canUseDocumentation(user)) groups.push(await docProjects(user, q));
   if (canBrowseContacts(user)) groups.push(await customers(q));
   if (canBrowseContacts(user)) groups.push(await searchContacts(user, query));
+  if (canRequestAssets(user)) groups.push(...(await searchAssets(user, query)));
   return groups.filter((g) => g.items.length > 0);
 }
 

@@ -74,7 +74,8 @@ export function CommandPalette({ pages }: { pages: readonly PalettePage[] }) {
         <DialogTitle className="sr-only">Buscar en Kraken</DialogTitle>
         <DialogDescription className="sr-only">
           Escribe para filtrar acciones y pantallas; con dos letras busca
-          también número de CV, cliente, ticket, producto, serial o proyecto.
+          también número de CV, cliente, ticket, producto, serial, proyecto o
+          etiqueta de un activo.
         </DialogDescription>
         {/* POR QUÉ: los resultados del servidor ya vienen filtrados; cmdk no debe volver a esconderlos (un serial
             parcial no se parece al texto que muestra la fila). */}

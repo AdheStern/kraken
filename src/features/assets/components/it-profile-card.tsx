@@ -1,6 +1,7 @@
 // src/features/assets/components/it-profile-card.tsx
 // Ficha de TI de un equipo con semáforo: fuera de dominio en rojo, sin cifrar en ámbar, sin dato en gris
 // (AGENTS.md §2.12). El estado va siempre con texto además del color (DESIGN.md).
+import type { ReactNode } from "react";
 import type { ItProfileView } from "../types";
 
 type Tone = "ok" | "warn" | "bad" | "none";
@@ -12,7 +13,14 @@ const TONES: Record<Tone, string> = {
   none: "bg-muted-foreground/40",
 };
 
-export function ItProfileCard({ profile }: { profile: ItProfileView }) {
+export function ItProfileCard({
+  profile,
+  action,
+}: {
+  profile: ItProfileView;
+  // Editar la ficha, solo para TI.
+  action?: ReactNode;
+}) {
   const domain = flag(
     profile.isDomainJoined,
     "bad",
@@ -33,9 +41,12 @@ export function ItProfileCard({ profile }: { profile: ItProfileView }) {
   ];
   return (
     <section className="kr-surface rounded-xl p-4" aria-labelledby="ficha-ti">
-      <h2 id="ficha-ti" className="mb-3 text-sm font-medium">
-        Ficha de TI
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 id="ficha-ti" className="text-sm font-medium">
+          Ficha de TI
+        </h2>
+        {action}
+      </div>
       <dl className="grid gap-2.5 text-sm">
         {rows.map(([label, value, tone]) => (
           <div

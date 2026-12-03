@@ -62,6 +62,7 @@ export async function getAssetDetail(
           domain: asset.domain,
           isDiskEncrypted: asset.isDiskEncrypted,
           antivirus: asset.antivirus,
+          notes: asset.notes,
         }
       : null,
     slots: toAnatomySlots(asset.category.slots, pieces),

@@ -16,6 +16,7 @@ import { ASSET_STATUS_LABELS } from "@/features/assets/components/asset-labels";
 import { AssetTimeline } from "@/features/assets/components/asset-timeline";
 import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dialog";
 import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
+import { EditItProfileDialog } from "@/features/assets/components/edit-it-profile-dialog";
 import { ItProfileCard } from "@/features/assets/components/it-profile-card";
 import { ReturnAssetDialog } from "@/features/assets/components/return-asset-dialog";
 import { getAssetDetail } from "@/features/assets/queries/get-asset-detail";
@@ -97,7 +98,21 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
           <AssetTimeline events={asset.timeline} />
         </div>
         <div className="grid content-start gap-5">
-          {asset.itProfile && <ItProfileCard profile={asset.itProfile} />}
+          {asset.itProfile && (
+            <ItProfileCard
+              profile={asset.itProfile}
+              action={
+                canOperateAssets(user) &&
+                asset.status !== "BAJA" && (
+                  <EditItProfileDialog
+                    assetId={asset.id}
+                    tag={asset.tag}
+                    profile={asset.itProfile}
+                  />
+                )
+              }
+            />
+          )}
           <AssetFacts asset={asset} />
         </div>
       </div>

@@ -55,6 +55,7 @@ export type ItProfileView = {
   domain: string | null;
   isDiskEncrypted: boolean | null;
   antivirus: string | null;
+  notes: string | null;
 };
 
 export type TimelineEvent = {

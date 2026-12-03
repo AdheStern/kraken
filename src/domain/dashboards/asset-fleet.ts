@@ -1,6 +1,7 @@
 // src/domain/dashboards/asset-fleet.ts
 // Indicadores del parque de activos (AGENTS.md §2.12 y §6): equipos por estado, tipo y ciudad, ficha de TI en
-// riesgo (fuera de dominio, sin cifrar), garantías, antigüedad, recepciones sin confirmar y solicitudes pendientes.
+// riesgo (fuera de dominio, sin cifrar, sin cumplir políticas, sin conectarse), origen de la ficha (Intune, Entra o
+// manual), garantías, antigüedad, recepciones sin confirmar y solicitudes pendientes.
 // Una foto de hoy: recibe la fecha de negocio, nunca la lee del reloj (regla 8).
 
 export type FleetAsset = {
@@ -10,9 +11,13 @@ export type FleetAsset = {
   hasItProfile: boolean;
   isDomainJoined: boolean | null;
   isDiskEncrypted: boolean | null;
+  profileSource: "MANUAL" | "INTUNE" | "ENTRA";
+  isCompliant: boolean | null;
   // Fechas de negocio «aaaa-mm-dd».
   purchasedOn: string | null;
   warrantyUntil: string | null;
+  // Fecha de negocio de la última conexión que reportó Intune o Entra.
+  lastSeenOn: string | null;
   isReceiptPending: boolean;
 };
 
@@ -27,6 +32,9 @@ export type FleetSummary = {
   byCity: Count[];
   outOfDomain: number;
   unencrypted: number;
+  byProfileSource: Count[];
+  nonCompliant: number;
+  staleDevices: number;
   warrantyExpired: number;
   warrantyEndingSoon: number;
   age: Count[];
@@ -36,6 +44,12 @@ export type FleetSummary = {
 };
 
 const SOON_DAYS = 90;
+const STALE_DAYS = 30;
+const SOURCE_LABELS: Record<FleetAsset["profileSource"], string> = {
+  INTUNE: "Intune",
+  ENTRA: "Entra",
+  MANUAL: "Manual",
+};
 const AGE_BUCKETS = [
   "Menos de 1 año",
   "1 a 2 años",
@@ -67,6 +81,12 @@ export function summarizeAssetFleet(
     byCity: countBy(live, (a) => a.cityName ?? "Sin ciudad"),
     outOfDomain: profiled.filter((a) => a.isDomainJoined === false).length,
     unencrypted: profiled.filter((a) => a.isDiskEncrypted === false).length,
+    byProfileSource: countBy(profiled, (a) => SOURCE_LABELS[a.profileSource]),
+    nonCompliant: profiled.filter((a) => a.isCompliant === false).length,
+    staleDevices: profiled.filter(
+      (a) =>
+        a.lastSeenOn !== null && daysBetween(a.lastSeenOn, today) > STALE_DAYS,
+    ).length,
     warrantyExpired: live.filter(
       (a) => a.warrantyUntil !== null && a.warrantyUntil < today,
     ).length,

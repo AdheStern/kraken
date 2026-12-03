@@ -1,10 +1,18 @@
 // src/features/assets/components/it-profile-card.tsx
 // Ficha de TI de un equipo con semáforo: fuera de dominio en rojo, sin cifrar en ámbar, sin dato en gris
-// (AGENTS.md §2.12). El estado va siempre con texto además del color (DESIGN.md).
+// (AGENTS.md §2.12). Dice su fuente (Intune, Entra o manual) y cuándo se leyó. El estado va siempre con texto
+// además del color (DESIGN.md).
 import type { ReactNode } from "react";
-import type { ItProfileView } from "../types";
+import { Badge } from "@/components/ui/badge";
+import type { ItProfileView, ItSyncView } from "../types";
 
 type Tone = "ok" | "warn" | "bad" | "none";
+
+const SOURCES: Record<ItSyncView["source"], string> = {
+  INTUNE: "de Intune",
+  ENTRA: "de Entra",
+  MANUAL: "Manual",
+};
 
 const TONES: Record<Tone, string> = {
   ok: "bg-success",
@@ -15,9 +23,11 @@ const TONES: Record<Tone, string> = {
 
 export function ItProfileCard({
   profile,
+  sync,
   action,
 }: {
   profile: ItProfileView;
+  sync: ItSyncView | null;
   // Editar la ficha, solo para TI.
   action?: ReactNode;
 }) {
@@ -39,12 +49,25 @@ export function ItProfileCard({
     ["Disco", disk.text, disk.tone],
     ["Antivirus", profile.antivirus ?? "—"],
   ];
+  if (sync && sync.source !== "MANUAL") {
+    const compliant = flag(sync.isCompliant, "bad", "Sí", "No cumple");
+    rows.push(["Cumple políticas", compliant.text, compliant.tone]);
+    if (sync.lastSeenAgo) rows.push(["Última conexión", sync.lastSeenAgo]);
+  }
   return (
     <section className="kr-surface rounded-xl p-4" aria-labelledby="ficha-ti">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="ficha-ti" className="text-sm font-medium">
-          Ficha de TI
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="ficha-ti" className="text-sm font-medium">
+            Ficha de TI
+          </h2>
+          {sync && <Badge variant="outline">{SOURCES[sync.source]}</Badge>}
+          {sync?.readAgo && sync.source !== "MANUAL" && (
+            <span className="text-xs text-muted-foreground">
+              leída {sync.readAgo}
+            </span>
+          )}
+        </div>
         {action}
       </div>
       <dl className="grid gap-2.5 text-sm">

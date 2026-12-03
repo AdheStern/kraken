@@ -106,6 +106,7 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
           {asset.itProfile && (
             <ItProfileCard
               profile={asset.itProfile}
+              sync={asset.itSync}
               action={
                 canOperateAssets(user) &&
                 asset.status !== "BAJA" && (
@@ -113,6 +114,7 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
                     assetId={asset.id}
                     tag={asset.tag}
                     profile={asset.itProfile}
+                    source={asset.itSync?.source ?? "MANUAL"}
                   />
                 )
               }

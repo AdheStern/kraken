@@ -2,6 +2,8 @@
 // Ficha de un activo: datos, ficha de TI, ranuras con sus piezas y línea de tiempo (AGENTS.md §2.12).
 // REGLA: el activo pasa por scopeAssetQuery y el libro por scopeAssetMovementQuery (regla 7); el costo de compra
 // solo viaja a quien lo ve (canSeeAssetCosts, regla 12).
+import { formatDistanceToNowStrict } from "date-fns";
+import { es } from "date-fns/locale";
 import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
 import { canSeeAssetCosts } from "@/server/authz/asset-permissions";
 import type { SessionUser } from "@/server/authz/roles";
@@ -65,7 +67,21 @@ export async function getAssetDetail(
           notes: asset.notes,
         }
       : null,
+    itSync: asset.category.hasItProfile
+      ? {
+          source: asset.profileSource,
+          readAgo: ago(asset.profileReadAt),
+          isCompliant: asset.isCompliant,
+          lastSeenAgo: ago(asset.lastSeenAt),
+        }
+      : null,
     slots: toAnatomySlots(asset.category.slots, pieces),
     timeline: await loadAssetTimeline(user, asset.id),
   };
+}
+
+function ago(at: Date | null): string | null {
+  return at
+    ? formatDistanceToNowStrict(at, { locale: es, addSuffix: true })
+    : null;
 }

@@ -1,6 +1,6 @@
 // tests/integration/assets-it-profile.int.test.ts
 // Cambio de la ficha de TI (AGENTS.md §2.12): un movimiento CAMBIO_FICHA con solo lo que cambió, antes y después;
-// sin cambios no se registra nada, y una categoría sin ficha no la admite.
+// sin cambios no se registra nada, una categoría sin ficha no la admite y lo que trae Intune no se cambia a mano.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -80,6 +80,38 @@ describe("updateAssetItProfile", () => {
         where: { assetId: f.asset.id, kind: "CAMBIO_FICHA" },
       }),
     ).toBe(1);
+  });
+
+  it("rechaza cambiar a mano lo que trae Intune y acepta el resto", async () => {
+    const f = await fixture(true);
+    await db.asset.update({
+      where: { id: f.asset.id },
+      data: { profileSource: "INTUNE", isDiskEncrypted: true },
+    });
+    const current = {
+      ...BLANK,
+      operatingSystem: "Windows 10",
+      isDomainJoined: false,
+      isDiskEncrypted: true,
+    };
+    await expect(
+      db.$transaction((tx) =>
+        updateAssetItProfile(tx, f.tiId, f.asset.id, {
+          ...current,
+          isDiskEncrypted: false,
+        }),
+      ),
+    ).rejects.toMatchObject({
+      code: "VALIDATION",
+      message: expect.stringMatching(/viene de Intune/),
+    });
+    const result = await db.$transaction((tx) =>
+      updateAssetItProfile(tx, f.tiId, f.asset.id, {
+        ...current,
+        antivirus: "Defender",
+      }),
+    );
+    expect(result.changed).toBe(1);
   });
 
   it("una categoría sin ficha de TI no la admite", async () => {

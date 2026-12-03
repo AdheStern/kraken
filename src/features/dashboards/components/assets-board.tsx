@@ -1,6 +1,7 @@
 // src/features/dashboards/components/assets-board.tsx
 // Tablero de activos (AGENTS.md §2.12, §6): cifras del parque, lo que pide atención (fuera de dominio, sin cifrar,
-// garantías, recepciones y solicitudes pendientes) y conteos por tipo, ciudad y antigüedad.
+// sin cumplir políticas, sin conectarse, garantías, recepciones y solicitudes pendientes) y conteos por tipo, ciudad,
+// antigüedad y origen de la ficha de TI.
 import type { FleetSummary } from "@/domain/dashboards/asset-fleet";
 import { CountBars } from "./count-bars";
 import { KpiTile } from "./kpi-tile";
@@ -35,6 +36,16 @@ export function AssetsBoard({ board }: { board: FleetSummary }) {
           hint="Equipos con ficha de TI marcados sin cifrar."
         />
         <KpiTile
+          label="No cumplen políticas"
+          value={n(board.nonCompliant)}
+          hint="Según Intune; solo equipos enlazados."
+        />
+        <KpiTile
+          label="Sin conectarse en 30 días"
+          value={n(board.staleDevices)}
+          hint="Última conexión que reportó Intune o Entra."
+        />
+        <KpiTile
           label="Garantía vencida o por vencer"
           value={`${n(board.warrantyExpired)} · ${n(board.warrantyEndingSoon)}`}
           hint="Vencidas · vencen en los próximos 90 días."
@@ -54,7 +65,7 @@ export function AssetsBoard({ board }: { board: FleetSummary }) {
           }
         />
       </section>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         <CountBars
           title="Por tipo de equipo"
           counts={board.byCategory}
@@ -64,6 +75,11 @@ export function AssetsBoard({ board }: { board: FleetSummary }) {
         <CountBars
           title="Antigüedad desde la compra"
           counts={board.age}
+          unit={UNIT}
+        />
+        <CountBars
+          title="Origen de la ficha"
+          counts={board.byProfileSource}
           unit={UNIT}
         />
       </div>

@@ -1,6 +1,6 @@
 // src/features/assets/components/edit-it-profile-dialog.tsx
 // Edita la ficha de TI de un equipo; lo que cambie queda en su historial con el antes y el después
-// (AGENTS.md §2.12). Solo TI.
+// (AGENTS.md §2.12). Solo TI. Lo que trae Intune o Entra queda de solo lectura.
 "use client";
 
 import { LoaderCircle, Pencil } from "lucide-react";
@@ -18,15 +18,29 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { toReadOnlyProfileFields } from "@/domain/assets/device-sync/read-only-profile-fields";
 import { updateAssetItProfile } from "../actions/update-asset-it-profile";
 import type { RegisterAssetInput } from "../schemas/register-asset-schema";
-import type { ItProfileView } from "../types";
+import type { ItProfileView, ItSyncView } from "../types";
 import { ItProfileFields } from "./it-profile-fields";
 import { useAssetAction } from "./use-asset-action";
 
-type Props = { assetId: string; tag: string; profile: ItProfileView };
+type Props = {
+  assetId: string;
+  tag: string;
+  profile: ItProfileView;
+  source: ItSyncView["source"];
+};
 
-export function EditItProfileDialog({ assetId, tag, profile }: Props) {
+const SOURCE_HINT = {
+  INTUNE:
+    "Nombre, sistema, dominio y cifrado vienen de Intune; se actualizan cada noche.",
+  ENTRA: "Nombre, sistema y dominio vienen de Entra; se actualizan cada noche.",
+  MANUAL: undefined,
+};
+
+export function EditItProfileDialog({ assetId, tag, profile, source }: Props) {
+  const readOnly = toReadOnlyProfileFields(source);
   const [open, setOpen] = useState(false);
   const { run, isPending, error } = useAssetAction();
   // POR QUÉ: reutiliza los campos del alta, que viven bajo itProfile; el resto del alta no se usa aquí.
@@ -36,6 +50,7 @@ export function EditItProfileDialog({ assetId, tag, profile }: Props) {
 
   async function save(values: RegisterAssetInput) {
     const next = { ...profile, ...values.itProfile };
+    for (const key of readOnly) Object.assign(next, { [key]: profile[key] });
     if (await run(() => updateAssetItProfile({ assetId, profile: next })))
       setOpen(false);
   }
@@ -65,7 +80,11 @@ export function EditItProfileDialog({ assetId, tag, profile }: Props) {
           onSubmit={form.handleSubmit(save)}
           className="grid gap-4"
         >
-          <ItProfileFields form={form} />
+          <ItProfileFields
+            form={form}
+            readOnly={readOnly}
+            readOnlyHint={SOURCE_HINT[source]}
+          />
           <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
             Notas
             <Textarea rows={2} {...form.register("itProfile.notes")} />

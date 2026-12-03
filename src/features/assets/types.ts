@@ -58,6 +58,14 @@ export type ItProfileView = {
   notes: string | null;
 };
 
+// De dónde sale la ficha de TI (§2.12); los tiempos ya vienen como «hace 3 horas».
+export type ItSyncView = {
+  source: "MANUAL" | "INTUNE" | "ENTRA";
+  readAgo: string | null;
+  isCompliant: boolean | null;
+  lastSeenAgo: string | null;
+};
+
 export type TimelineEvent = {
   id: string;
   operationId: string;
@@ -89,6 +97,7 @@ export type AssetDetail = {
   // Solo para quien ve costos de compra (regla 12); null para el resto.
   purchaseCostUsd: string | null;
   itProfile: ItProfileView | null;
+  itSync: ItSyncView | null;
   slots: AnatomySlot[];
   timeline: TimelineEvent[];
 };

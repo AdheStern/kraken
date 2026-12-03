@@ -1,6 +1,6 @@
 // src/domain/dashboards/asset-fleet.test.ts
 // Indicadores del parque de activos (AGENTS.md §2.12, §6): sin los dados de baja, ficha de TI en riesgo solo en
-// equipos que la llevan, garantías, antigüedad y solicitudes pendientes.
+// equipos que la llevan, origen de la ficha, cumplimiento y última conexión, garantías, antigüedad y solicitudes pendientes.
 import { describe, expect, it } from "vitest";
 import { type FleetAsset, summarizeAssetFleet } from "./asset-fleet";
 
@@ -11,8 +11,11 @@ const asset = (over: Partial<FleetAsset>): FleetAsset => ({
   hasItProfile: true,
   isDomainJoined: true,
   isDiskEncrypted: true,
+  profileSource: "MANUAL",
+  isCompliant: null,
   purchasedOn: null,
   warrantyUntil: null,
+  lastSeenOn: null,
   isReceiptPending: false,
   ...over,
 });
@@ -60,6 +63,36 @@ describe("summarizeAssetFleet", () => {
     );
     expect(summary.outOfDomain).toBe(1);
     expect(summary.unencrypted).toBe(1);
+  });
+
+  it("cuenta el origen de la ficha, los que no cumplen y los sin conectarse en más de 30 días", () => {
+    const summary = summarizeAssetFleet(
+      [
+        asset({
+          profileSource: "INTUNE",
+          isCompliant: false,
+          lastSeenOn: "2026-11-02",
+        }),
+        asset({
+          profileSource: "INTUNE",
+          isCompliant: true,
+          lastSeenOn: "2026-11-03",
+        }),
+        asset({ profileSource: "ENTRA", lastSeenOn: "2026-12-02" }),
+        asset({}),
+        asset({ hasItProfile: false, isCompliant: false }),
+        asset({ status: "BAJA", profileSource: "INTUNE" }),
+      ],
+      [],
+      TODAY,
+    );
+    expect(summary.byProfileSource).toEqual([
+      { label: "Intune", count: 2 },
+      { label: "Entra", count: 1 },
+      { label: "Manual", count: 1 },
+    ]);
+    expect(summary.nonCompliant).toBe(1);
+    expect(summary.staleDevices).toBe(1);
   });
 
   it("garantías vencidas y por vencer en 90 días, antigüedad y solicitudes pendientes", () => {

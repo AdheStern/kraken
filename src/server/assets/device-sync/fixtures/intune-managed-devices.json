@@ -1,0 +1,30 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#deviceManagement/managedDevices(id,azureADDeviceId,deviceName,serialNumber,operatingSystem,osVersion,isEncrypted,complianceState,lastSyncDateTime,userPrincipalName)",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$skiptoken=abc",
+  "value": [
+    {
+      "id": "6f1c1d2e-0000-4000-8000-000000000001",
+      "azureADDeviceId": "a1b2c3d4-0000-4000-8000-0000000000e1",
+      "deviceName": "LPZ-LT-0042",
+      "serialNumber": "5CG1234XYZ ",
+      "operatingSystem": "Windows",
+      "osVersion": "10.0.22631.4460",
+      "isEncrypted": true,
+      "complianceState": "compliant",
+      "lastSyncDateTime": "2026-12-02T14:05:11Z",
+      "userPrincipalName": "Ana.Perez@dima.com.bo"
+    },
+    {
+      "id": "6f1c1d2e-0000-4000-8000-000000000002",
+      "azureADDeviceId": "00000000-0000-0000-0000-000000000000",
+      "deviceName": "",
+      "serialNumber": "",
+      "operatingSystem": "Windows",
+      "osVersion": "10.0.19045.5131",
+      "isEncrypted": false,
+      "complianceState": "unknown",
+      "lastSyncDateTime": "0001-01-01T00:00:00Z",
+      "userPrincipalName": ""
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+// src/server/assets/device-sync/sync-devices.ts
+// Una pasada del job assets.sync-devices (AGENTS.md §2.12, §7 jobs): lee Intune y Entra, enlaza con matchDevices,
+// actualiza la ficha de cada activo enlazado, reemplaza la lista de sin enlazar y deja la pasada registrada.
+
+import type { UnlinkedDeviceResult } from "@/domain/assets/device-sync/device-sync-types";
+import { matchDevices } from "@/domain/assets/device-sync/match-devices";
+import type { Clock } from "@/domain/clock";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { log } from "@/server/log";
+import { applyDeviceLink } from "./apply-device-link";
+import type { DeviceDirectory } from "./device-directory";
+
+export type SyncDevicesResult = {
+  linked: number;
+  updated: number;
+  unlinked: number;
+  failed: number;
+};
+
+const JOB = "assets.sync-devices";
+
+export async function syncDevices(
+  db: PrismaClient,
+  directory: DeviceDirectory,
+  clock: Clock,
+): Promise<SyncDevicesResult> {
+  const run = await db.deviceSync.create({ data: { startedAt: clock.now() } });
+  try {
+    const result = await runPass(db, directory, clock.now());
+    await db.deviceSync.update({
+      where: { id: run.id },
+      data: {
+        finishedAt: clock.now(),
+        linked: result.linked,
+        updated: result.updated,
+        unlinked: result.unlinked,
+        error:
+          result.failed > 0
+            ? `${result.failed} equipos no se pudieron actualizar.`
+            : null,
+      },
+    });
+    return result;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log("error", "la sincronización de equipos falló", {
+      job: JOB,
+      error: message,
+    });
+    await db.deviceSync.update({
+      where: { id: run.id },
+      data: { finishedAt: clock.now(), error: message.slice(0, 1000) },
+    });
+    throw error;
+  }
+}
+
+async function runPass(
+  db: PrismaClient,
+  directory: DeviceDirectory,
+  now: Date,
+): Promise<SyncDevicesResult> {
+  const [intune, entra] = await Promise.all([
+    directory.listIntuneDevices(),
+    directory.listEntraDevices(),
+  ]);
+  const assets = await db.asset.findMany({
+    where: { status: { not: "BAJA" }, category: { hasItProfile: true } },
+    select: {
+      id: true,
+      serial: true,
+      hostname: true,
+      intuneDeviceId: true,
+      entraDeviceId: true,
+    },
+  });
+  const match = matchDevices(assets, intune, entra, now);
+  let updated = 0;
+  let failed = 0;
+  // POR QUÉ: una transacción por equipo; si uno falla (p. ej. su id de Entra ya está en otro activo), los demás
+  // se actualizan igual y el error queda en el registro y en la pasada.
+  for (const link of match.links) {
+    try {
+      if (await applyDeviceLink(db, link, now)) updated++;
+    } catch (error) {
+      failed++;
+      log("error", "no se pudo actualizar un equipo", {
+        job: JOB,
+        assetId: link.assetId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  await replaceUnlinked(db, match.unlinked, now);
+  return {
+    linked: match.links.length - failed,
+    updated,
+    unlinked: match.unlinked.length,
+    failed,
+  };
+}
+
+async function replaceUnlinked(
+  db: PrismaClient,
+  unlinked: readonly UnlinkedDeviceResult[],
+  now: Date,
+) {
+  await db.$transaction(async (tx) => {
+    await tx.unlinkedDevice.deleteMany({});
+    await tx.unlinkedDevice.createMany({
+      data: unlinked.map(({ device, reason }) => ({
+        source: device.source,
+        externalId: device.id,
+        deviceName: device.name,
+        serial: device.serial,
+        operatingSystem: device.operatingSystem,
+        osVersion: device.osVersion,
+        primaryUser: device.primaryUser,
+        lastSeenAt: device.lastSeenAt ? new Date(device.lastSeenAt) : null,
+        reason,
+        seenAt: now,
+      })),
+      skipDuplicates: true,
+    });
+  });
+}

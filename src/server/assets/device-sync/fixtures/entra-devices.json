@@ -1,0 +1,23 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#devices(id,deviceId,displayName,operatingSystem,operatingSystemVersion,trustType,approximateLastSignInDateTime)",
+  "value": [
+    {
+      "id": "9e8d7c6b-0000-4000-8000-0000000000f1",
+      "deviceId": "a1b2c3d4-0000-4000-8000-0000000000e1",
+      "displayName": "LPZ-LT-0042",
+      "operatingSystem": "Windows",
+      "operatingSystemVersion": "10.0.22631.4460",
+      "trustType": "ServerAd",
+      "approximateLastSignInDateTime": "2026-12-02T13:59:40Z"
+    },
+    {
+      "id": "9e8d7c6b-0000-4000-8000-0000000000f2",
+      "deviceId": "a1b2c3d4-0000-4000-8000-0000000000e2",
+      "displayName": "iPhone de Ana",
+      "operatingSystem": "iOS",
+      "operatingSystemVersion": "18.1",
+      "trustType": "Workplace",
+      "approximateLastSignInDateTime": null
+    }
+  ]
+}

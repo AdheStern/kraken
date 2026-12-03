@@ -1,0 +1,117 @@
+// src/server/assets/device-sync/graph-device-mapping.ts
+// Convierte las respuestas de Graph (managedDevices de Intune y devices de Entra) en DirectoryDevice (AGENTS.md
+// §2.12). Pura: el adaptador solo pide las páginas y las pasa por aquí.
+import { z } from "zod";
+import type {
+  DirectoryDevice,
+  JoinType,
+} from "@/domain/assets/device-sync/device-sync-types";
+
+const text = z.string().nullish();
+
+const intuneSchema = z.object({
+  id: z.string(),
+  azureADDeviceId: text,
+  deviceName: text,
+  serialNumber: text,
+  operatingSystem: text,
+  osVersion: text,
+  isEncrypted: z.boolean().nullish(),
+  complianceState: text,
+  lastSyncDateTime: text,
+  userPrincipalName: text,
+});
+
+const entraSchema = z.object({
+  deviceId: z.string(),
+  displayName: text,
+  operatingSystem: text,
+  operatingSystemVersion: text,
+  trustType: text,
+  approximateLastSignInDateTime: text,
+});
+
+const pageSchema = z.object({
+  value: z.array(z.unknown()),
+  "@odata.nextLink": z.string().nullish(),
+});
+
+const TRUST_TYPES: Record<string, JoinType> = {
+  serverad: "HIBRIDO",
+  azuread: "ENTRA",
+  workplace: "REGISTRADO",
+};
+const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
+
+export type GraphPage = { items: unknown[]; nextLink: string | null };
+
+export function parseGraphPage(body: unknown): GraphPage {
+  const page = pageSchema.parse(body);
+  return { items: page.value, nextLink: page["@odata.nextLink"] ?? null };
+}
+
+// TRAMPA: el `id` de un objeto de Entra no es su `deviceId`; Intune guarda el `deviceId` en azureADDeviceId. Por
+// eso el id de Entra es siempre el `deviceId`, aquí y en entraDeviceId de Intune: así matchDevices reconoce el
+// objeto de Entra de un equipo que ya está en Intune y no lo cuenta dos veces.
+export function toEntraDevice(raw: unknown): DirectoryDevice {
+  const d = entraSchema.parse(raw);
+  return {
+    source: "ENTRA",
+    id: d.deviceId,
+    entraDeviceId: null,
+    name: clean(d.displayName),
+    serial: null,
+    operatingSystem: clean(d.operatingSystem),
+    osVersion: clean(d.operatingSystemVersion),
+    joinType: TRUST_TYPES[(d.trustType ?? "").toLowerCase()] ?? null,
+    isEncrypted: null,
+    isCompliant: null,
+    lastSeenAt: toInstant(d.approximateLastSignInDateTime),
+    primaryUser: null,
+  };
+}
+
+// TRAMPA: joinType de managedDevice solo existe en Graph beta; en v1.0 se toma del objeto de Entra con el mismo
+// deviceId (`joinByEntraId`), y sin él queda null (la ficha conserva lo que tenía).
+export function toIntuneDevice(
+  raw: unknown,
+  joinByEntraId: ReadonlyMap<string, JoinType | null>,
+): DirectoryDevice {
+  const d = intuneSchema.parse(raw);
+  const entraDeviceId =
+    d.azureADDeviceId && d.azureADDeviceId !== EMPTY_GUID
+      ? d.azureADDeviceId
+      : null;
+  return {
+    source: "INTUNE",
+    id: d.id,
+    entraDeviceId,
+    name: clean(d.deviceName),
+    serial: clean(d.serialNumber),
+    operatingSystem: clean(d.operatingSystem),
+    osVersion: clean(d.osVersion),
+    joinType: entraDeviceId ? (joinByEntraId.get(entraDeviceId) ?? null) : null,
+    isEncrypted: d.isEncrypted ?? null,
+    isCompliant: toCompliance(d.complianceState),
+    lastSeenAt: toInstant(d.lastSyncDateTime),
+    primaryUser: clean(d.userPrincipalName),
+  };
+}
+
+// POR QUÉ: en período de gracia el equipo ya incumple; «unknown», «error» o «conflict» no dicen nada.
+function toCompliance(state: string | null | undefined): boolean | null {
+  if (state === "compliant") return true;
+  if (state === "noncompliant" || state === "inGracePeriod") return false;
+  return null;
+}
+
+// TRAMPA: Intune pone 0001-01-01 a un equipo que nunca sincronizó.
+function toInstant(value: string | null | undefined): string | null {
+  if (!value || value.startsWith("0001-")) return null;
+  return Number.isNaN(Date.parse(value)) ? null : value;
+}
+
+function clean(value: string | null | undefined): string | null {
+  const trimmed = (value ?? "").trim();
+  return trimmed || null;
+}

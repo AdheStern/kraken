@@ -17,6 +17,7 @@ import {
   scopeAssetHoldingQuery,
   scopeAssetMovementQuery,
   scopeAssetQuery,
+  scopeAssetRequestQuery,
 } from "@/server/authz/scope-asset-query";
 
 function user(...roles: [RoleCode, string?][]): SessionUser {
@@ -162,5 +163,30 @@ describe("§2.12 Activos: quién decide", () => {
         requestedById: "ti",
       }),
     ).toBe(false);
+  });
+});
+
+describe("§2.12 Activos: qué solicitudes ve cada rol", () => {
+  it("TI, Administración y gerencia ven todas", () => {
+    expect(scopeAssetRequestQuery(user(["TI_ACTIVOS"]))).toEqual({});
+  });
+
+  it("el ingeniero ve las que pidió o son para él; el gerente, además las de su área", () => {
+    expect(scopeAssetRequestQuery(user(["INGENIERO"]))).toEqual({
+      OR: [{ requesterId: "yo" }, { beneficiary: { userId: "yo" } }],
+    });
+    expect(scopeAssetRequestQuery(user(["GERENTE_AREA", "net"]))).toEqual({
+      OR: [
+        { requesterId: "yo" },
+        {
+          beneficiary: {
+            OR: [
+              { userId: "yo" },
+              { roles: { some: { areaId: { in: ["net"] } } } },
+            ],
+          },
+        },
+      ],
+    });
   });
 });

@@ -48,3 +48,9 @@ CREATE TRIGGER operacion_inmutable BEFORE UPDATE OR DELETE ON activos.operacion
 
 -- (etiqueta DIMA-nnnnn, decisión 2026-12-03) correlativo único: una sola fila.
 ALTER TABLE activos.correlativo_etiqueta ADD CONSTRAINT correlativo_etiqueta_unica_ck CHECK (id = 1);
+
+-- (solicitudes, §2.12) decidida con su decisor y fecha; atendida con su operación; reemplazo o devolución con equipo.
+ALTER TABLE activos.solicitud
+  ADD CONSTRAINT solicitud_decision_ck CHECK ((decidido_por_id IS NULL) = (decidido_en IS NULL)),
+  ADD CONSTRAINT solicitud_atendida_ck CHECK ((estado = 'ATENDIDA') = (operacion_id IS NOT NULL)),
+  ADD CONSTRAINT solicitud_equipo_ck CHECK (tipo = 'NUEVO' OR activo_id IS NOT NULL);

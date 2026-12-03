@@ -43,3 +43,28 @@ export function canTransitionComponent(
 ): boolean {
   return COMPONENT_TRANSITIONS[from].includes(to);
 }
+
+export type AssetRequestStatus =
+  | "PENDIENTE"
+  | "APROBADA"
+  | "RECHAZADA"
+  | "RETIRADA"
+  | "ATENDIDA";
+
+// REGLA: TI rechaza con motivo una aprobada que no puede atender; RECHAZADA, RETIRADA y ATENDIDA son terminales (§8).
+const REQUEST_TRANSITIONS: Readonly<
+  Record<AssetRequestStatus, readonly AssetRequestStatus[]>
+> = {
+  PENDIENTE: ["APROBADA", "RECHAZADA", "RETIRADA"],
+  APROBADA: ["ATENDIDA", "RECHAZADA"],
+  RECHAZADA: [],
+  RETIRADA: [],
+  ATENDIDA: [],
+};
+
+export function canTransitionAssetRequest(
+  from: AssetRequestStatus,
+  to: AssetRequestStatus,
+): boolean {
+  return REQUEST_TRANSITIONS[from].includes(to);
+}

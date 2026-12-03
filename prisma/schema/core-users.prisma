@@ -63,6 +63,9 @@ model UserProfile {
   assetOperations         AssetOperation[]         @relation("AssetOperationActor")
   assetMovesFrom          AssetMovement[]          @relation("MovementFromCustodian")
   assetMovesTo            AssetMovement[]          @relation("MovementToCustodian")
+  assetRequestsMade       AssetRequest[]           @relation("AssetRequestRequester")
+  assetRequestsFor        AssetRequest[]           @relation("AssetRequestBeneficiary")
+  assetRequestsDecided    AssetRequest[]           @relation("AssetRequestDecider")
 
   @@map("usuario_perfil")
   @@schema("core")

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canTransitionAsset,
+  canTransitionAssetRequest,
   canTransitionComponent,
 } from "./asset-state-machine";
 import { buildTrajectory, type Place } from "./build-trajectory";
@@ -82,5 +83,15 @@ describe("pieceTypeRank", () => {
     expect(
       [...codes].sort((a, b) => pieceTypeRank(a) - pieceTypeRank(b)),
     ).toEqual(["CPU", "RAM", "DISCO", "GPU", "BATERIA", "CARGADOR", "OTRO"]);
+  });
+});
+
+describe("solicitud de activo", () => {
+  it("se decide pendiente, TI atiende o rechaza la aprobada y lo cerrado no vuelve", () => {
+    expect(canTransitionAssetRequest("PENDIENTE", "APROBADA")).toBe(true);
+    expect(canTransitionAssetRequest("PENDIENTE", "ATENDIDA")).toBe(false);
+    expect(canTransitionAssetRequest("APROBADA", "RECHAZADA")).toBe(true);
+    expect(canTransitionAssetRequest("APROBADA", "RETIRADA")).toBe(false);
+    expect(canTransitionAssetRequest("ATENDIDA", "APROBADA")).toBe(false);
   });
 });

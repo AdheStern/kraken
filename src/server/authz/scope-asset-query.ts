@@ -58,3 +58,15 @@ export function scopeAssetMovementQuery(
     ],
   };
 }
+
+// REGLA: cada quien ve las que pidió o las que son para él; el gerente, las de las personas de sus áreas; quienes
+// ven todos los activos, todas (§2.12).
+export function scopeAssetRequestQuery(
+  user: SessionUser,
+): Prisma.AssetRequestWhereInput {
+  if (canSeeAllAssets(user)) return {};
+  const people = scopeAssetCustodianQuery(user);
+  return {
+    OR: [{ requesterId: user.id }, { beneficiary: people }],
+  };
+}

@@ -116,6 +116,7 @@ model AssetCategory {
   isActive     Boolean       @default(true) @map("activo")
 
   slots    AssetCategorySlot[]
+  requests AssetRequest[]
   assets   Asset[]
   holdings AssetHolding[]
   moves    AssetMovement[]
@@ -182,6 +183,7 @@ model Asset {
   warehouse  AssetWarehouse?  @relation(fields: [warehouseId], references: [id])
   custodian  UserProfile?     @relation("AssetCustodian", fields: [custodianId], references: [userId])
   components AssetComponent[]
+  requests   AssetRequest[]
   moves      AssetMovement[]  @relation("MovementAsset")
   movesFrom  AssetMovement[]  @relation("MovementFromAsset")
   movesTo    AssetMovement[]  @relation("MovementToAsset")
@@ -242,6 +244,7 @@ model AssetOperation {
   createdAt DateTime           @default(now()) @map("creado_en") @db.Timestamptz
 
   actor     UserProfile     @relation("AssetOperationActor", fields: [actorId], references: [userId])
+  request   AssetRequest?
   movements AssetMovement[]
 
   @@map("operacion")
@@ -283,5 +286,56 @@ model AssetMovement {
   @@index([assetId, createdAt])
   @@index([componentId, createdAt])
   @@map("movimiento")
+  @@schema("activos")
+}
+
+enum AssetRequestKind {
+  NUEVO
+  REEMPLAZO
+  DEVOLUCION
+
+  @@schema("activos")
+}
+
+enum AssetRequestStatus {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  RETIRADA
+  ATENDIDA
+
+  @@schema("activos")
+}
+
+// Solicitud de un equipo (AGENTS.md §2.12): la decide el gerente de un área del beneficiario o el GG y la atiende TI
+// con una operación de asignación o devolución, enlazada en la misma transacción.
+model AssetRequest {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  number          Int                @unique @default(autoincrement()) @map("numero")
+  kind            AssetRequestKind   @map("tipo")
+  status          AssetRequestStatus @default(PENDIENTE) @map("estado")
+  requesterId     String             @map("solicitante_id")
+  beneficiaryId   String             @map("beneficiario_id")
+  categoryId      String?            @map("categoria_id") @db.Uuid
+  // El equipo a reemplazar o devolver; un pedido de equipo nuevo no lo lleva.
+  assetId         String?            @map("activo_id") @db.Uuid
+  reason          String             @map("motivo")
+  decidedById     String?            @map("decidido_por_id")
+  decidedAt       DateTime?          @map("decidido_en") @db.Timestamptz
+  decisionComment String?            @map("comentario_decision")
+  operationId     String?            @unique @map("operacion_id") @db.Uuid
+  fulfilledAt     DateTime?          @map("atendida_en") @db.Timestamptz
+  createdAt       DateTime           @default(now()) @map("creado_en") @db.Timestamptz
+
+  requester   UserProfile     @relation("AssetRequestRequester", fields: [requesterId], references: [userId])
+  beneficiary UserProfile     @relation("AssetRequestBeneficiary", fields: [beneficiaryId], references: [userId])
+  decidedBy   UserProfile?    @relation("AssetRequestDecider", fields: [decidedById], references: [userId])
+  category    AssetCategory?  @relation(fields: [categoryId], references: [id])
+  asset       Asset?          @relation(fields: [assetId], references: [id])
+  operation   AssetOperation? @relation(fields: [operationId], references: [id])
+
+  @@index([status])
+  @@index([beneficiaryId])
+  @@map("solicitud")
   @@schema("activos")
 }

@@ -17,8 +17,8 @@ const B: WorkshopLocation = { kind: "ASSET", id: "B" };
 const LP: WorkshopLocation = { kind: "WAREHOUSE", id: "LP" };
 
 const ASSETS = [
-  { id: "A", tag: "ACT-LP-00001", isDisposed: false, slots: LAPTOP_SLOTS },
-  { id: "B", tag: "ACT-LP-00002", isDisposed: false, slots: LAPTOP_SLOTS },
+  { id: "A", tag: "DIMA-00001", isDisposed: false, slots: LAPTOP_SLOTS },
+  { id: "B", tag: "DIMA-00002", isDisposed: false, slots: LAPTOP_SLOTS },
 ];
 
 type Piece = WorkshopComponent & {
@@ -113,7 +113,7 @@ describe("ACTIVOS-01", () => {
     });
     expect(result).toEqual({
       ok: false,
-      errors: ["ACT-LP-00002: ranura RAM excedida (3 de 2)."],
+      errors: ["DIMA-00002: ranura RAM excedida (3 de 2)."],
     });
   });
 

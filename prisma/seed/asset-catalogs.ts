@@ -30,7 +30,9 @@ const COMPONENT_TYPES = [
   { code: "CPU", name: "Procesador", hasCapacity: false },
   { code: "RAM", name: "Memoria RAM", hasCapacity: true },
   { code: "DISCO", name: "Disco", hasCapacity: true },
+  { code: "GPU", name: "Tarjeta de video", hasCapacity: false },
   { code: "BATERIA", name: "Batería", hasCapacity: false },
+  { code: "CARGADOR", name: "Cargador", hasCapacity: false },
 ] as const;
 
 type CategorySeed = {
@@ -40,19 +42,20 @@ type CategorySeed = {
   slots: Record<string, number>;
 };
 
-// [CONFIRMAR] ranuras de ejemplo; TI las ajusta por categoría en el catálogo.
+// REGLA: la ranura es el máximo de piezas del tipo de equipo, no lo de cada modelo (decisión 2026-12-03); TI las
+// ajusta en el catálogo.
 const CATEGORIES: readonly CategorySeed[] = [
   {
     name: "Laptop",
     tracking: "UNIDAD",
     hasItProfile: true,
-    slots: { CPU: 1, RAM: 2, DISCO: 2, BATERIA: 1 },
+    slots: { CPU: 1, RAM: 2, DISCO: 2, BATERIA: 1, CARGADOR: 1 },
   },
   {
     name: "Desktop",
     tracking: "UNIDAD",
     hasItProfile: true,
-    slots: { CPU: 1, RAM: 4, DISCO: 4 },
+    slots: { CPU: 1, RAM: 4, DISCO: 4, GPU: 1 },
   },
   { name: "Monitor", tracking: "UNIDAD", hasItProfile: false, slots: {} },
   { name: "Teléfono", tracking: "UNIDAD", hasItProfile: true, slots: {} },

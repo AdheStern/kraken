@@ -3,28 +3,14 @@
 // teclado). Si ya cambió de lugar, se marca como movida (AGENTS.md §2.12).
 "use client";
 
-import {
-  BatteryFull,
-  Cpu,
-  HardDrive,
-  type LucideIcon,
-  MemoryStick,
-  Puzzle,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { pieceIcon } from "../piece-icons";
 import type { Placed } from "./use-workshop-board";
-
-const ICONS: Record<string, LucideIcon> = {
-  CPU: Cpu,
-  RAM: MemoryStick,
-  DISCO: HardDrive,
-  BATERIA: BatteryFull,
-};
 
 type Props = { piece: Placed; isSelected: boolean; onSelect: () => void };
 
 export function PieceChip({ piece, isSelected, onSelect }: Props) {
-  const Icon = ICONS[piece.typeCode] ?? Puzzle;
+  const Icon = pieceIcon(piece.typeCode);
   const moved =
     piece.home.id !== piece.at.id || piece.home.kind !== piece.at.kind;
   return (

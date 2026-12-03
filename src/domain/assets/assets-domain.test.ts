@@ -77,10 +77,10 @@ describe("buildTrajectory", () => {
 });
 
 describe("pieceTypeRank", () => {
-  it("ordena procesador, RAM, disco, batería y deja al final lo desconocido", () => {
-    const codes = ["GPU", "BATERIA", "DISCO", "CPU", "RAM"];
+  it("ordena procesador, RAM, disco, video, batería, cargador y deja al final lo desconocido", () => {
+    const codes = ["OTRO", "CARGADOR", "GPU", "BATERIA", "DISCO", "CPU", "RAM"];
     expect(
       [...codes].sort((a, b) => pieceTypeRank(a) - pieceTypeRank(b)),
-    ).toEqual(["CPU", "RAM", "DISCO", "BATERIA", "GPU"]);
+    ).toEqual(["CPU", "RAM", "DISCO", "GPU", "BATERIA", "CARGADOR", "OTRO"]);
   });
 });

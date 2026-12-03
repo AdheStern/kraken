@@ -2,23 +2,10 @@
 // Anatomía de un equipo: el chasis con cada ranura de su categoría como una casilla, ocupada por su pieza o
 // libre (AGENTS.md §2.12). Se lee de un vistazo qué procesador, cuánta RAM y qué discos lleva; cada pieza
 // abre su recorrido.
-import {
-  BatteryFull,
-  Cpu,
-  HardDrive,
-  type LucideIcon,
-  MemoryStick,
-  Puzzle,
-} from "lucide-react";
+
 import Link from "next/link";
 import type { AnatomySlot } from "../types";
-
-const ICONS: Record<string, LucideIcon> = {
-  CPU: Cpu,
-  RAM: MemoryStick,
-  DISCO: HardDrive,
-  BATERIA: BatteryFull,
-};
+import { pieceIcon } from "./piece-icons";
 
 type Props = {
   tag: string;
@@ -65,7 +52,7 @@ export function AssetAnatomy({
 }
 
 function SlotTile({ slot }: { slot: AnatomySlot }) {
-  const Icon = ICONS[slot.typeCode] ?? Puzzle;
+  const Icon = pieceIcon(slot.typeCode);
   if (!slot.piece)
     return (
       <li className="flex items-center gap-2 rounded-lg border border-dashed border-foreground/20 px-3 py-2.5 text-muted-foreground">

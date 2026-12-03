@@ -45,3 +45,6 @@ CREATE TRIGGER movimiento_inmutable BEFORE UPDATE OR DELETE ON activos.movimient
   FOR EACH ROW EXECUTE FUNCTION activos.movimiento_inmutable();
 CREATE TRIGGER operacion_inmutable BEFORE UPDATE OR DELETE ON activos.operacion
   FOR EACH ROW EXECUTE FUNCTION activos.movimiento_inmutable();
+
+-- (etiqueta DIMA-nnnnn, decisión 2026-12-03) correlativo único: una sola fila.
+ALTER TABLE activos.correlativo_etiqueta ADD CONSTRAINT correlativo_etiqueta_unica_ck CHECK (id = 1);

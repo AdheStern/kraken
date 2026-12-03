@@ -87,6 +87,8 @@ model AssetWarehouse {
   @@schema("activos")
 }
 
+// POR QUÉ: sin uso desde la etiqueta DIMA-nnnnn (decisión 2026-12-03); queda para la versión anterior durante el
+// despliegue y se borra en la migración siguiente.
 model AssetCounter {
   cityId     String @id @map("ciudad_id") @db.Uuid
   lastNumber Int    @default(0) @map("ultimo_numero")
@@ -94,6 +96,15 @@ model AssetCounter {
   city City @relation(fields: [cityId], references: [id])
 
   @@map("numerador")
+  @@schema("activos")
+}
+
+// Correlativo único de la etiqueta DIMA-nnnnn (decisión 2026-12-03): una sola fila (id = 1, CHECK).
+model AssetTagCounter {
+  id         Int @id @default(1)
+  lastNumber Int @default(0) @map("ultimo_numero")
+
+  @@map("correlativo_etiqueta")
   @@schema("activos")
 }
 

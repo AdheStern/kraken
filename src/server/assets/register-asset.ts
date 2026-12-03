@@ -52,7 +52,7 @@ export async function registerAsset(
       "La ciudad no tiene un almacén general de activos activo.",
     );
   await checkPieces(tx, category, data.components);
-  const tag = await allocateAssetTag(tx, warehouse.city);
+  const tag = await allocateAssetTag(tx);
   const profile = category.hasItProfile ? (data.itProfile ?? {}) : {};
   const asset = await tx.asset.create({
     data: {

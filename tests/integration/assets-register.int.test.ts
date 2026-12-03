@@ -1,5 +1,5 @@
 // tests/integration/assets-register.int.test.ts
-// Alta de un activo (AGENTS.md §2.12): etiqueta correlativa por ciudad, almacén general de su ciudad, piezas
+// Alta de un activo (AGENTS.md §2.12): etiqueta DIMA-nnnnn correlativa, almacén general de su ciudad, piezas
 // instaladas dentro de las ranuras, ficha de TI solo si la categoría la lleva y una operación ALTA en el libro.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
@@ -59,15 +59,15 @@ const register = (f: Fixture, data: NewAsset) =>
   db.$transaction((tx) => registerAsset(tx, f.actorId, data));
 
 describe("registerAsset", () => {
-  it("numera por ciudad y deja el equipo con sus piezas en el almacén general", async () => {
+  it("numera en orden y deja el equipo con sus piezas en el almacén general", async () => {
     const f = await fixture();
     const first = await register(
       f,
       asset(f, { components: [ramPiece(f, 8), ramPiece(f, 8)] }),
     );
     const second = await register(f, asset(f));
-    expect(first.tag).toBe(`ACT-${f.city.code}-00001`);
-    expect(second.tag).toBe(`ACT-${f.city.code}-00002`);
+    expect(first.tag).toMatch(/^DIMA-\d{5}$/);
+    expect(Number(second.tag.slice(5))).toBe(Number(first.tag.slice(5)) + 1);
 
     const saved = await db.asset.findUniqueOrThrow({
       where: { id: first.id },

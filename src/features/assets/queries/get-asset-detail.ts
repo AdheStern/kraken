@@ -1,0 +1,67 @@
+// src/features/assets/queries/get-asset-detail.ts
+// Ficha de un activo: datos, ficha de TI, ranuras con sus piezas y línea de tiempo (AGENTS.md §2.12).
+// REGLA: el activo pasa por scopeAssetQuery y el libro por scopeAssetMovementQuery (regla 7); el costo de compra
+// solo viaja a quien lo ve (canSeeAssetCosts, regla 12).
+import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
+import { canSeeAssetCosts } from "@/server/authz/asset-permissions";
+import type { SessionUser } from "@/server/authz/roles";
+import { scopeAssetQuery } from "@/server/authz/scope-asset-query";
+import { prisma } from "@/server/db";
+import type { AssetDetail } from "../types";
+import { loadAssetTimeline } from "./load-asset-timeline";
+import { toAnatomySlots } from "./to-anatomy-slots";
+
+export async function getAssetDetail(
+  user: SessionUser,
+  id: string,
+): Promise<AssetDetail | null> {
+  const asset = await prisma.asset.findFirst({
+    where: { AND: [scopeAssetQuery(user), { id }] },
+    include: {
+      category: {
+        include: { slots: { include: { componentType: true } } },
+      },
+      warehouse: { select: { name: true } },
+      custodian: { select: { user: { select: { name: true } } } },
+      components: { include: { componentType: true } },
+    },
+  });
+  if (!asset) return null;
+  const pieces = asset.components.map((c) => ({
+    id: c.id,
+    typeCode: c.componentType.code,
+    typeName: c.componentType.name,
+    model: c.model,
+    capacityGb: c.capacityGb,
+    serial: c.serial,
+  }));
+  return {
+    id: asset.id,
+    tag: asset.tag,
+    categoryName: asset.category.name,
+    description: [asset.brand, asset.model].filter(Boolean).join(" "),
+    serial: asset.serial,
+    status: asset.status,
+    placeLabel: asset.custodian?.user.name ?? asset.warehouse?.name ?? "—",
+    isAssigned: asset.custodianId !== null,
+    configuration: toConfigurationSummary(pieces),
+    purchasedOn: asset.purchasedOn?.toISOString().slice(0, 10) ?? null,
+    warrantyUntil: asset.warrantyUntil?.toISOString().slice(0, 10) ?? null,
+    purchaseCostUsd: canSeeAssetCosts(user)
+      ? (asset.purchaseCostUsd?.toFixed(2) ?? null)
+      : null,
+    itProfile: asset.category.hasItProfile
+      ? {
+          hostname: asset.hostname,
+          operatingSystem: asset.operatingSystem,
+          osVersion: asset.osVersion,
+          isDomainJoined: asset.isDomainJoined,
+          domain: asset.domain,
+          isDiskEncrypted: asset.isDiskEncrypted,
+          antivirus: asset.antivirus,
+        }
+      : null,
+    slots: toAnatomySlots(asset.category.slots, pieces),
+    timeline: await loadAssetTimeline(user, asset.id),
+  };
+}

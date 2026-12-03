@@ -39,3 +39,50 @@ export type AssetFormOptions = {
   // Ciudades con almacén general de activos activo.
   cities: { id: string; label: string }[];
 };
+
+export type AnatomySlot = {
+  key: string;
+  typeCode: string;
+  typeName: string;
+  piece: { id: string; label: string; serial: string | null } | null;
+};
+
+export type ItProfileView = {
+  hostname: string | null;
+  operatingSystem: string | null;
+  osVersion: string | null;
+  isDomainJoined: boolean | null;
+  domain: string | null;
+  isDiskEncrypted: boolean | null;
+  antivirus: string | null;
+};
+
+export type TimelineEvent = {
+  id: string;
+  at: string;
+  kind: string;
+  componentId: string | null;
+  title: string;
+  detail: string | null;
+  actorName: string;
+  reason: string | null;
+};
+
+export type AssetDetail = {
+  id: string;
+  tag: string;
+  categoryName: string;
+  description: string;
+  serial: string | null;
+  status: AssetStatusLabel;
+  placeLabel: string;
+  isAssigned: boolean;
+  configuration: string;
+  purchasedOn: string | null;
+  warrantyUntil: string | null;
+  // Solo para quien ve costos de compra (regla 12); null para el resto.
+  purchaseCostUsd: string | null;
+  itProfile: ItProfileView | null;
+  slots: AnatomySlot[];
+  timeline: TimelineEvent[];
+};

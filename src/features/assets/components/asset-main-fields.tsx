@@ -5,6 +5,7 @@
 
 import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
 import { FormField } from "@/components/forms/form-field";
+import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { OptionSelect } from "@/components/ui/option-select";
@@ -98,7 +99,20 @@ export function AssetMainFields({ form, options }: Props) {
       )}
       {text("brand", "Marca", "Dell")}
       {text("model", "Modelo", "Latitude 5440")}
-      {text("serial", "Serial del fabricante", "5CG1234XYZ")}
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          {text("serial", "Serial del fabricante", "5CG1234XYZ")}
+        </div>
+        <CameraScanDialog
+          once
+          label="Leer el serial con la cámara"
+          triggerClassName="h-9 px-3"
+          onScan={(value) => {
+            form.setValue("serial", value.trim(), { shouldDirty: true });
+            return { ok: true, message: `Serial leído: ${value}` };
+          }}
+        />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {date("purchasedOn", "Fecha de compra")}
         {date("warrantyUntil", "Garantía hasta")}

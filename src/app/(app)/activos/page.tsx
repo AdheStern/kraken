@@ -11,6 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetList } from "@/features/assets/components/asset-list";
+import { AssetScanSearch } from "@/features/assets/components/asset-scan-search";
 import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { listAssets } from "@/features/assets/queries/list-assets";
 import {
@@ -68,22 +69,25 @@ async function Assets({
         seesAll={canSeeAllAssets(user)}
         canOperate={canOperate}
       />
-      <search className="relative w-full max-w-md">
-        <form action="/activos">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            name="q"
-            type="search"
-            defaultValue={search}
-            placeholder="Etiqueta, serial, equipo o persona"
-            aria-label="Buscar activos"
-            className="h-9 pl-9"
-          />
-        </form>
-      </search>
+      <div className="flex w-full max-w-md items-center gap-2">
+        <search className="relative flex-1">
+          <form action="/activos">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              name="q"
+              type="search"
+              defaultValue={search}
+              placeholder="Etiqueta, serial, equipo o persona"
+              aria-label="Buscar activos"
+              className="h-9 pl-9"
+            />
+          </form>
+        </search>
+        <AssetScanSearch />
+      </div>
       <AssetList
         assets={await listAssets(user, search)}
         search={search}

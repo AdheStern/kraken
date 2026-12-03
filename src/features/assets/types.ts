@@ -142,3 +142,17 @@ export type ComponentTrajectory = {
   serial: string | null;
   segments: TrajectorySegmentView[];
 };
+
+export type HoldingRow = {
+  id: string;
+  categoryName: string;
+  placeName: string;
+  isPerson: boolean;
+  quantity: number;
+};
+
+export type AccessoryOptions = {
+  categories: { id: string; label: string }[];
+  warehouses: { id: string; label: string }[];
+  people: AssignmentOptions["people"];
+};

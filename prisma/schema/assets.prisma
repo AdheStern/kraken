@@ -37,6 +37,31 @@ enum ComponentStatus {
   @@schema("activos")
 }
 
+enum ItProfileSource {
+  MANUAL
+  INTUNE
+  ENTRA
+
+  @@map("fuente_ficha")
+  @@schema("activos")
+}
+
+enum DeviceSource {
+  INTUNE
+  ENTRA
+
+  @@map("fuente_dispositivo")
+  @@schema("activos")
+}
+
+enum UnlinkedReason {
+  SIN_COINCIDENCIA
+  VARIAS_COINCIDENCIAS
+
+  @@map("motivo_sin_enlazar")
+  @@schema("activos")
+}
+
 enum AssetOperationKind {
   ALTA
   ASIGNACION
@@ -145,29 +170,36 @@ model AssetCategorySlot {
 
 // REGLA: ubicación y estado son caché de activos.movimiento; cambian solo junto a su movimiento (§0.6).
 model Asset {
-  id                 String      @id @default(uuid(7)) @db.Uuid
-  tag                String      @unique @map("etiqueta")
-  categoryId         String      @map("categoria_id") @db.Uuid
-  brand              String?     @map("marca")
-  model              String?     @map("modelo")
+  id                 String          @id @default(uuid(7)) @db.Uuid
+  tag                String          @unique @map("etiqueta")
+  categoryId         String          @map("categoria_id") @db.Uuid
+  brand              String?         @map("marca")
+  model              String?         @map("modelo")
   serial             String?
-  status             AssetStatus @map("estado")
-  warehouseId        String?     @map("almacen_id") @db.Uuid
-  custodianId        String?     @map("custodio_id")
-  receiptConfirmedAt DateTime?   @map("recepcion_confirmada_en") @db.Timestamptz
-  purchasedOn        DateTime?   @map("fecha_compra") @db.Date
-  purchaseCostUsd    Decimal?    @map("costo_compra_usd") @db.Decimal(18, 2)
-  warrantyUntil      DateTime?   @map("garantia_hasta") @db.Date
-  hostname           String?     @map("nombre_equipo")
-  operatingSystem    String?     @map("sistema_operativo")
-  osVersion          String?     @map("so_version")
-  isDomainJoined     Boolean?    @map("en_dominio")
-  domain             String?     @map("dominio")
-  isDiskEncrypted    Boolean?    @map("disco_cifrado")
+  status             AssetStatus     @map("estado")
+  warehouseId        String?         @map("almacen_id") @db.Uuid
+  custodianId        String?         @map("custodio_id")
+  receiptConfirmedAt DateTime?       @map("recepcion_confirmada_en") @db.Timestamptz
+  purchasedOn        DateTime?       @map("fecha_compra") @db.Date
+  purchaseCostUsd    Decimal?        @map("costo_compra_usd") @db.Decimal(18, 2)
+  warrantyUntil      DateTime?       @map("garantia_hasta") @db.Date
+  hostname           String?         @map("nombre_equipo")
+  operatingSystem    String?         @map("sistema_operativo")
+  osVersion          String?         @map("so_version")
+  isDomainJoined     Boolean?        @map("en_dominio")
+  domain             String?         @map("dominio")
+  isDiskEncrypted    Boolean?        @map("disco_cifrado")
   antivirus          String?
-  notes              String?     @map("notas")
-  createdAt          DateTime    @default(now()) @map("creado_en") @db.Timestamptz
-  updatedAt          DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz
+  notes              String?         @map("notas")
+  // Sincronización con Intune y Entra (AGENTS.md §2.12): de dónde sale la ficha y los ids que la enlazan.
+  profileSource      ItProfileSource @default(MANUAL) @map("fuente_ficha")
+  intuneDeviceId     String?         @unique @map("intune_id")
+  entraDeviceId      String?         @unique @map("entra_device_id")
+  profileReadAt      DateTime?       @map("ficha_leida_en") @db.Timestamptz
+  isCompliant        Boolean?        @map("cumple_politicas")
+  lastSeenAt         DateTime?       @map("ultima_conexion_en") @db.Timestamptz
+  createdAt          DateTime        @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt          DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
 
   category      AssetCategory       @relation(fields: [categoryId], references: [id])
   warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])
@@ -232,11 +264,12 @@ model AssetHolding {
 model AssetOperation {
   id        String             @id @default(uuid(7)) @db.Uuid
   kind      AssetOperationKind @map("tipo")
-  actorId   String             @map("actor_id")
+  // null = la sincronización con Intune y Entra (job assets.sync-devices).
+  actorId   String?            @map("actor_id")
   reason    String?            @map("motivo")
   createdAt DateTime           @default(now()) @map("creado_en") @db.Timestamptz
 
-  actor     UserProfile     @relation("AssetOperationActor", fields: [actorId], references: [userId])
+  actor     UserProfile?    @relation("AssetOperationActor", fields: [actorId], references: [userId], onDelete: Restrict)
   request   AssetRequest?
   movements AssetMovement[]
 
@@ -408,5 +441,39 @@ model AssetDisposal {
   // REGLA: una sola baja pendiente por equipo.
   @@unique([assetId], map: "solicitud_baja_pendiente_unica", where: raw("estado = 'PENDIENTE'"))
   @@map("solicitud_baja")
+  @@schema("activos")
+}
+
+// Dispositivo de Intune o Entra que la última sincronización no pudo enlazar a un activo (AGENTS.md §2.12).
+// Se reemplaza en cada pasada; TI lo enlaza a mano.
+model UnlinkedDevice {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  source          DeviceSource   @map("fuente")
+  externalId      String         @map("id_externo")
+  deviceName      String?        @map("nombre_equipo")
+  serial          String?
+  operatingSystem String?        @map("sistema_operativo")
+  osVersion       String?        @map("so_version")
+  primaryUser     String?        @map("usuario_principal")
+  lastSeenAt      DateTime?      @map("ultima_conexion_en") @db.Timestamptz
+  reason          UnlinkedReason @map("motivo")
+  seenAt          DateTime       @default(now()) @map("visto_en") @db.Timestamptz
+
+  @@unique([source, externalId])
+  @@map("dispositivo_sin_enlazar")
+  @@schema("activos")
+}
+
+// Una pasada de la sincronización con Intune y Entra: cuándo, cuánto y si falló.
+model DeviceSync {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  startedAt  DateTime  @default(now()) @map("iniciada_en") @db.Timestamptz
+  finishedAt DateTime? @map("terminada_en") @db.Timestamptz
+  linked     Int       @default(0) @map("enlazados")
+  updated    Int       @default(0) @map("actualizados")
+  unlinked   Int       @default(0) @map("sin_enlazar")
+  error      String?
+
+  @@map("sincronizacion")
   @@schema("activos")
 }

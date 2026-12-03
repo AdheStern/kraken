@@ -53,7 +53,7 @@ export async function getAssetHandover(
     destination: move.toCustodian?.user.name ?? "—",
     documentRef: null,
     notes: move.operation.reason,
-    actor: move.operation.actor.user.name,
+    actor: move.operation.actor?.user.name ?? "—",
     customer: null,
     lines: [
       {

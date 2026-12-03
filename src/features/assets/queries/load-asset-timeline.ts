@@ -85,7 +85,7 @@ export async function loadAssetTimeline(
       kind: row.kind,
       componentId: row.componentId,
       ...text,
-      actorName: row.operation.actor.user.name,
+      actorName: row.operation.actor?.user.name ?? "Sincronización automática",
       reason: row.operation.reason,
     };
   });

@@ -5,6 +5,7 @@ import type { RoleCode } from "@/generated/prisma/enums";
 import {
   canDecideAssetDisposal,
   canDecideAssetRequest,
+  canEditAssetCosts,
   canOperateAssets,
   canRequestAssets,
   canSeeAllAssets,
@@ -203,5 +204,17 @@ describe("§2.12 Activos: traspasos y bajas", () => {
     expect(scopeAssetDisposalQuery(user(["GERENTE_AREA", "net"]))).toEqual({
       id: { in: [] },
     });
+  });
+});
+
+describe("§2.12 Activos: quién registra el costo de compra", () => {
+  it.each<[RoleCode, boolean]>([
+    ["ADMINISTRACION", true],
+    ["GERENTE_GENERAL", true],
+    ["DESARROLLO_NEGOCIOS", false],
+    ["TI_ACTIVOS", false],
+    ["GERENTE_AREA", false],
+  ])("%s: %s", (role, expected) => {
+    expect(canEditAssetCosts(user([role, "net"]))).toBe(expected);
   });
 });

@@ -49,3 +49,9 @@ export function canDecideAssetDisposal(
 ): boolean {
   return request.requestedById !== user.id && hasRole(user, "ADMINISTRACION");
 }
+
+// REGLA: el costo de compra lo registran Administración, que compra, y el GG; Desarrollo de Negocios lo ve sin
+// decidir y TI no lo ve (decisión 2026-12-03).
+export function canEditAssetCosts(user: SessionUser): boolean {
+  return hasRole(user, "ADMINISTRACION") || hasRole(user, "GERENTE_GENERAL");
+}

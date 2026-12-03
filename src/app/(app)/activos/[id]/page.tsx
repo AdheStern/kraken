@@ -18,12 +18,16 @@ import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dia
 import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
 import { RequestDisposalDialog } from "@/features/assets/components/disposals/request-disposal-dialog";
 import { EditItProfileDialog } from "@/features/assets/components/edit-it-profile-dialog";
+import { EditPurchaseDialog } from "@/features/assets/components/edit-purchase-dialog";
 import { ItProfileCard } from "@/features/assets/components/it-profile-card";
 import { ReturnAssetDialog } from "@/features/assets/components/return-asset-dialog";
 import { getAssetDetail } from "@/features/assets/queries/get-asset-detail";
 import { getAssignmentOptions } from "@/features/assets/queries/get-assignment-options";
 import type { AssetDetail } from "@/features/assets/types";
-import { canOperateAssets } from "@/server/authz/asset-permissions";
+import {
+  canEditAssetCosts,
+  canOperateAssets,
+} from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Activo" };
@@ -114,7 +118,12 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
               }
             />
           )}
-          <AssetFacts asset={asset} />
+          <AssetFacts
+            asset={asset}
+            action={
+              canEditAssetCosts(user) && <EditPurchaseDialog asset={asset} />
+            }
+          />
         </div>
       </div>
     </>

@@ -7,6 +7,7 @@ import {
   type ItProfileData,
   updateAssetItProfile,
 } from "@/server/assets/update-asset-it-profile";
+import { updateAssetPurchase } from "@/server/assets/update-asset-purchase";
 import { createCity, createTestPrisma, createUserWithRoles } from "./test-db";
 
 const db = createTestPrisma();
@@ -88,5 +89,24 @@ describe("updateAssetItProfile", () => {
         updateAssetItProfile(tx, f.tiId, f.asset.id, BLANK),
       ),
     ).rejects.toThrow(/no lleva ficha de TI/);
+  });
+});
+
+describe("updateAssetPurchase", () => {
+  it("guarda fecha, costo exacto y garantía", async () => {
+    const f = await fixture(true);
+    await db.$transaction((tx) =>
+      updateAssetPurchase(tx, f.tiId, {
+        assetId: f.asset.id,
+        purchasedOn: "2026-03-02",
+        purchaseCostUsd: "1250.10",
+        warrantyUntil: "2029-03-02",
+      }),
+    );
+    const saved = await db.asset.findUniqueOrThrow({
+      where: { id: f.asset.id },
+    });
+    expect(saved.purchaseCostUsd?.toFixed(2)).toBe("1250.10");
+    expect(saved.warrantyUntil?.toISOString().slice(0, 10)).toBe("2029-03-02");
   });
 });

@@ -1,6 +1,7 @@
 // src/features/assets/components/asset-facts.tsx
 // Datos del equipo: serial, compra, garantía (con aviso si venció) y el costo de compra solo para quien lo ve
 // (AGENTS.md §2.12, regla 12: el costo llega null a quien no lo ve).
+import type { ReactNode } from "react";
 import { formatAmount } from "@/lib/format-amount";
 import { formatTypedDate } from "@/lib/parse-typed-date";
 import type { AssetDetail } from "../types";
@@ -10,9 +11,11 @@ type Props = {
     AssetDetail,
     "serial" | "purchasedOn" | "warrantyUntil" | "purchaseCostUsd"
   >;
+  // Editar los datos de compra, solo para quien registra el costo.
+  action?: ReactNode;
 };
 
-export function AssetFacts({ asset }: Props) {
+export function AssetFacts({ asset, action }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   const expired = asset.warrantyUntil !== null && asset.warrantyUntil < today;
   const rows: [string, string][] = [
@@ -35,9 +38,12 @@ export function AssetFacts({ asset }: Props) {
       className="kr-surface rounded-xl p-4"
       aria-labelledby="datos-equipo"
     >
-      <h2 id="datos-equipo" className="mb-3 text-sm font-medium">
-        Datos del equipo
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 id="datos-equipo" className="text-sm font-medium">
+          Datos del equipo
+        </h2>
+        {action}
+      </div>
       <dl className="grid gap-2.5 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="grid grid-cols-[9rem_1fr] gap-2">

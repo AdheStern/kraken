@@ -1,14 +1,9 @@
 // src/features/assets/queries/to-anatomy-slots.ts
 // Ranuras de la anatomía de un equipo: una casilla por cada lugar de la categoría, ocupada por su pieza o libre,
 // en orden de lectura (procesador, RAM, disco, batería) (AGENTS.md §2.12).
+import { pieceTypeRank } from "@/domain/assets/piece-type-rank";
 import { toSizeLabel } from "@/domain/assets/to-configuration-summary";
 import type { AnatomySlot } from "../types";
-
-const ORDER = ["CPU", "RAM", "DISCO", "BATERIA"];
-const rank = (code: string) => {
-  const index = ORDER.indexOf(code);
-  return index === -1 ? ORDER.length : index;
-};
 
 type Slot = { maxCount: number; componentType: { code: string; name: string } };
 
@@ -26,7 +21,8 @@ export function toAnatomySlots(
   pieces: readonly PieceFacts[],
 ): AnatomySlot[] {
   const sorted = [...slots].sort(
-    (a, b) => rank(a.componentType.code) - rank(b.componentType.code),
+    (a, b) =>
+      pieceTypeRank(a.componentType.code) - pieceTypeRank(b.componentType.code),
   );
   const placed = new Set<string>();
   const result: AnatomySlot[] = [];

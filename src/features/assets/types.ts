@@ -96,3 +96,30 @@ export type AssignmentOptions = {
   // Almacenes generales activos; el de la ciudad de la persona va primero al devolver.
   warehouses: { id: string; label: string; cityId: string | null }[];
 };
+
+export type BoardPiece = {
+  id: string;
+  typeCode: string;
+  typeName: string;
+  model: string | null;
+  capacityGb: number | null;
+  serial: string | null;
+  // Lo que se lee en la pieza: capacidad en RAM y disco, modelo en el resto.
+  value: string;
+};
+
+export type BoardAsset = {
+  id: string;
+  tag: string;
+  title: string;
+  holder: string;
+  slots: { typeCode: string; typeName: string; maxCount: number }[];
+  pieces: BoardPiece[];
+};
+
+export type WorkshopBoard = {
+  assets: BoardAsset[];
+  tray: { warehouseId: string; pieces: BoardPiece[] } | null;
+  assetOptions: { id: string; label: string; hint?: string }[];
+  warehouseOptions: { id: string; label: string }[];
+};

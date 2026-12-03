@@ -6,6 +6,7 @@ import {
   canTransitionComponent,
 } from "./asset-state-machine";
 import { buildTrajectory, type Place } from "./build-trajectory";
+import { pieceTypeRank } from "./piece-type-rank";
 import {
   toConfigurationSummary,
   toSizeLabel,
@@ -72,5 +73,14 @@ describe("buildTrajectory", () => {
       { place: ana, from: t(3), until: t(5) },
       { place: lp, from: t(5), until: t(9) },
     ]);
+  });
+});
+
+describe("pieceTypeRank", () => {
+  it("ordena procesador, RAM, disco, batería y deja al final lo desconocido", () => {
+    const codes = ["GPU", "BATERIA", "DISCO", "CPU", "RAM"];
+    expect(
+      [...codes].sort((a, b) => pieceTypeRank(a) - pieceTypeRank(b)),
+    ).toEqual(["CPU", "RAM", "DISCO", "BATERIA", "GPU"]);
   });
 });

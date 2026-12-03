@@ -1,15 +1,9 @@
 // src/features/assets/queries/get-asset-form-options.ts
 // Opciones del alta de un activo: categorías con etiqueta y sus ranuras, y ciudades con almacén general
 // (AGENTS.md §2.12). Catálogos sin datos sensibles.
+import { pieceTypeRank } from "@/domain/assets/piece-type-rank";
 import { prisma } from "@/server/db";
 import type { AssetFormOptions } from "../types";
-
-// POR QUÉ: las filas de piezas siguen el orden en que se mira un equipo, no el alfabético.
-const PIECE_ORDER = ["CPU", "RAM", "DISCO", "BATERIA"];
-const pieceRank = (code: string) => {
-  const rank = PIECE_ORDER.indexOf(code);
-  return rank === -1 ? PIECE_ORDER.length : rank;
-};
 
 export async function getAssetFormOptions(): Promise<AssetFormOptions> {
   const [categories, warehouses] = await Promise.all([
@@ -37,7 +31,8 @@ export async function getAssetFormOptions(): Promise<AssetFormOptions> {
       slots: [...category.slots]
         .sort(
           (a, b) =>
-            pieceRank(a.componentType.code) - pieceRank(b.componentType.code),
+            pieceTypeRank(a.componentType.code) -
+            pieceTypeRank(b.componentType.code),
         )
         .map((slot) => ({
           componentTypeId: slot.componentTypeId,

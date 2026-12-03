@@ -70,7 +70,6 @@ model City {
   tickets         Ticket[]
   warehouses      Warehouse[]
   assetWarehouses AssetWarehouse[]
-  assetCounter    AssetCounter?
 
   @@map("ciudad")
   @@schema("core")

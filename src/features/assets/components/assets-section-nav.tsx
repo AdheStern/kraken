@@ -1,6 +1,7 @@
 // src/features/assets/components/assets-section-nav.tsx
 // Secciones del inventario de activos bajo el título de cada pantalla; cada quien ve las que le tocan
-// (AGENTS.md §2.12): todos, equipos, accesorios y solicitudes; quien ve todo, traspasos y bajas; TI, la mesa de taller.
+// (AGENTS.md §2.12): todos, equipos, accesorios y solicitudes; quien ve todo, traspasos y bajas; TI, la mesa de taller
+// y el catálogo.
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,8 @@ export type AssetsSection =
   | "solicitudes"
   | "traspasos"
   | "bajas"
-  | "taller";
+  | "taller"
+  | "catalogo";
 
 const SECTIONS: {
   key: AssetsSection;
@@ -42,6 +44,12 @@ const SECTIONS: {
     key: "taller",
     href: "/activos/taller",
     label: "Mesa de taller",
+    scope: "operator",
+  },
+  {
+    key: "catalogo",
+    href: "/activos/catalogo",
+    label: "Catálogo",
     scope: "operator",
   },
 ];

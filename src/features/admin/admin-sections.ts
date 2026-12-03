@@ -12,6 +12,7 @@ export type AdminSectionKey =
   | "areas"
   | "ciudades"
   | "almacenes"
+  | "almacenes-activos"
   | "calendario"
   | "sla"
   | "tecnologias"
@@ -91,6 +92,13 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         "Almacenes",
         "Uno físico por ciudad, el de tránsito y los de demostración o repuestos.",
         "/admin/almacenes",
+        "system",
+      ),
+      section(
+        "almacenes-activos",
+        "Almacenes de activos",
+        "Uno general por ciudad para los equipos de uso interno, más el de reparación.",
+        "/admin/almacenes-activos",
         "system",
       ),
       section(

@@ -219,3 +219,31 @@ export type DisposalRow = {
   decisionComment: string | null;
   canDecide: boolean;
 };
+
+export type AssetCatalogs = {
+  warehouses: {
+    id: string;
+    code: string;
+    name: string;
+    kind: "GENERAL" | "TRANSITO" | "REPARACION";
+    cityId: string | null;
+    cityName: string | null;
+    isActive: boolean;
+  }[];
+  cities: { id: string; label: string }[];
+  categories: {
+    id: string;
+    name: string;
+    tracking: "UNIDAD" | "CANTIDAD";
+    hasItProfile: boolean;
+    isActive: boolean;
+    assetCount: number;
+    slots: { componentTypeId: string; maxCount: number }[];
+  }[];
+  componentTypes: {
+    id: string;
+    code: string;
+    name: string;
+    hasCapacity: boolean;
+  }[];
+};

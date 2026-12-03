@@ -80,6 +80,7 @@ export async function loadAssetTimeline(
     );
     return {
       id: row.id,
+      operationId: row.operationId,
       at: row.createdAt.toISOString(),
       kind: row.kind,
       componentId: row.componentId,

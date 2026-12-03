@@ -59,6 +59,7 @@ export type ItProfileView = {
 
 export type TimelineEvent = {
   id: string;
+  operationId: string;
   at: string;
   kind: string;
   componentId: string | null;

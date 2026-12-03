@@ -1,6 +1,7 @@
 // src/features/assets/components/asset-timeline.tsx
 // Línea de tiempo de un equipo como la red del riel: cada evento es un nodo hueco sobre un trazo vertical, con
 // lo que pasó, cuándo, quién y por qué (AGENTS.md §2.12, DESIGN.md «La red viva»).
+import { FileDown } from "lucide-react";
 import type { TimelineEvent } from "../types";
 
 const WHEN = new Intl.DateTimeFormat("es-BO", {
@@ -45,6 +46,15 @@ export function AssetTimeline({ events }: { events: TimelineEvent[] }) {
                 · {event.actorName}
                 {event.reason && ` · «${event.reason}»`}
               </p>
+              {event.kind === "ASIGNACION" && (
+                <a
+                  href={`/api/assets/handover/${event.operationId}.pdf`}
+                  className="flex w-fit items-center gap-1 text-xs text-primary underline-offset-4 hover:underline"
+                >
+                  <FileDown className="size-3.5" aria-hidden="true" />
+                  Acta de entrega (PDF)
+                </a>
+              )}
             </li>
           ))}
         </ol>

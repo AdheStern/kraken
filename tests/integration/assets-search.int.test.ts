@@ -30,13 +30,19 @@ async function fixture() {
   const ana = await createUserWithRoles(db, "Ana", [{ code: "INGENIERO" }]);
   const beto = await createUserWithRoles(db, "Beto", [{ code: "INGENIERO" }]);
   const prefix = `ZQ${code()}`;
-  const asset = (tag: string, data: object) =>
+  const asset = (tag: string, custodianId: string | null) =>
     db.asset.create({
-      data: { tag: `${prefix}-${tag}`, categoryId: category.id, ...data },
+      data: {
+        tag: `${prefix}-${tag}`,
+        categoryId: category.id,
+        status: custodianId ? "ASIGNADO" : "EN_ALMACEN",
+        custodianId,
+        warehouseId: custodianId ? null : warehouse.id,
+      },
     });
-  const own = await asset("A", { status: "ASIGNADO", custodianId: ana.id });
-  await asset("B", { status: "ASIGNADO", custodianId: beto.id });
-  await asset("C", { status: "EN_ALMACEN", warehouseId: warehouse.id });
+  const own = await asset("A", ana.id);
+  await asset("B", beto.id);
+  await asset("C", null);
   const piece = await db.assetComponent.create({
     data: {
       componentTypeId: ram.id,

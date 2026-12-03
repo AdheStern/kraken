@@ -156,3 +156,30 @@ export type AccessoryOptions = {
   warehouses: { id: string; label: string }[];
   people: AssignmentOptions["people"];
 };
+
+export type AssetRequestRow = {
+  id: string;
+  number: number;
+  kind: "NUEVO" | "REEMPLAZO" | "DEVOLUCION";
+  status: "PENDIENTE" | "APROBADA" | "RECHAZADA" | "RETIRADA" | "ATENDIDA";
+  requesterName: string;
+  beneficiaryName: string;
+  categoryId: string | null;
+  // Tipo de equipo pedido o etiqueta del equipo a reemplazar o devolver.
+  what: string;
+  reason: string;
+  decisionComment: string | null;
+  createdAt: string;
+  canDecide: boolean;
+  canWithdraw: boolean;
+  canFulfill: boolean;
+};
+
+export type RequestOptions = {
+  people: { id: string; label: string }[];
+  categories: { id: string; label: string }[];
+  heldAssets: { id: string; label: string; custodianId: string }[];
+  // Solo para TI: equipos en un almacén general para atender.
+  stock: { id: string; label: string; hint?: string; categoryId: string }[];
+  warehouses: { id: string; label: string }[];
+};

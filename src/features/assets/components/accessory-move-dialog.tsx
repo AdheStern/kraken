@@ -6,7 +6,6 @@
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { CatalogCombobox } from "@/components/forms/catalog-combobox";
-import { RequiredMark } from "@/components/forms/required-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,10 +16,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { OptionSelect } from "@/components/ui/option-select";
 import { registerAccessoryMove } from "../actions/register-accessory-move";
 import type { AccessoryOptions } from "../types";
+import { RequiredField } from "./required-field";
 import { useAssetAction } from "./use-asset-action";
 
 type Kind = "ALTA" | "ASIGNACION" | "DEVOLUCION";
@@ -71,21 +70,6 @@ export function AccessoryMoveDialog({ kind, options }: Props) {
     if (await run(() => registerAccessoryMove(input))) setOpen(false);
   }
 
-  const field = (id: string, label: string, control: React.ReactNode) => (
-    <div className="grid gap-1.5">
-      <Label
-        htmlFor={id}
-        className="text-[13px] font-normal text-muted-foreground"
-      >
-        <span>
-          {label}
-          <RequiredMark />
-        </span>
-      </Label>
-      {control}
-    </div>
-  );
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
@@ -99,48 +83,41 @@ export function AccessoryMoveDialog({ kind, options }: Props) {
         <DialogHeader>
           <DialogTitle>{text.title}</DialogTitle>
         </DialogHeader>
-        {field(
-          "acc-cat",
-          "Accesorio",
+        <RequiredField id="acc-cat" label="Accesorio">
           <OptionSelect
             id="acc-cat"
             value={categoryId}
             options={options.categories}
             onValueChange={setCategoryId}
-          />,
-        )}
-        {needsPerson &&
-          field(
-            "acc-person",
-            "Persona",
+          />
+        </RequiredField>
+        {needsPerson && (
+          <RequiredField id="acc-person" label="Persona">
             <CatalogCombobox
               id="acc-person"
               options={options.people}
               value={personId}
               onChange={setPersonId}
               placeholder="Busca por nombre"
-            />,
-          )}
-        {field(
-          "acc-wh",
-          text.place,
+            />
+          </RequiredField>
+        )}
+        <RequiredField id="acc-wh" label={text.place}>
           <OptionSelect
             id="acc-wh"
             value={warehouseId}
             options={options.warehouses}
             onValueChange={setWarehouseId}
-          />,
-        )}
-        {field(
-          "acc-qty",
-          "Cantidad",
+          />
+        </RequiredField>
+        <RequiredField id="acc-qty" label="Cantidad">
           <Input
             id="acc-qty"
             inputMode="numeric"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-          />,
-        )}
+          />
+        </RequiredField>
         {error && (
           <p
             role="alert"

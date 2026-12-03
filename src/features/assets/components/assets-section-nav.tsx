@@ -1,7 +1,7 @@
 // src/features/assets/components/assets-section-nav.tsx
 // Secciones del inventario de activos bajo el título de cada pantalla; cada quien ve las que le tocan
-// (AGENTS.md §2.12): todos, equipos, accesorios y solicitudes; quien ve todo, traspasos y bajas; TI, la mesa de taller
-// y el catálogo.
+// (AGENTS.md §2.12): todos, equipos, accesorios y solicitudes; quien ve todo, traspasos y bajas; TI, la mesa de taller,
+// el catálogo y los dispositivos de Intune y Entra sin enlazar.
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,8 @@ export type AssetsSection =
   | "traspasos"
   | "bajas"
   | "taller"
-  | "catalogo";
+  | "catalogo"
+  | "sin-enlazar";
 
 const SECTIONS: {
   key: AssetsSection;
@@ -50,6 +51,12 @@ const SECTIONS: {
     key: "catalogo",
     href: "/activos/catalogo",
     label: "Catálogo",
+    scope: "operator",
+  },
+  {
+    key: "sin-enlazar",
+    href: "/activos/sin-enlazar",
+    label: "Sin enlazar",
     scope: "operator",
   },
 ];

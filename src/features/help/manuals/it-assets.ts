@@ -1,6 +1,6 @@
 // src/features/help/manuals/it-assets.ts
 // Manual de TI / Activos (AGENTS.md §2.12 inventario de activos): registrar, entregar, cambiar piezas, cargar,
-// atender solicitudes, traspasos y bajas, buscar y el tablero.
+// atender solicitudes, traspasos y bajas, la sincronización con Intune y Entra, buscar y el tablero.
 import type { Manual } from "../types";
 
 export const IT_ASSETS_MANUAL: Manual = {
@@ -62,10 +62,20 @@ export const IT_ASSETS_MANUAL: Manual = {
       ],
     },
     {
+      heading: "Intune y Entra",
+      steps: [
+        "Cada noche Kraken lee los equipos de Intune y de Entra y actualiza la ficha de TI de cada activo enlazado: nombre, sistema operativo y versión, dominio, cumplimiento, última conexión y, desde Intune, el cifrado.",
+        "Esos campos son de solo lectura en la ficha, que dice de dónde vienen («de Intune», «de Entra») y cuándo se leyeron; el antivirus, el dominio por nombre y las notas siguen manuales.",
+        "Activos → Sin enlazar lista los equipos que no se pudieron enlazar solos (sin coincidencia o con varias). Enlázalos una vez a su activo; la ficha se completa en la próxima sincronización.",
+        "Necesita el registro de app de dispositivos, que crea DIMASOFT; sin él no hay sincronización y la ficha sigue manual.",
+      ],
+      link: { href: "/activos/sin-enlazar", label: "Sin enlazar" },
+    },
+    {
       heading: "Buscar y medir",
       steps: [
         "Ctrl+K encuentra un equipo por etiqueta, serial, modelo o nombre, y una pieza por su serial.",
-        "Tableros → Activos muestra el parque de hoy: por estado, tipo, ciudad y antigüedad, y lo que pide atención (fuera de dominio, disco sin cifrar, garantías, recepciones y solicitudes pendientes).",
+        "Tableros → Activos muestra el parque de hoy: por estado, tipo, ciudad y antigüedad, y lo que pide atención (fuera de dominio, disco sin cifrar, sin cumplir políticas, sin conectarse en 30 días, garantías, recepciones y solicitudes pendientes) y el origen de cada ficha.",
       ],
       link: { href: "/tableros/activos", label: "Tablero de activos" },
     },

@@ -169,7 +169,8 @@ export type BoardKey =
   | "operacion"
   | "inventario"
   | "metas"
-  | "ingenieros";
+  | "ingenieros"
+  | "activos";
 
 // Desempeño por ingeniero (AGENTS.md §6): una fila del listado y su detalle. Sin montos (regla 12).
 export type EngineerRow = {

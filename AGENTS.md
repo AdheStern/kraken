@@ -979,7 +979,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Ficha del activo (`/activos/[id]`): anatomía del equipo en SVG con sus ranuras, ficha de TI con semáforos (fuera de dominio, sin cifrar) y línea de tiempo [SONNET] — hecho (anatomía con una casilla por ranura, ficha de TI con semáforo, datos del equipo con el costo solo para quien lo ve y el historial del libro con el alta y sus piezas en una línea; `getAssetDetail`, `describeMovement`); TI edita la ficha de TI y cada cambio es un `CAMBIO_FICHA` con solo lo que cambió (`updateAssetItProfile`)
 - Mesa de taller (arrastrar piezas entre dos equipos y la bandeja del almacén, con antes y después) y recorrido de una pieza en carriles [OPUS validación, SONNET UI] — hecho (`/activos/taller` con `submitWorkshopOperation`; `/activos/piezas/[id]`, que se abre desde cada pieza de la anatomía)
 - Solicitudes con aprobación del gerente y atención de TI; traspasos entre almacenes; bajas [SONNET]
-- Tablero de activos (`/tableros/activos`) y búsqueda global por etiqueta y serial [SONNET]
+- Tablero de activos (`/tableros/activos`) y búsqueda global por etiqueta y serial [SONNET] — tablero hecho (`summarizeAssetFleet`, foto de hoy: estados, tipo, ciudad, dominio, cifrado, garantías, antigüedad, recepciones y solicitudes pendientes; lo ven quienes ven todos los activos)
 - E2E: alta → asignación → confirmación → intercambio de RAM → historial de ambos equipos [SONNET]
 - *Sale cuando:* todo el parque de laptops está cargado con sus piezas, cada persona confirmó sus activos y TI registra los intercambios en Kraken.
 

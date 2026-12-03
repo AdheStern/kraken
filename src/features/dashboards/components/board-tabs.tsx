@@ -10,6 +10,7 @@ export const BOARD_LABELS: Record<BoardKey, string> = {
   inventario: "Inventario",
   metas: "Metas",
   ingenieros: "Ingenieros",
+  activos: "Activos",
 };
 
 type Props = {

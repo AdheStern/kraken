@@ -1,6 +1,7 @@
 // src/server/authz/dashboard-permissions.ts
 // Permisos de los tableros (AGENTS.md §2.9, fila "Tableros", y §6): quién ve el económico, el operativo y el de
 // inventario, y quién define las metas.
+import { canSeeAllAssets } from "./asset-permissions";
 import { canSeeInventoryCosts } from "./inventory-permissions";
 import {
   areaIdsWithRole,
@@ -53,6 +54,11 @@ export function seesOtherEngineers(user: SessionUser): boolean {
 // REGLA: el de inventario es valorizado; solo para quien ve costos de inventario (§2.8).
 export function canSeeInventoryDashboard(user: SessionUser): boolean {
   return canSeeInventoryCosts(user);
+}
+
+// REGLA: el tablero de activos es de quienes ven todos los activos: TI, Administración y gerencia (§2.12).
+export function canSeeAssetsDashboard(user: SessionUser): boolean {
+  return canSeeAllAssets(user);
 }
 
 // REGLA: el GG define todas las metas y la de la empresa; el gerente de área, las de sus áreas (decisión

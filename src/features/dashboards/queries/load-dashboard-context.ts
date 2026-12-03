@@ -5,6 +5,7 @@ import type { Clock } from "@/domain/clock";
 import type { PeriodKind } from "@/domain/dashboards/period";
 import {
   canEditGoals,
+  canSeeAssetsDashboard,
   canSeeEngineersDashboard,
   canSeeInventoryDashboard,
   canSeeOperationsDashboard,
@@ -73,6 +74,7 @@ export function visibleBoards(user: SessionUser): BoardKey[] {
   if (canSeeOperationsDashboard(user)) boards.push("operacion");
   if (canSeeEngineersDashboard(user)) boards.push("ingenieros");
   if (canSeeInventoryDashboard(user)) boards.push("inventario");
+  if (canSeeAssetsDashboard(user)) boards.push("activos");
   if (canEditGoals(user)) boards.push("metas");
   return boards;
 }

@@ -22,7 +22,7 @@ export async function getAssetDetail(
         include: { slots: { include: { componentType: true } } },
       },
       warehouse: { select: { name: true } },
-      custodian: { select: { user: { select: { name: true } } } },
+      custodian: { select: { cityId: true, user: { select: { name: true } } } },
       components: { include: { componentType: true } },
     },
   });
@@ -44,6 +44,9 @@ export async function getAssetDetail(
     status: asset.status,
     placeLabel: asset.custodian?.user.name ?? asset.warehouse?.name ?? "—",
     isAssigned: asset.custodianId !== null,
+    custodianId: asset.custodianId,
+    custodianCityId: asset.custodian?.cityId ?? null,
+    isReceiptConfirmed: asset.receiptConfirmedAt !== null,
     configuration: toConfigurationSummary(pieces),
     purchasedOn: asset.purchasedOn?.toISOString().slice(0, 10) ?? null,
     warrantyUntil: asset.warrantyUntil?.toISOString().slice(0, 10) ?? null,

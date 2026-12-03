@@ -77,6 +77,10 @@ export type AssetDetail = {
   status: AssetStatusLabel;
   placeLabel: string;
   isAssigned: boolean;
+  custodianId: string | null;
+  custodianCityId: string | null;
+  // La persona confirmó que lo recibió (§2.12); sin custodio no aplica.
+  isReceiptConfirmed: boolean;
   configuration: string;
   purchasedOn: string | null;
   warrantyUntil: string | null;
@@ -85,4 +89,10 @@ export type AssetDetail = {
   itProfile: ItProfileView | null;
   slots: AnatomySlot[];
   timeline: TimelineEvent[];
+};
+
+export type AssignmentOptions = {
+  people: { id: string; label: string; hint?: string; image: string | null }[];
+  // Almacenes generales activos; el de la ciudad de la persona va primero al devolver.
+  warehouses: { id: string; label: string; cityId: string | null }[];
 };

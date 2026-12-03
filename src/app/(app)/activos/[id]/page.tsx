@@ -13,8 +13,14 @@ import { AssetAnatomy } from "@/features/assets/components/asset-anatomy";
 import { AssetFacts } from "@/features/assets/components/asset-facts";
 import { ASSET_STATUS_LABELS } from "@/features/assets/components/asset-labels";
 import { AssetTimeline } from "@/features/assets/components/asset-timeline";
+import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dialog";
+import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
 import { ItProfileCard } from "@/features/assets/components/it-profile-card";
+import { ReturnAssetDialog } from "@/features/assets/components/return-asset-dialog";
 import { getAssetDetail } from "@/features/assets/queries/get-asset-detail";
+import { getAssignmentOptions } from "@/features/assets/queries/get-assignment-options";
+import type { AssetDetail } from "@/features/assets/types";
+import { canOperateAssets } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Activo" };
@@ -53,9 +59,15 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
             : `Está en ${asset.placeLabel}.`
         }
         actions={
-          <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+            {canOperateAssets(user) && <TiActions asset={asset} />}
+          </div>
         }
       />
+      {asset.custodianId === user.id && !asset.isReceiptConfirmed && (
+        <ConfirmReceiptBanner assetId={asset.id} tag={asset.tag} />
+      )}
       <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
         <div className="grid content-start gap-5">
           {asset.slots.length > 0 && (
@@ -80,5 +92,31 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
         </div>
       </div>
     </>
+  );
+}
+
+// Entregar desde el almacén general o registrar la devolución; en tránsito, reparación o baja no hay acción.
+async function TiActions({ asset }: { asset: AssetDetail }) {
+  if (asset.status !== "EN_ALMACEN" && asset.status !== "ASIGNADO") return null;
+  const options = await getAssignmentOptions();
+  if (asset.status === "EN_ALMACEN")
+    return (
+      <AssignAssetDialog
+        assetId={asset.id}
+        tag={asset.tag}
+        people={options.people}
+      />
+    );
+  const home = options.warehouses.find(
+    (w) => w.cityId === asset.custodianCityId,
+  );
+  return (
+    <ReturnAssetDialog
+      assetId={asset.id}
+      tag={asset.tag}
+      holderName={asset.placeLabel}
+      warehouses={options.warehouses}
+      defaultWarehouseId={home?.id ?? null}
+    />
   );
 }

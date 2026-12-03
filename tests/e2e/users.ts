@@ -10,6 +10,7 @@ export const E2E_USERS = {
   ingeniero: "ingeniero@dima.local",
   almacen: "almacen@dima.local",
   administracion: "administracion@dima.local",
+  ti: "ti@dima.local",
 } as const;
 
 export function storageFor(role: keyof typeof E2E_USERS): string {

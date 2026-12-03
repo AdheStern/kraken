@@ -980,7 +980,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Mesa de taller (arrastrar piezas entre dos equipos y la bandeja del almacén, con antes y después) y recorrido de una pieza en carriles [OPUS validación, SONNET UI] — hecho (`/activos/taller` con `submitWorkshopOperation`; `/activos/piezas/[id]`, que se abre desde cada pieza de la anatomía)
 - Solicitudes con aprobación del gerente y atención de TI; traspasos entre almacenes; bajas [SONNET]
 - Tablero de activos (`/tableros/activos`) y búsqueda global por etiqueta y serial [SONNET] — tablero hecho (`summarizeAssetFleet`, foto de hoy: estados, tipo, ciudad, dominio, cifrado, garantías, antigüedad, recepciones y solicitudes pendientes; lo ven quienes ven todos los activos); búsqueda global hecha (`searchAssets`: grupos Activos y Piezas, cada quien encuentra lo que ve)
-- E2E: alta → asignación → confirmación → intercambio de RAM → historial de ambos equipos [SONNET]
+- E2E: alta → asignación → confirmación → intercambio de RAM → historial de ambos equipos [SONNET] — hecho (`tests/e2e/assets.spec.ts`)
 - *Sale cuando:* todo el parque de laptops está cargado con sus piezas, cada persona confirmó sus activos y TI registra los intercambios en Kraken.
 
 ---

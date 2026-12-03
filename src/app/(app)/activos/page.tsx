@@ -1,7 +1,7 @@
 // src/app/(app)/activos/page.tsx
 // Activos con búsqueda por etiqueta, serial, equipo o persona (AGENTS.md §2.12). Cada quien ve los suyos; el
 // gerente de área, también los de su gente; TI, Administración y gerencia, todos.
-import { Cable, Inbox, Plus, Search, Wrench } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,10 +11,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetList } from "@/features/assets/components/asset-list";
+import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { listAssets } from "@/features/assets/queries/list-assets";
 import {
   canOperateAssets,
   canRequestAssets,
+  canSeeAllAssets,
 } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
@@ -44,38 +46,18 @@ async function Assets({
         title="Activos"
         description="Los equipos de uso interno: quién los tiene, qué piezas llevan y su ficha de TI."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/activos/solicitudes"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <Inbox aria-hidden="true" />
-              Solicitudes
+          canOperate && (
+            <Link href="/activos/nuevo" className={buttonVariants()}>
+              <Plus aria-hidden="true" />
+              Nuevo activo
             </Link>
-            <Link
-              href="/activos/accesorios"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <Cable aria-hidden="true" />
-              Accesorios
-            </Link>
-            {canOperate && (
-              <Link
-                href="/activos/taller"
-                className={buttonVariants({ variant: "outline" })}
-              >
-                <Wrench aria-hidden="true" />
-                Mesa de taller
-              </Link>
-            )}
-            {canOperate && (
-              <Link href="/activos/nuevo" className={buttonVariants()}>
-                <Plus aria-hidden="true" />
-                Nuevo activo
-              </Link>
-            )}
-          </div>
+          )
         }
+      />
+      <AssetsSectionNav
+        active="equipos"
+        seesAll={canSeeAllAssets(user)}
+        canOperate={canOperate}
       />
       <search className="relative w-full max-w-md">
         <form action="/activos">

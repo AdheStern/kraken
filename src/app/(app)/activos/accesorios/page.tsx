@@ -9,12 +9,14 @@ import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccessoryMoveDialog } from "@/features/assets/components/accessory-move-dialog";
+import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { HoldingList } from "@/features/assets/components/holding-list";
 import { getAccessoryOptions } from "@/features/assets/queries/get-accessory-options";
 import { listHoldings } from "@/features/assets/queries/list-holdings";
 import {
   canOperateAssets,
   canRequestAssets,
+  canSeeAllAssets,
 } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
@@ -56,6 +58,11 @@ async function Accessories() {
             </div>
           )
         }
+      />
+      <AssetsSectionNav
+        active="accesorios"
+        seesAll={canSeeAllAssets(user)}
+        canOperate={canOperateAssets(user)}
       />
       <HoldingList
         rows={await listHoldings(user)}

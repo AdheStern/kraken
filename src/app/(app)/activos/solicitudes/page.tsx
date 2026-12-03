@@ -8,11 +8,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { AssetRequestList } from "@/features/assets/components/requests/asset-request-list";
 import { NewAssetRequestDialog } from "@/features/assets/components/requests/new-asset-request-dialog";
 import { getRequestOptions } from "@/features/assets/queries/get-request-options";
 import { listAssetRequests } from "@/features/assets/queries/list-asset-requests";
-import { canRequestAssets } from "@/server/authz/asset-permissions";
+import {
+  canOperateAssets,
+  canRequestAssets,
+  canSeeAllAssets,
+} from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Solicitudes de activos" };
@@ -47,6 +52,11 @@ async function Requests() {
         title="Solicitudes de activos"
         description="Pide un equipo, un reemplazo o una devolución. Lo aprueba tu gerente y TI lo entrega."
         actions={<NewAssetRequestDialog options={options} userId={user.id} />}
+      />
+      <AssetsSectionNav
+        active="solicitudes"
+        seesAll={canSeeAllAssets(user)}
+        canOperate={canOperateAssets(user)}
       />
       <AssetRequestList requests={requests} options={options} />
     </>

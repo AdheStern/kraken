@@ -16,6 +16,7 @@ import { ASSET_STATUS_LABELS } from "@/features/assets/components/asset-labels";
 import { AssetTimeline } from "@/features/assets/components/asset-timeline";
 import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dialog";
 import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
+import { RequestDisposalDialog } from "@/features/assets/components/disposals/request-disposal-dialog";
 import { EditItProfileDialog } from "@/features/assets/components/edit-it-profile-dialog";
 import { ItProfileCard } from "@/features/assets/components/it-profile-card";
 import { ReturnAssetDialog } from "@/features/assets/components/return-asset-dialog";
@@ -120,17 +121,21 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
   );
 }
 
-// Entregar desde el almacén general o registrar la devolución; en tránsito, reparación o baja no hay acción.
+// Entregar o pedir la baja desde el almacén general, o registrar la devolución; en tránsito, reparación o baja no
+// hay acción.
 async function TiActions({ asset }: { asset: AssetDetail }) {
   if (asset.status !== "EN_ALMACEN" && asset.status !== "ASIGNADO") return null;
   const options = await getAssignmentOptions();
   if (asset.status === "EN_ALMACEN")
     return (
-      <AssignAssetDialog
-        assetId={asset.id}
-        tag={asset.tag}
-        people={options.people}
-      />
+      <>
+        <RequestDisposalDialog assetId={asset.id} tag={asset.tag} />
+        <AssignAssetDialog
+          assetId={asset.id}
+          tag={asset.tag}
+          people={options.people}
+        />
+      </>
     );
   const home = options.warehouses.find(
     (w) => w.cityId === asset.custodianCityId,

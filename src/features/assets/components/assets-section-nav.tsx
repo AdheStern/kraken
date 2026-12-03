@@ -1,0 +1,80 @@
+// src/features/assets/components/assets-section-nav.tsx
+// Secciones del inventario de activos bajo el título de cada pantalla; cada quien ve las que le tocan
+// (AGENTS.md §2.12): todos, equipos, accesorios y solicitudes; quien ve todo, traspasos y bajas; TI, la mesa de taller.
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+export type AssetsSection =
+  | "equipos"
+  | "accesorios"
+  | "solicitudes"
+  | "traspasos"
+  | "bajas"
+  | "taller";
+
+const SECTIONS: {
+  key: AssetsSection;
+  href: string;
+  label: string;
+  scope: "all" | "viewer" | "operator";
+}[] = [
+  { key: "equipos", href: "/activos", label: "Equipos", scope: "all" },
+  {
+    key: "accesorios",
+    href: "/activos/accesorios",
+    label: "Accesorios",
+    scope: "all",
+  },
+  {
+    key: "solicitudes",
+    href: "/activos/solicitudes",
+    label: "Solicitudes",
+    scope: "all",
+  },
+  {
+    key: "traspasos",
+    href: "/activos/traspasos",
+    label: "Traspasos",
+    scope: "viewer",
+  },
+  { key: "bajas", href: "/activos/bajas", label: "Bajas", scope: "viewer" },
+  {
+    key: "taller",
+    href: "/activos/taller",
+    label: "Mesa de taller",
+    scope: "operator",
+  },
+];
+
+type Props = { active: AssetsSection; seesAll: boolean; canOperate: boolean };
+
+export function AssetsSectionNav({ active, seesAll, canOperate }: Props) {
+  const visible = SECTIONS.filter(
+    (s) =>
+      s.scope === "all" ||
+      (s.scope === "viewer" && seesAll) ||
+      (s.scope === "operator" && canOperate),
+  );
+  return (
+    <nav
+      aria-label="Secciones de activos"
+      className="flex flex-wrap gap-1 border-b border-border/60"
+    >
+      {visible.map((s) => (
+        <Link
+          key={s.key}
+          href={s.href}
+          aria-current={s.key === active ? "page" : undefined}
+          className={cn(
+            "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+            s.key === active
+              ? "border-primary font-medium text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {s.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

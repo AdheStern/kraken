@@ -218,6 +218,8 @@ model Asset {
   reportedModel        String?         @map("modelo_reportado")
   reportedMemoryMb     Int?            @map("memoria_reportada_mb")
   reportedStorageGb    Int?            @map("almacenamiento_reportado_gb")
+  // Último estado de Microsoft Defender Antivirus que reportó Intune (DefenderStatus, §2.12).
+  defenderStatus       Json?           @map("estado_antivirus")
   createdAt            DateTime        @default(now()) @map("creado_en") @db.Timestamptz
   updatedAt            DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
 

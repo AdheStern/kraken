@@ -5,6 +5,7 @@
 import { formatDistanceToNowStrict } from "date-fns";
 import { es } from "date-fns/locale";
 import { compareReportedHardware } from "@/domain/assets/compare-reported-hardware";
+import { toDefenderHealth } from "@/domain/assets/device-sync/defender-health";
 import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
 import { canSeeAssetCosts } from "@/server/authz/asset-permissions";
 import type { SessionUser } from "@/server/authz/roles";
@@ -12,6 +13,7 @@ import { scopeAssetQuery } from "@/server/authz/scope-asset-query";
 import { prisma } from "@/server/db";
 import type { AssetDetail } from "../types";
 import { loadAssetTimeline } from "./load-asset-timeline";
+import { readDefenderStatus } from "./read-defender-status";
 import { toAnatomySlots } from "./to-anatomy-slots";
 
 export async function getAssetDetail(
@@ -30,6 +32,7 @@ export async function getAssetDetail(
     },
   });
   if (!asset) return null;
+  const defender = readDefenderStatus(asset.defenderStatus);
   const pieces = asset.components.map((c) => ({
     id: c.id,
     typeCode: c.componentType.code,
@@ -89,6 +92,16 @@ export async function getAssetDetail(
                   ),
                 }
               : null,
+          defender: defender
+            ? {
+                ...toDefenderHealth(defender),
+                lastScanAgo: ago(
+                  defender.lastQuickScanAt
+                    ? new Date(defender.lastQuickScanAt)
+                    : null,
+                ),
+              }
+            : null,
         }
       : null,
     slots: toAnatomySlots(asset.category.slots, pieces),

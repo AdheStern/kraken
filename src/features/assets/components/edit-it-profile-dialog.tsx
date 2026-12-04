@@ -34,7 +34,7 @@ type Props = {
 
 const SOURCE_HINT = {
   INTUNE:
-    "Nombre, sistema, dominio y cifrado vienen de Intune; se actualizan cada noche.",
+    "Nombre, sistema, dominio, cifrado y antivirus vienen de Intune; se actualizan cada noche.",
   ENTRA: "Nombre, sistema y dominio vienen de Entra; se actualizan cada noche.",
   MANUAL: undefined,
 };

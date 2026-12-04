@@ -1,11 +1,13 @@
 // src/features/dashboards/queries/get-assets-dashboard.ts
 // Carga el parque de activos y las solicitudes pendientes para el tablero de activos (AGENTS.md §2.12, §6); los
 // indicadores los calcula summarizeAssetFleet. REGLA: pasa por scopeAssetQuery y scopeAssetRequestQuery (regla 7).
+import { toDefenderHealth } from "@/domain/assets/device-sync/defender-health";
 import { toBusinessDate } from "@/domain/calendar/business-date";
 import {
   type FleetSummary,
   summarizeAssetFleet,
 } from "@/domain/dashboards/asset-fleet";
+import { readDefenderStatus } from "@/features/assets/queries/read-defender-status";
 import type { SessionUser } from "@/server/authz/roles";
 import {
   scopeAssetQuery,
@@ -28,6 +30,7 @@ export async function getAssetsDashboard(
         isDiskEncrypted: true,
         profileSource: true,
         isCompliant: true,
+        defenderStatus: true,
         lastSeenAt: true,
         custodianId: true,
         receiptConfirmedAt: true,
@@ -52,6 +55,7 @@ export async function getAssetsDashboard(
       isDiskEncrypted: a.isDiskEncrypted,
       profileSource: a.profileSource,
       isCompliant: a.isCompliant,
+      antivirusTone: antivirusTone(a.defenderStatus),
       purchasedOn: day(a.purchasedOn),
       warrantyUntil: day(a.warrantyUntil),
       lastSeenOn: a.lastSeenAt ? toBusinessDate(a.lastSeenAt) : null,
@@ -60,4 +64,9 @@ export async function getAssetsDashboard(
     requests.map((r) => toBusinessDate(r.createdAt)),
     toBusinessDate(systemClock.now()),
   );
+}
+
+function antivirusTone(raw: unknown) {
+  const status = readDefenderStatus(raw);
+  return status ? toDefenderHealth(status).tone : null;
 }

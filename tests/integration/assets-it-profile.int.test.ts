@@ -108,10 +108,19 @@ describe("updateAssetItProfile", () => {
     const result = await db.$transaction((tx) =>
       updateAssetItProfile(tx, f.tiId, f.asset.id, {
         ...current,
-        antivirus: "Defender",
+        notes: "Teclado con una tecla floja",
       }),
     );
     expect(result.changed).toBe(1);
+    await expect(
+      db.$transaction((tx) =>
+        updateAssetItProfile(tx, f.tiId, f.asset.id, {
+          ...current,
+          notes: "Teclado con una tecla floja",
+          antivirus: "Otro",
+        }),
+      ),
+    ).rejects.toThrow(/cifrado y antivirus/);
   });
 
   it("una categoría sin ficha de TI no la admite", async () => {

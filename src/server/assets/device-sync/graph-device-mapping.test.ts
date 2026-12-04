@@ -6,6 +6,7 @@ import entra from "./fixtures/entra-devices.json";
 import intune from "./fixtures/intune-managed-devices.json";
 import {
   parseGraphPage,
+  toDefenderStatus,
   toEntraDevice,
   toIntuneDevice,
   toMemoryMb,
@@ -59,6 +60,7 @@ describe("toIntuneDevice", () => {
         memoryMb: null,
         storageGb: 255,
       },
+      defender: null,
     });
   });
 
@@ -82,9 +84,36 @@ describe("toIntuneDevice", () => {
   });
 
   it("la RAM llega aparte; un 0 es sin dato", () => {
-    expect(toMemoryMb({ physicalMemoryInBytes: 17_179_869_184 })).toBe(16_384);
-    expect(toMemoryMb({ physicalMemoryInBytes: 0 })).toBeNull();
-    expect(toMemoryMb({})).toBeNull();
+    const memory = toMemoryMb;
+    expect(memory({ physicalMemoryInBytes: 17_179_869_184 })).toBe(16_384);
+    expect(memory({ physicalMemoryInBytes: 0 })).toBeNull();
+    expect(memory({})).toBeNull();
+  });
+
+  it("lee el estado de Defender", () => {
+    expect(
+      toDefenderStatus({
+        malwareProtectionEnabled: true,
+        realTimeProtectionEnabled: true,
+        deviceState: "clean",
+        quickScanOverdue: true,
+        signatureUpdateOverdue: false,
+        signatureVersion: "1.463.601.0",
+        lastQuickScanDateTime: "2026-11-10T12:57:15Z",
+        lastFullScanDateTime: null,
+        lastReportedDateTime: "2026-12-04T15:47:41.6093088Z",
+        tamperProtectionEnabled: true,
+      }),
+    ).toEqual({
+      isProtectionEnabled: true,
+      isRealTimeEnabled: true,
+      threatState: "clean",
+      isSignatureOverdue: false,
+      isQuickScanOverdue: true,
+      signatureVersion: "1.463.601.0",
+      lastQuickScanAt: "2026-11-10T12:57:15Z",
+      reportedAt: "2026-12-04T15:47:41.6093088Z",
+    });
   });
 
   it("en período de gracia ya incumple", () => {

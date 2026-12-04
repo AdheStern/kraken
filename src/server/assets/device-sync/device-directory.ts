@@ -2,13 +2,14 @@
 // Contrato del directorio de equipos (Adapter, AGENTS.md §9 L, §2.12): hoy Graph (Intune y Entra); en los tests,
 // uno falso. Devuelve los dispositivos ya normalizados para matchDevices.
 import type { DirectoryDevice } from "@/domain/assets/device-sync/device-sync-types";
+import type { IntuneDetails } from "./graph-device-mapping";
 
 export interface DeviceDirectory {
   readonly name: string;
   listIntuneDevices(): Promise<DirectoryDevice[]>;
   listEntraDevices(): Promise<DirectoryDevice[]>;
-  // RAM total de un equipo de Intune en MB, o null si no la reporta.
-  readIntuneMemoryMb(intuneId: string): Promise<number | null>;
+  // RAM total y estado de Defender de un equipo de Intune (Graph no los da en el listado).
+  readIntuneDetails(intuneId: string): Promise<IntuneDetails>;
 }
 
 // REGLA: un directorio que falla es EXTERNAL_UNAVAILABLE (AGENTS.md §7); el job deja la pasada con el error.

@@ -1,6 +1,6 @@
 // src/features/dashboards/components/assets-board.tsx
 // Tablero de activos (AGENTS.md §2.12, §6): cifras del parque, lo que pide atención (fuera de dominio, sin cifrar,
-// sin cumplir políticas, sin conectarse, garantías, recepciones y solicitudes pendientes) y conteos por tipo, ciudad,
+// sin cumplir políticas, antivirus con problemas, sin conectarse, garantías, recepciones y solicitudes pendientes) y conteos por tipo, ciudad,
 // antigüedad y origen de la ficha de TI.
 import type { FleetSummary } from "@/domain/dashboards/asset-fleet";
 import { CountBars } from "./count-bars";
@@ -39,6 +39,11 @@ export function AssetsBoard({ board }: { board: FleetSummary }) {
           label="No cumplen políticas"
           value={n(board.nonCompliant)}
           hint="Según Intune; solo equipos enlazados."
+        />
+        <KpiTile
+          label="Antivirus con problemas"
+          value={n(board.antivirusIssues)}
+          hint="Defender apagado, con una amenaza o atrasado, según Intune."
         />
         <KpiTile
           label="Sin conectarse en 30 días"

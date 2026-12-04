@@ -2,6 +2,7 @@
 // Convierte las respuestas de Graph (managedDevices de Intune y devices de Entra) en DirectoryDevice (AGENTS.md
 // §2.12). Pura: el adaptador solo pide las páginas y las pasa por aquí.
 import { z } from "zod";
+import type { DefenderStatus } from "@/domain/assets/device-sync/defender-health";
 import type {
   DirectoryDevice,
   JoinType,
@@ -26,7 +27,25 @@ const intuneSchema = z.object({
   totalStorageSpaceInBytes: z.number().nullish(),
 });
 
+const flag = z.boolean().nullish();
+
 const memorySchema = z.object({ physicalMemoryInBytes: z.number().nullish() });
+
+const protectionSchema = z.object({
+  malwareProtectionEnabled: flag,
+  realTimeProtectionEnabled: flag,
+  deviceState: text,
+  signatureUpdateOverdue: flag,
+  quickScanOverdue: flag,
+  signatureVersion: text,
+  lastQuickScanDateTime: text,
+  lastReportedDateTime: text,
+});
+
+export type IntuneDetails = {
+  memoryMb: number | null;
+  defender: DefenderStatus | null;
+};
 
 const entraSchema = z.object({
   deviceId: z.string(),
@@ -78,6 +97,7 @@ export function toEntraDevice(raw: unknown): DirectoryDevice {
     lastSeenAt: toInstant(d.approximateLastSignInDateTime),
     primaryUser: null,
     hardware: null,
+    defender: null,
   };
 }
 
@@ -113,6 +133,7 @@ export function toIntuneDevice(
         ? Math.round(d.totalStorageSpaceInBytes / 1e9)
         : null,
     },
+    defender: null,
   };
 }
 
@@ -121,6 +142,22 @@ export function toIntuneDevice(
 export function toMemoryMb(raw: unknown): number | null {
   const bytes = memorySchema.parse(raw).physicalMemoryInBytes;
   return bytes ? Math.round(bytes / 2 ** 20) : null;
+}
+
+// TRAMPA: en v1.0, $expand=windowsProtectionState devuelve siempre null; el estado de Defender solo llega pidiendo
+// managedDevices/{id}/windowsProtectionState, que responde 404 si el equipo no lo reporta.
+export function toDefenderStatus(raw: unknown): DefenderStatus {
+  const p = protectionSchema.parse(raw);
+  return {
+    isProtectionEnabled: p.malwareProtectionEnabled ?? null,
+    isRealTimeEnabled: p.realTimeProtectionEnabled ?? null,
+    threatState: clean(p.deviceState),
+    isSignatureOverdue: p.signatureUpdateOverdue ?? null,
+    isQuickScanOverdue: p.quickScanOverdue ?? null,
+    signatureVersion: clean(p.signatureVersion),
+    lastQuickScanAt: toInstant(p.lastQuickScanDateTime),
+    reportedAt: toInstant(p.lastReportedDateTime),
+  };
 }
 
 // POR QUÉ: en período de gracia el equipo ya incumple; «unknown», «error» o «conflict» no dicen nada.

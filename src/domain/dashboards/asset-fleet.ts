@@ -1,6 +1,6 @@
 // src/domain/dashboards/asset-fleet.ts
 // Indicadores del parque de activos (AGENTS.md §2.12 y §6): equipos por estado, tipo y ciudad, ficha de TI en
-// riesgo (fuera de dominio, sin cifrar, sin cumplir políticas, sin conectarse), origen de la ficha (Intune, Entra o
+// riesgo (fuera de dominio, sin cifrar, sin cumplir políticas, antivirus con problemas, sin conectarse), origen de la ficha (Intune, Entra o
 // manual), garantías, antigüedad, recepciones sin confirmar y solicitudes pendientes.
 // Una foto de hoy: recibe la fecha de negocio, nunca la lee del reloj (regla 8).
 
@@ -13,6 +13,8 @@ export type FleetAsset = {
   isDiskEncrypted: boolean | null;
   profileSource: "MANUAL" | "INTUNE" | "ENTRA";
   isCompliant: boolean | null;
+  // Semáforo de Defender (toDefenderHealth); null si Intune no lo reporta.
+  antivirusTone: "ok" | "warn" | "bad" | null;
   // Fechas de negocio «aaaa-mm-dd».
   purchasedOn: string | null;
   warrantyUntil: string | null;
@@ -34,6 +36,7 @@ export type FleetSummary = {
   unencrypted: number;
   byProfileSource: Count[];
   nonCompliant: number;
+  antivirusIssues: number;
   staleDevices: number;
   warrantyExpired: number;
   warrantyEndingSoon: number;
@@ -83,6 +86,9 @@ export function summarizeAssetFleet(
     unencrypted: profiled.filter((a) => a.isDiskEncrypted === false).length,
     byProfileSource: countBy(profiled, (a) => SOURCE_LABELS[a.profileSource]),
     nonCompliant: profiled.filter((a) => a.isCompliant === false).length,
+    antivirusIssues: profiled.filter(
+      (a) => a.antivirusTone === "warn" || a.antivirusTone === "bad",
+    ).length,
     staleDevices: profiled.filter(
       (a) =>
         a.lastSeenOn !== null && daysBetween(a.lastSeenOn, today) > STALE_DAYS,

@@ -109,8 +109,8 @@ async function runPass(
   // se actualizan igual y el error queda en el registro y en la pasada.
   for (const link of match.links) {
     try {
-      const withMemory = await readMemory(directory, link);
-      if (await applyDeviceLink(db, withMemory, now)) updated++;
+      const detailed = await readDetails(directory, link);
+      if (await applyDeviceLink(db, detailed, now)) updated++;
     } catch (error) {
       failed++;
       log("error", "no se pudo actualizar un equipo", {
@@ -129,26 +129,31 @@ async function runPass(
   };
 }
 
-// POR QUÉ: sin la RAM la ficha se actualiza igual; se conserva la que había y el error queda en el registro.
-async function readMemory(
+// POR QUÉ: sin la RAM ni el estado de Defender la ficha se actualiza igual; se conserva lo que había y el error
+// queda en el registro.
+async function readDetails(
   directory: DeviceDirectory,
   link: DeviceLink,
 ): Promise<DeviceLink> {
   const { device } = link;
   if (device.source !== "INTUNE" || !device.hardware) return link;
-  const memoryMb = await directory
-    .readIntuneMemoryMb(device.id)
+  const details = await directory
+    .readIntuneDetails(device.id)
     .catch((error: unknown) => {
-      log("warn", "no se pudo leer la RAM de un equipo", {
+      log("warn", "no se pudo leer la RAM ni el antivirus de un equipo", {
         job: JOB,
         assetId: link.assetId,
         error: error instanceof Error ? error.message : String(error),
       });
-      return null;
+      return { memoryMb: null, defender: null };
     });
   return {
     ...link,
-    device: { ...device, hardware: { ...device.hardware, memoryMb } },
+    device: {
+      ...device,
+      hardware: { ...device.hardware, memoryMb: details.memoryMb },
+      defender: details.defender,
+    },
   };
 }
 

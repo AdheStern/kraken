@@ -48,7 +48,7 @@ export function ItProfileCard({
     ],
     ["Dominio", domain.text, domain.tone],
     ["Disco", disk.text, disk.tone],
-    ["Antivirus", profile.antivirus ?? "—"],
+    antivirusRow(profile.antivirus, sync?.defender ?? null),
   ];
   if (sync && sync.source !== "MANUAL") {
     // POR QUÉ: el cumplimiento solo lo conoce Intune; con Entra la fila diría siempre «Sin dato».
@@ -96,6 +96,18 @@ export function ItProfileCard({
       {sync?.hardware && <ReportedHardware hardware={sync.hardware} />}
     </section>
   );
+}
+
+// POR QUÉ: con estado de Defender, la fila dice si está activo y al día y cuándo fue el último análisis.
+function antivirusRow(
+  name: string | null,
+  defender: ItSyncView["defender"],
+): [string, string, Tone?] {
+  if (!defender) return ["Antivirus", name ?? "—"];
+  const scan = defender.lastScanAgo
+    ? ` · último análisis ${defender.lastScanAgo}`
+    : "";
+  return ["Antivirus", `Defender · ${defender.label}${scan}`, defender.tone];
 }
 
 function flag(value: boolean | null, badTone: Tone, yes: string, no: string) {

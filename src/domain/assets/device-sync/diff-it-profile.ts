@@ -1,7 +1,8 @@
 // src/domain/assets/device-sync/diff-it-profile.ts
 // Qué cambia en la ficha de TI de un activo con lo que reporta su directorio (AGENTS.md §2.12): solo los campos
-// que el directorio conoce; lo demás (dominio por nombre, antivirus, notas) sigue manual. Devuelve el antes y el
+// que el directorio conoce; lo demás (dominio por nombre, notas) sigue manual. Devuelve el antes y el
 // después de lo que cambió, o null si no cambió nada: eso es el movimiento CAMBIO_FICHA.
+import { DEFENDER_ANTIVIRUS } from "./defender-health";
 import type { DirectoryDevice } from "./device-sync-types";
 
 export type SyncedProfile = {
@@ -10,6 +11,7 @@ export type SyncedProfile = {
   osVersion: string | null;
   isDomainJoined: boolean | null;
   isDiskEncrypted: boolean | null;
+  antivirus: string | null;
 };
 
 export type ProfileDiff = {
@@ -23,10 +25,11 @@ const FIELDS = [
   "osVersion",
   "isDomainJoined",
   "isDiskEncrypted",
+  "antivirus",
 ] as const;
 
 // REGLA: «en dominio» = unido al AD local (híbrido). Solo unido a Entra no es dominio. Entra no sabe del
-// cifrado: se conserva lo que había.
+// cifrado ni del antivirus: se conserva lo que había. Con estado de Defender en Intune, el antivirus es Defender.
 export function toSyncedProfile(
   device: DirectoryDevice,
   current: SyncedProfile,
@@ -43,6 +46,7 @@ export function toSyncedProfile(
       device.source === "INTUNE" && device.isEncrypted !== null
         ? device.isEncrypted
         : current.isDiskEncrypted,
+    antivirus: device.defender ? DEFENDER_ANTIVIRUS : current.antivirus,
   };
 }
 

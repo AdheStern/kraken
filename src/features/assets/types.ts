@@ -2,6 +2,7 @@
 // Tipos de presentación del inventario de activos (AGENTS.md §2.12); nunca entidades Prisma completas.
 import type { AssetCondition } from "@/domain/assets/asset-condition";
 import type { HardwareComparison } from "@/domain/assets/compare-reported-hardware";
+import type { DefenderHealth } from "@/domain/assets/device-sync/defender-health";
 
 export type AssetStatusLabel =
   | "EN_ALMACEN"
@@ -75,6 +76,8 @@ export type ItSyncView = {
     model: string | null;
     comparison: HardwareComparison;
   } | null;
+  // Semáforo de Defender que reporta Intune (§2.12); null si no lo reporta.
+  defender: (DefenderHealth & { lastScanAgo: string | null }) | null;
 };
 
 export type TimelineEvent = {

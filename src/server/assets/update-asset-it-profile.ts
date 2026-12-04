@@ -54,7 +54,7 @@ export async function updateAssetItProfile(
   if (changed.some((key) => (synced as readonly string[]).includes(key)))
     throw new AssetRuleError(
       "VALIDATION",
-      `La ficha de ${asset.tag} viene de ${SOURCE[asset.profileSource]}: nombre, sistema operativo, dominio${asset.profileSource === "INTUNE" ? " y cifrado" : ""} se actualizan solos cada noche. Cambia solo los demás campos.`,
+      `La ficha de ${asset.tag} viene de ${SOURCE[asset.profileSource]}: nombre, sistema operativo, dominio${asset.profileSource === "INTUNE" ? ", cifrado y antivirus" : ""} se actualizan solos cada noche. Cambia solo los demás campos.`,
     );
   const before = Object.fromEntries(changed.map((key) => [key, asset[key]]));
   const after = Object.fromEntries(changed.map((key) => [key, profile[key]]));

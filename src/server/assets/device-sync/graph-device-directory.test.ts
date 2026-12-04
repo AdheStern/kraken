@@ -18,17 +18,34 @@ function stubGraph(token: () => Response, graph: () => Response) {
 const okToken = () => Response.json({ access_token: "tok", expires_in: 3600 });
 const list = () => new GraphDeviceDirectory(credentials).listEntraDevices();
 
-describe("GraphDeviceDirectory · RAM", () => {
-  it("pide la RAM de un equipo con $select", async () => {
+describe("GraphDeviceDirectory · detalle de un equipo", () => {
+  it("pide la RAM con $select y el antivirus aparte; sin estado de Defender (404) queda null", async () => {
     stubGraph(okToken, () =>
       Response.json({ physicalMemoryInBytes: 8_589_934_592 }),
     );
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("login.microsoftonline.com")) return okToken();
+      if (url.endsWith("/windowsProtectionState"))
+        return new Response("ResourceNotFound", { status: 404 });
+      return Response.json({ physicalMemoryInBytes: 8_589_934_592 });
+    });
     const directory = new GraphDeviceDirectory(credentials);
-    await expect(directory.readIntuneMemoryMb("m1")).resolves.toBe(8_192);
+    await expect(directory.readIntuneDetails("m1")).resolves.toEqual({
+      memoryMb: 8_192,
+      defender: null,
+    });
     const calls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
-    expect(calls.at(-1)).toContain(
-      "managedDevices/m1?$select=physicalMemoryInBytes",
+    expect(calls).toContain(
+      "https://graph.microsoft.com/v1.0/deviceManagement/managedDevices/m1?$select=id,physicalMemoryInBytes",
     );
+  });
+
+  it("otro error al leer el antivirus no se oculta", async () => {
+    stubGraph(okToken, () => new Response("boom", { status: 500 }));
+    await expect(
+      new GraphDeviceDirectory(credentials).readIntuneDetails("m1"),
+    ).rejects.toBeInstanceOf(DeviceDirectoryError);
   });
 });
 

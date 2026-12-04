@@ -1,6 +1,7 @@
 // src/domain/assets/device-sync/device-sync-types.ts
 // Tipos de la sincronización de la ficha de TI con Intune y Entra (AGENTS.md §2.12): el dispositivo tal como lo
 // reporta cada directorio, ya normalizado por el adaptador, y lo que el activo guarda para enlazarlo.
+import type { DefenderStatus } from "./defender-health";
 
 export type DeviceSourceCode = "INTUNE" | "ENTRA";
 
@@ -25,6 +26,8 @@ export type DirectoryDevice = {
   primaryUser: string | null;
   // Solo Intune; la RAM se lee aparte, equipo por equipo (Graph no la da en el listado).
   hardware: ReportedDeviceHardware | null;
+  // Solo Intune, leído con la RAM; null si el equipo no lo reporta.
+  defender: DefenderStatus | null;
 };
 
 export type ReportedDeviceHardware = {

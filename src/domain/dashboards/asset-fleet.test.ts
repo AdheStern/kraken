@@ -13,6 +13,7 @@ const asset = (over: Partial<FleetAsset>): FleetAsset => ({
   isDiskEncrypted: true,
   profileSource: "MANUAL",
   isCompliant: null,
+  antivirusTone: null,
   purchasedOn: null,
   warrantyUntil: null,
   lastSeenOn: null,
@@ -71,11 +72,13 @@ describe("summarizeAssetFleet", () => {
         asset({
           profileSource: "INTUNE",
           isCompliant: false,
+          antivirusTone: "bad",
           lastSeenOn: "2026-11-02",
         }),
         asset({
           profileSource: "INTUNE",
           isCompliant: true,
+          antivirusTone: "ok",
           lastSeenOn: "2026-11-03",
         }),
         asset({ profileSource: "ENTRA", lastSeenOn: "2026-12-02" }),
@@ -92,6 +95,7 @@ describe("summarizeAssetFleet", () => {
       { label: "Manual", count: 1 },
     ]);
     expect(summary.nonCompliant).toBe(1);
+    expect(summary.antivirusIssues).toBe(1);
     expect(summary.staleDevices).toBe(1);
   });
 

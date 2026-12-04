@@ -13,6 +13,16 @@ afterAll(() => db.$disconnect());
 
 const NOW = new Date("2026-12-03T07:00:00Z");
 const clock = { now: () => NOW };
+const DEFENDER = {
+  isProtectionEnabled: true,
+  isRealTimeEnabled: true,
+  threatState: "clean",
+  isSignatureOverdue: false,
+  isQuickScanOverdue: false,
+  signatureVersion: "1.463.592.0",
+  lastQuickScanAt: "2026-12-03T06:50:46Z",
+  reportedAt: "2026-12-03T06:55:00Z",
+};
 const code = () => randomUUID().slice(0, 8).toUpperCase();
 
 function device(over: Partial<DirectoryDevice>): DirectoryDevice {
@@ -30,6 +40,7 @@ function device(over: Partial<DirectoryDevice>): DirectoryDevice {
     lastSeenAt: "2026-12-02T14:00:00Z",
     primaryUser: null,
     hardware: null,
+    defender: null,
     ...over,
   };
 }
@@ -42,7 +53,7 @@ function directory(
     name: "falso",
     listIntuneDevices: async () => intune,
     listEntraDevices: async () => entra,
-    readIntuneMemoryMb: async () => 16_384,
+    readIntuneDetails: async () => ({ memoryMb: 16_384, defender: DEFENDER }),
   };
 }
 
@@ -108,6 +119,8 @@ describe("syncDevices", () => {
       reportedManufacturer: "HP",
       reportedMemoryMb: 16_384,
       reportedStorageGb: 254,
+      antivirus: "Microsoft Defender Antivirus",
+      defenderStatus: DEFENDER,
     });
     const moves = await fichaMoves(asset.id);
     expect(moves).toHaveLength(1);

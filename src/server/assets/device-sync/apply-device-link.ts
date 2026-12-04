@@ -47,6 +47,7 @@ export async function applyDeviceLink(
         isCompliant: device.isCompliant,
         lastSeenAt: device.lastSeenAt ? new Date(device.lastSeenAt) : null,
         ...toReportedHardware(device.hardware),
+        ...(device.defender ? { defenderStatus: device.defender } : {}),
       },
     });
     if (diff) await recordProfileChange(tx, asset.id, device.source, diff);
@@ -95,6 +96,7 @@ function pickProfile(asset: LockedAsset): SyncedProfile {
     osVersion: asset.osVersion,
     isDomainJoined: asset.isDomainJoined,
     isDiskEncrypted: asset.isDiskEncrypted,
+    antivirus: asset.antivirus,
   };
 }
 

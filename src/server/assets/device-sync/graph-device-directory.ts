@@ -12,7 +12,9 @@ import {
 } from "@/server/graph/graph-app-token";
 import { type DeviceDirectory, DeviceDirectoryError } from "./device-directory";
 import {
+  type IntuneDetails,
   parseGraphPage,
+  toDefenderStatus,
   toEntraDevice,
   toIntuneDevice,
   toMemoryMb,
@@ -49,9 +51,20 @@ export class GraphDeviceDirectory implements DeviceDirectory {
     return items.map((item) => toIntuneDevice(item, joins));
   }
 
-  async readIntuneMemoryMb(intuneId: string): Promise<number | null> {
-    const url = `${MANAGED_DEVICES_URL}/${encodeURIComponent(intuneId)}?$select=physicalMemoryInBytes`;
-    return toMemoryMb(await this.get(url));
+  async readIntuneDetails(intuneId: string): Promise<IntuneDetails> {
+    const device = `${MANAGED_DEVICES_URL}/${encodeURIComponent(intuneId)}`;
+    const [memory, protection] = await Promise.all([
+      this.get(`${device}?$select=id,physicalMemoryInBytes`),
+      this.get(`${device}/windowsProtectionState`).catch((error: unknown) => {
+        if (error instanceof DeviceDirectoryError && error.status === 404)
+          return null;
+        throw error;
+      }),
+    ]);
+    return {
+      memoryMb: toMemoryMb(memory),
+      defender: protection ? toDefenderStatus(protection) : null,
+    };
   }
 
   private async fetchAll(firstUrl: string): Promise<unknown[]> {

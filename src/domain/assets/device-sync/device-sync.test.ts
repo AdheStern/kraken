@@ -23,6 +23,7 @@ const device = (over: Partial<DirectoryDevice>): DirectoryDevice => ({
   lastSeenAt: daysAgo(1),
   primaryUser: null,
   hardware: null,
+  defender: null,
   ...over,
 });
 const entra = (over: Partial<DirectoryDevice>) =>
@@ -167,6 +168,7 @@ describe("toSyncedProfile y diffItProfile", () => {
     osVersion: "10.0.19045",
     isDomainJoined: null,
     isDiskEncrypted: false,
+    antivirus: null,
   };
 
   it("Intune trae cifrado; híbrido es dominio; solo devuelve lo que cambió", () => {
@@ -198,6 +200,24 @@ describe("toSyncedProfile y diffItProfile", () => {
       before: { isDomainJoined: null },
       after: { isDomainJoined: false },
     });
+  });
+
+  it("con estado de Defender en Intune, el antivirus es Defender; sin él, queda el que había", () => {
+    const status = {
+      isProtectionEnabled: true,
+      isRealTimeEnabled: true,
+      threatState: "clean",
+      isSignatureOverdue: false,
+      isQuickScanOverdue: false,
+      signatureVersion: null,
+      lastQuickScanAt: null,
+      reportedAt: null,
+    };
+    const manual = { ...current, antivirus: "Otro" };
+    expect(
+      toSyncedProfile(device({ defender: status }), manual).antivirus,
+    ).toBe("Microsoft Defender Antivirus");
+    expect(toSyncedProfile(device({}), manual).antivirus).toBe("Otro");
   });
 
   it("sin cambios no hay movimiento", () => {

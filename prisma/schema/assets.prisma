@@ -28,6 +28,18 @@ enum AssetStatus {
   @@schema("activos")
 }
 
+// Condición física de un activo con etiqueta o una pieza, aparte de su ubicación (AGENTS.md §2.12).
+enum AssetCondition {
+  BUENO
+  DANO_LEVE
+  DANO_MODERADO
+  DANO_GRAVE
+  INOPERATIVO
+
+  @@map("condicion")
+  @@schema("activos")
+}
+
 enum ComponentStatus {
   INSTALADO
   SUELTO
@@ -69,6 +81,7 @@ enum AssetOperationKind {
   TRASPASO
   TALLER
   FICHA
+  CONDICION
   REPARACION
   BAJA
 
@@ -84,6 +97,7 @@ enum AssetMovementKind {
   INSTALACION
   RETIRO
   CAMBIO_FICHA
+  CAMBIO_CONDICION
   REPARACION
   BAJA
 
@@ -177,6 +191,7 @@ model Asset {
   model              String?         @map("modelo")
   serial             String?
   status             AssetStatus     @map("estado")
+  condition          AssetCondition  @default(BUENO) @map("condicion")
   warehouseId        String?         @map("almacen_id") @db.Uuid
   custodianId        String?         @map("custodio_id")
   receiptConfirmedAt DateTime?       @map("recepcion_confirmada_en") @db.Timestamptz
@@ -226,6 +241,7 @@ model AssetComponent {
   capacityGb      Int?            @map("capacidad_gb")
   serial          String?
   status          ComponentStatus @map("estado")
+  condition       AssetCondition  @default(BUENO) @map("condicion")
   assetId         String?         @map("activo_id") @db.Uuid
   warehouseId     String?         @map("almacen_id") @db.Uuid
   createdAt       DateTime        @default(now()) @map("creado_en") @db.Timestamptz
@@ -295,6 +311,8 @@ model AssetMovement {
   toAssetId       String?           @map("hacia_activo_id") @db.Uuid
   profileBefore   Json?             @map("ficha_antes")
   profileAfter    Json?             @map("ficha_despues")
+  conditionBefore AssetCondition?   @map("condicion_antes")
+  conditionAfter  AssetCondition?   @map("condicion_despues")
   createdAt       DateTime          @default(now()) @map("creado_en") @db.Timestamptz
 
   operation     AssetOperation  @relation(fields: [operationId], references: [id])

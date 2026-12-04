@@ -63,3 +63,7 @@ ALTER TABLE activos.traspaso_linea
   ADD CONSTRAINT traspaso_linea_objeto_ck CHECK (num_nonnulls(activo_id, componente_id) = 1);
 ALTER TABLE activos.solicitud_baja
   ADD CONSTRAINT solicitud_baja_decision_ck CHECK ((estado = 'PENDIENTE') = (decidido_en IS NULL));
+
+-- REGLA: un cambio de condición guarda el antes y el después juntos (AGENTS.md §2.12).
+ALTER TABLE activos.movimiento
+  ADD CONSTRAINT movimiento_condicion_ck CHECK ((condicion_antes IS NULL) = (condicion_despues IS NULL));

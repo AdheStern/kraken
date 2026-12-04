@@ -61,6 +61,23 @@ const CATEGORIES: readonly CategorySeed[] = [
   { name: "Teléfono", tracking: "UNIDAD", hasItProfile: true, slots: {} },
   { name: "Docking", tracking: "UNIDAD", hasItProfile: false, slots: {} },
   { name: "Cable", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
+  // POR QUÉ: memoria USB y disco externo guardan datos de la empresa; van por unidad (decisión 2026-12-04).
+  { name: "Memoria USB", tracking: "UNIDAD", hasItProfile: false, slots: {} },
+  { name: "Disco externo", tracking: "UNIDAD", hasItProfile: false, slots: {} },
+  { name: "Cable HDMI", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
+  { name: "Cable USB", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
+  {
+    name: "Cable de red",
+    tracking: "CANTIDAD",
+    hasItProfile: false,
+    slots: {},
+  },
+  {
+    name: "Fuente de poder",
+    tracking: "CANTIDAD",
+    hasItProfile: false,
+    slots: {},
+  },
   { name: "Mouse", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
   { name: "Teclado", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
 ];

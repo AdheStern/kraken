@@ -1,6 +1,7 @@
 // src/server/assets/assign-asset.ts
 // Entrega un equipo del almacén general a una persona: una operación ASIGNACION con su movimiento, el lugar
 // del equipo en la misma transacción y el aviso a quien lo recibe (AGENTS.md §2.12, regla 6).
+import { canDeliverCondition } from "@/domain/assets/asset-condition";
 import { canTransitionAsset } from "@/domain/assets/asset-state-machine";
 import { recordAudit } from "@/server/audit/record-audit";
 import type { Tx } from "@/server/db";
@@ -27,6 +28,11 @@ export async function assignAsset(
     throw new AssetRuleError(
       "INVALID_STATE",
       `${asset.tag} no está en un almacén general; solo se entrega desde ahí.`,
+    );
+  if (!canDeliverCondition(asset.condition))
+    throw new AssetRuleError(
+      "INVALID_STATE",
+      `${asset.tag} está inoperativo; repáralo o cambia su condición antes de entregarlo.`,
     );
   await checkCustodian(tx, data.custodianId);
   const operation = await tx.assetOperation.create({

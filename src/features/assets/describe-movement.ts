@@ -21,6 +21,8 @@ export type MovementFacts = {
   profileAfter: Record<string, unknown> | null;
   conditionBefore?: AssetCondition | null;
   conditionAfter?: AssetCondition | null;
+  tagBefore?: string | null;
+  tagAfter?: string | null;
   // Piezas dadas de alta junto con el equipo, en la misma operación: van en una sola línea.
   registeredPieces?: readonly string[];
 };
@@ -73,6 +75,11 @@ export function describeMovement(
         detail: m.conditionBefore
           ? `antes: ${CONDITION_LABELS[m.conditionBefore].toLowerCase()}`
           : null,
+      };
+    case "CAMBIO_ETIQUETA":
+      return {
+        title: `Etiqueta cambiada a ${m.tagAfter ?? "otra"}`,
+        detail: m.tagBefore ? `antes: ${m.tagBefore}` : null,
       };
     case "REPARACION":
       return { title: "Pasó a reparación", detail: placeName(m.to) };

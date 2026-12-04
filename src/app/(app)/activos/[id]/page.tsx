@@ -20,6 +20,7 @@ import { ASSET_STATUS_LABELS } from "@/features/assets/components/asset-labels";
 import { AssetTimeline } from "@/features/assets/components/asset-timeline";
 import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dialog";
 import { ChangeConditionDialog } from "@/features/assets/components/change-condition-dialog";
+import { ChangeTagDialog } from "@/features/assets/components/change-tag-dialog";
 import { ConditionBadge } from "@/features/assets/components/condition-badge";
 import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
 import { RequestDisposalDialog } from "@/features/assets/components/disposals/request-disposal-dialog";
@@ -76,11 +77,14 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
             <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
             <ConditionBadge condition={asset.condition} />
             {canOperateAssets(user) && asset.status !== "BAJA" && (
-              <ChangeConditionDialog
-                target={{ assetId: asset.id }}
-                label={asset.tag}
-                current={asset.condition}
-              />
+              <>
+                <ChangeTagDialog assetId={asset.id} tag={asset.tag} />
+                <ChangeConditionDialog
+                  target={{ assetId: asset.id }}
+                  label={asset.tag}
+                  current={asset.condition}
+                />
+              </>
             )}
             {canOperateAssets(user) && <TiActions asset={asset} />}
             {canOperateAssets(user) && asset.slots.length > 0 && (

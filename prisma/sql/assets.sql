@@ -67,3 +67,6 @@ ALTER TABLE activos.solicitud_baja
 -- REGLA: un cambio de condición guarda el antes y el después juntos (AGENTS.md §2.12).
 ALTER TABLE activos.movimiento
   ADD CONSTRAINT movimiento_condicion_ck CHECK ((condicion_antes IS NULL) = (condicion_despues IS NULL));
+-- REGLA: un cambio de etiqueta guarda la anterior y la nueva juntas (AGENTS.md §2.12).
+ALTER TABLE activos.movimiento
+  ADD CONSTRAINT movimiento_etiqueta_ck CHECK ((etiqueta_antes IS NULL) = (etiqueta_despues IS NULL));

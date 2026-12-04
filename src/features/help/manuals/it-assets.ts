@@ -51,6 +51,14 @@ export const IT_ASSETS_MANUAL: Manual = {
       ],
     },
     {
+      heading: "Etiqueta",
+      steps: [
+        "Si la etiqueta física de un equipo no coincide con la de Kraken, en su ficha usa Etiqueta: escribe la nueva (DIMA-00123 o solo 123) y el motivo.",
+        "La anterior queda en su historial y no se vuelve a usar; tampoco se acepta una etiqueta que tiene o tuvo otro equipo.",
+        "Las altas siguientes saltan las etiquetas que ya están tomadas.",
+      ],
+    },
+    {
       heading: "Cambiar piezas",
       steps: [
         "Cambiar piezas abre la mesa de taller: elige hasta dos equipos y la bandeja de piezas sueltas de un almacén.",

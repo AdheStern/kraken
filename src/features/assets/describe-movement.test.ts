@@ -116,4 +116,16 @@ describe("describeMovement", () => {
       detail: "antes: buen estado",
     });
   });
+
+  it("el cambio de etiqueta dice la nueva y la anterior", () => {
+    const change = facts({
+      kind: "CAMBIO_ETIQUETA",
+      tagBefore: "DIMA-00007",
+      tagAfter: "DIMA-00123",
+    });
+    expect(describeMovement(change, "A")).toEqual({
+      title: "Etiqueta cambiada a DIMA-00123",
+      detail: "antes: DIMA-00007",
+    });
+  });
 });

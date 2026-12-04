@@ -74,6 +74,8 @@ export async function loadAssetTimeline(
         profileAfter: asRecord(row.profileAfter),
         conditionBefore: row.conditionBefore,
         conditionAfter: row.conditionAfter,
+        tagBefore: row.tagBefore,
+        tagAfter: row.tagAfter,
         registeredPieces: row.componentId
           ? undefined
           : [...(altaPieces.get(row.operationId) ?? [])].reverse(),

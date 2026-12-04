@@ -82,6 +82,7 @@ enum AssetOperationKind {
   TALLER
   FICHA
   CONDICION
+  ETIQUETA
   REPARACION
   BAJA
 
@@ -98,6 +99,7 @@ enum AssetMovementKind {
   RETIRO
   CAMBIO_FICHA
   CAMBIO_CONDICION
+  CAMBIO_ETIQUETA
   REPARACION
   BAJA
 
@@ -320,6 +322,8 @@ model AssetMovement {
   profileAfter    Json?             @map("ficha_despues")
   conditionBefore AssetCondition?   @map("condicion_antes")
   conditionAfter  AssetCondition?   @map("condicion_despues")
+  tagBefore       String?           @map("etiqueta_antes")
+  tagAfter        String?           @map("etiqueta_despues")
   createdAt       DateTime          @default(now()) @map("creado_en") @db.Timestamptz
 
   operation     AssetOperation  @relation(fields: [operationId], references: [id])

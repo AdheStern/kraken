@@ -184,37 +184,42 @@ model AssetCategorySlot {
 
 // REGLA: ubicación y estado son caché de activos.movimiento; cambian solo junto a su movimiento (§0.6).
 model Asset {
-  id                 String          @id @default(uuid(7)) @db.Uuid
-  tag                String          @unique @map("etiqueta")
-  categoryId         String          @map("categoria_id") @db.Uuid
-  brand              String?         @map("marca")
-  model              String?         @map("modelo")
-  serial             String?
-  status             AssetStatus     @map("estado")
-  condition          AssetCondition  @default(BUENO) @map("condicion")
-  warehouseId        String?         @map("almacen_id") @db.Uuid
-  custodianId        String?         @map("custodio_id")
-  receiptConfirmedAt DateTime?       @map("recepcion_confirmada_en") @db.Timestamptz
-  purchasedOn        DateTime?       @map("fecha_compra") @db.Date
-  purchaseCostUsd    Decimal?        @map("costo_compra_usd") @db.Decimal(18, 2)
-  warrantyUntil      DateTime?       @map("garantia_hasta") @db.Date
-  hostname           String?         @map("nombre_equipo")
-  operatingSystem    String?         @map("sistema_operativo")
-  osVersion          String?         @map("so_version")
-  isDomainJoined     Boolean?        @map("en_dominio")
-  domain             String?         @map("dominio")
-  isDiskEncrypted    Boolean?        @map("disco_cifrado")
-  antivirus          String?
-  notes              String?         @map("notas")
+  id                   String          @id @default(uuid(7)) @db.Uuid
+  tag                  String          @unique @map("etiqueta")
+  categoryId           String          @map("categoria_id") @db.Uuid
+  brand                String?         @map("marca")
+  model                String?         @map("modelo")
+  serial               String?
+  status               AssetStatus     @map("estado")
+  condition            AssetCondition  @default(BUENO) @map("condicion")
+  warehouseId          String?         @map("almacen_id") @db.Uuid
+  custodianId          String?         @map("custodio_id")
+  receiptConfirmedAt   DateTime?       @map("recepcion_confirmada_en") @db.Timestamptz
+  purchasedOn          DateTime?       @map("fecha_compra") @db.Date
+  purchaseCostUsd      Decimal?        @map("costo_compra_usd") @db.Decimal(18, 2)
+  warrantyUntil        DateTime?       @map("garantia_hasta") @db.Date
+  hostname             String?         @map("nombre_equipo")
+  operatingSystem      String?         @map("sistema_operativo")
+  osVersion            String?         @map("so_version")
+  isDomainJoined       Boolean?        @map("en_dominio")
+  domain               String?         @map("dominio")
+  isDiskEncrypted      Boolean?        @map("disco_cifrado")
+  antivirus            String?
+  notes                String?         @map("notas")
   // Sincronización con Intune y Entra (AGENTS.md §2.12): de dónde sale la ficha y los ids que la enlazan.
-  profileSource      ItProfileSource @default(MANUAL) @map("fuente_ficha")
-  intuneDeviceId     String?         @unique @map("intune_id")
-  entraDeviceId      String?         @unique @map("entra_device_id")
-  profileReadAt      DateTime?       @map("ficha_leida_en") @db.Timestamptz
-  isCompliant        Boolean?        @map("cumple_politicas")
-  lastSeenAt         DateTime?       @map("ultima_conexion_en") @db.Timestamptz
-  createdAt          DateTime        @default(now()) @map("creado_en") @db.Timestamptz
-  updatedAt          DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
+  profileSource        ItProfileSource @default(MANUAL) @map("fuente_ficha")
+  intuneDeviceId       String?         @unique @map("intune_id")
+  entraDeviceId        String?         @unique @map("entra_device_id")
+  profileReadAt        DateTime?       @map("ficha_leida_en") @db.Timestamptz
+  isCompliant          Boolean?        @map("cumple_politicas")
+  lastSeenAt           DateTime?       @map("ultima_conexion_en") @db.Timestamptz
+  // Hardware que reporta Intune (§2.12): solo totales, para compararlos con las piezas registradas.
+  reportedManufacturer String?         @map("fabricante_reportado")
+  reportedModel        String?         @map("modelo_reportado")
+  reportedMemoryMb     Int?            @map("memoria_reportada_mb")
+  reportedStorageGb    Int?            @map("almacenamiento_reportado_gb")
+  createdAt            DateTime        @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt            DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
 
   category      AssetCategory       @relation(fields: [categoryId], references: [id])
   warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])

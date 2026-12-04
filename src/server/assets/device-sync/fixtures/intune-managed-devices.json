@@ -1,5 +1,5 @@
 {
-  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#deviceManagement/managedDevices(id,azureADDeviceId,deviceName,serialNumber,operatingSystem,osVersion,isEncrypted,complianceState,lastSyncDateTime,userPrincipalName)",
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#deviceManagement/managedDevices(id,azureADDeviceId,deviceName,serialNumber,operatingSystem,osVersion,isEncrypted,complianceState,lastSyncDateTime,userPrincipalName,manufacturer,model,totalStorageSpaceInBytes)",
   "@odata.nextLink": "https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$skiptoken=abc",
   "value": [
     {
@@ -12,7 +12,11 @@
       "isEncrypted": true,
       "complianceState": "compliant",
       "lastSyncDateTime": "2026-12-02T14:05:11Z",
-      "userPrincipalName": "Ana.Perez@dima.com.bo"
+      "userPrincipalName": "Ana.Perez@dima.com.bo",
+      "manufacturer": "HP",
+      "model": "HP EliteBook 840 G8 Notebook PC",
+      "totalStorageSpaceInBytes": 254721327104,
+      "physicalMemoryInBytes": 0
     },
     {
       "id": "6f1c1d2e-0000-4000-8000-000000000002",
@@ -24,7 +28,10 @@
       "isEncrypted": false,
       "complianceState": "unknown",
       "lastSyncDateTime": "0001-01-01T00:00:00Z",
-      "userPrincipalName": ""
+      "userPrincipalName": "",
+      "manufacturer": null,
+      "model": "",
+      "totalStorageSpaceInBytes": 0
     }
   ]
 }

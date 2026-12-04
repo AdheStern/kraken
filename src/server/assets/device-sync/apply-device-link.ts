@@ -46,6 +46,7 @@ export async function applyDeviceLink(
         profileReadAt: now,
         isCompliant: device.isCompliant,
         lastSeenAt: device.lastSeenAt ? new Date(device.lastSeenAt) : null,
+        ...toReportedHardware(device.hardware),
       },
     });
     if (diff) await recordProfileChange(tx, asset.id, device.source, diff);
@@ -53,6 +54,18 @@ export async function applyDeviceLink(
     if (link.isNew || diff) await warnOtherUser(tx, asset, device.primaryUser);
     return diff !== null;
   });
+}
+
+// POR QUÉ: el hardware reportado es una lectura del directorio, como el cumplimiento: no es parte de la ficha ni
+// deja CAMBIO_FICHA. Un dato que no llegó (null) conserva el anterior.
+function toReportedHardware(hardware: DeviceLink["device"]["hardware"]) {
+  if (!hardware) return {};
+  return {
+    reportedManufacturer: hardware.manufacturer ?? undefined,
+    reportedModel: hardware.model ?? undefined,
+    reportedMemoryMb: hardware.memoryMb ?? undefined,
+    reportedStorageGb: hardware.storageGb ?? undefined,
+  };
 }
 
 async function recordProfileChange(

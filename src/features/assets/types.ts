@@ -1,6 +1,7 @@
 // src/features/assets/types.ts
 // Tipos de presentación del inventario de activos (AGENTS.md §2.12); nunca entidades Prisma completas.
 import type { AssetCondition } from "@/domain/assets/asset-condition";
+import type { HardwareComparison } from "@/domain/assets/compare-reported-hardware";
 
 export type AssetStatusLabel =
   | "EN_ALMACEN"
@@ -68,6 +69,12 @@ export type ItSyncView = {
   readAgo: string | null;
   isCompliant: boolean | null;
   lastSeenAgo: string | null;
+  // Lo que Intune reporta del equipo frente a sus piezas registradas (§2.12); null si no lo reporta.
+  hardware: {
+    manufacturer: string | null;
+    model: string | null;
+    comparison: HardwareComparison;
+  } | null;
 };
 
 export type TimelineEvent = {

@@ -6,6 +6,7 @@ import type {
   DirectoryDevice,
   JoinType,
 } from "@/domain/assets/device-sync/device-sync-types";
+import { toOsName } from "@/domain/assets/device-sync/to-os-name";
 
 const text = z.string().nullish();
 
@@ -20,7 +21,12 @@ const intuneSchema = z.object({
   complianceState: text,
   lastSyncDateTime: text,
   userPrincipalName: text,
+  manufacturer: text,
+  model: text,
+  totalStorageSpaceInBytes: z.number().nullish(),
 });
+
+const memorySchema = z.object({ physicalMemoryInBytes: z.number().nullish() });
 
 const entraSchema = z.object({
   deviceId: z.string(),
@@ -61,13 +67,17 @@ export function toEntraDevice(raw: unknown): DirectoryDevice {
     entraDeviceId: null,
     name: clean(d.displayName),
     serial: null,
-    operatingSystem: clean(d.operatingSystem),
+    operatingSystem: toOsName(
+      clean(d.operatingSystem),
+      clean(d.operatingSystemVersion),
+    ),
     osVersion: clean(d.operatingSystemVersion),
     joinType: TRUST_TYPES[(d.trustType ?? "").toLowerCase()] ?? null,
     isEncrypted: null,
     isCompliant: null,
     lastSeenAt: toInstant(d.approximateLastSignInDateTime),
     primaryUser: null,
+    hardware: null,
   };
 }
 
@@ -88,14 +98,29 @@ export function toIntuneDevice(
     entraDeviceId,
     name: clean(d.deviceName),
     serial: clean(d.serialNumber),
-    operatingSystem: clean(d.operatingSystem),
+    operatingSystem: toOsName(clean(d.operatingSystem), clean(d.osVersion)),
     osVersion: clean(d.osVersion),
     joinType: entraDeviceId ? (joinByEntraId.get(entraDeviceId) ?? null) : null,
     isEncrypted: d.isEncrypted ?? null,
     isCompliant: toCompliance(d.complianceState),
     lastSeenAt: toInstant(d.lastSyncDateTime),
     primaryUser: clean(d.userPrincipalName),
+    hardware: {
+      manufacturer: clean(d.manufacturer),
+      model: clean(d.model),
+      memoryMb: null,
+      storageGb: d.totalStorageSpaceInBytes
+        ? Math.round(d.totalStorageSpaceInBytes / 1e9)
+        : null,
+    },
   };
+}
+
+// TRAMPA: en Graph v1.0 el listado de managedDevices trae physicalMemoryInBytes en 0; el valor real solo llega al
+// pedir un equipo con $select. Un 0 es «sin dato».
+export function toMemoryMb(raw: unknown): number | null {
+  const bytes = memorySchema.parse(raw).physicalMemoryInBytes;
+  return bytes ? Math.round(bytes / 2 ** 20) : null;
 }
 
 // POR QUÉ: en período de gracia el equipo ya incumple; «unknown», «error» o «conflict» no dicen nada.

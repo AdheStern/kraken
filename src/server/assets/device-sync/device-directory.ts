@@ -7,6 +7,8 @@ export interface DeviceDirectory {
   readonly name: string;
   listIntuneDevices(): Promise<DirectoryDevice[]>;
   listEntraDevices(): Promise<DirectoryDevice[]>;
+  // RAM total de un equipo de Intune en MB, o null si no la reporta.
+  readIntuneMemoryMb(intuneId: string): Promise<number | null>;
 }
 
 // REGLA: un directorio que falla es EXTERNAL_UNAVAILABLE (AGENTS.md §7); el job deja la pasada con el error.

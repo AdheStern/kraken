@@ -2,7 +2,10 @@
 // Una pasada del job assets.sync-devices (AGENTS.md §2.12, §7 jobs): lee Intune y Entra, enlaza con matchDevices,
 // actualiza la ficha de cada activo enlazado, reemplaza la lista de sin enlazar y deja la pasada registrada.
 
-import type { UnlinkedDeviceResult } from "@/domain/assets/device-sync/device-sync-types";
+import type {
+  DeviceLink,
+  UnlinkedDeviceResult,
+} from "@/domain/assets/device-sync/device-sync-types";
 import { matchDevices } from "@/domain/assets/device-sync/match-devices";
 import type { Clock } from "@/domain/clock";
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -106,7 +109,8 @@ async function runPass(
   // se actualizan igual y el error queda en el registro y en la pasada.
   for (const link of match.links) {
     try {
-      if (await applyDeviceLink(db, link, now)) updated++;
+      const withMemory = await readMemory(directory, link);
+      if (await applyDeviceLink(db, withMemory, now)) updated++;
     } catch (error) {
       failed++;
       log("error", "no se pudo actualizar un equipo", {
@@ -122,6 +126,29 @@ async function runPass(
     updated,
     unlinked: match.unlinked.length,
     failed,
+  };
+}
+
+// POR QUÉ: sin la RAM la ficha se actualiza igual; se conserva la que había y el error queda en el registro.
+async function readMemory(
+  directory: DeviceDirectory,
+  link: DeviceLink,
+): Promise<DeviceLink> {
+  const { device } = link;
+  if (device.source !== "INTUNE" || !device.hardware) return link;
+  const memoryMb = await directory
+    .readIntuneMemoryMb(device.id)
+    .catch((error: unknown) => {
+      log("warn", "no se pudo leer la RAM de un equipo", {
+        job: JOB,
+        assetId: link.assetId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    });
+  return {
+    ...link,
+    device: { ...device, hardware: { ...device.hardware, memoryMb } },
   };
 }
 

@@ -23,6 +23,15 @@ export type DirectoryDevice = {
   isCompliant: boolean | null;
   lastSeenAt: string | null;
   primaryUser: string | null;
+  // Solo Intune; la RAM se lee aparte, equipo por equipo (Graph no la da en el listado).
+  hardware: ReportedDeviceHardware | null;
+};
+
+export type ReportedDeviceHardware = {
+  manufacturer: string | null;
+  model: string | null;
+  memoryMb: number | null;
+  storageGb: number | null;
 };
 
 export type LinkableAsset = {

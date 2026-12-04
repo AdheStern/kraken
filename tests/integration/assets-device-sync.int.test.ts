@@ -29,6 +29,7 @@ function device(over: Partial<DirectoryDevice>): DirectoryDevice {
     isCompliant: true,
     lastSeenAt: "2026-12-02T14:00:00Z",
     primaryUser: null,
+    hardware: null,
     ...over,
   };
 }
@@ -41,6 +42,7 @@ function directory(
     name: "falso",
     listIntuneDevices: async () => intune,
     listEntraDevices: async () => entra,
+    readIntuneMemoryMb: async () => 16_384,
   };
 }
 
@@ -84,6 +86,12 @@ describe("syncDevices", () => {
       serial: asset.serial?.toLowerCase(),
       name: "LPZ-LT-01",
       entraDeviceId: randomUUID(),
+      hardware: {
+        manufacturer: "HP",
+        model: "EliteBook 840 G8",
+        memoryMb: null,
+        storageGb: 254,
+      },
     });
     const result = await syncDevices(db, directory([intune]), clock);
     expect(result).toMatchObject({ updated: 1, failed: 0 });
@@ -97,6 +105,9 @@ describe("syncDevices", () => {
       isDiskEncrypted: true,
       isCompliant: true,
       profileReadAt: NOW,
+      reportedManufacturer: "HP",
+      reportedMemoryMb: 16_384,
+      reportedStorageGb: 254,
     });
     const moves = await fichaMoves(asset.id);
     expect(moves).toHaveLength(1);

@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { ItProfileView, ItSyncView } from "../types";
+import { ReportedHardware } from "./reported-hardware";
 
 type Tone = "ok" | "warn" | "bad" | "none";
 
@@ -87,11 +88,12 @@ export function ItProfileCard({
                   aria-hidden="true"
                 />
               )}
-              <span className="truncate">{value}</span>
+              <span className="[overflow-wrap:anywhere]">{value}</span>
             </dd>
           </div>
         ))}
       </dl>
+      {sync?.hardware && <ReportedHardware hardware={sync.hardware} />}
     </section>
   );
 }

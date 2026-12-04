@@ -4,6 +4,7 @@
 // solo viaja a quien lo ve (canSeeAssetCosts, regla 12).
 import { formatDistanceToNowStrict } from "date-fns";
 import { es } from "date-fns/locale";
+import { compareReportedHardware } from "@/domain/assets/compare-reported-hardware";
 import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
 import { canSeeAssetCosts } from "@/server/authz/asset-permissions";
 import type { SessionUser } from "@/server/authz/roles";
@@ -74,6 +75,20 @@ export async function getAssetDetail(
           readAgo: ago(asset.profileReadAt),
           isCompliant: asset.isCompliant,
           lastSeenAgo: ago(asset.lastSeenAt),
+          hardware:
+            asset.profileSource === "INTUNE"
+              ? {
+                  manufacturer: asset.reportedManufacturer,
+                  model: asset.reportedModel,
+                  comparison: compareReportedHardware(
+                    {
+                      memoryMb: asset.reportedMemoryMb,
+                      storageGb: asset.reportedStorageGb,
+                    },
+                    pieces,
+                  ),
+                }
+              : null,
         }
       : null,
     slots: toAnatomySlots(asset.category.slots, pieces),

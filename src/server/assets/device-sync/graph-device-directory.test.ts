@@ -18,6 +18,20 @@ function stubGraph(token: () => Response, graph: () => Response) {
 const okToken = () => Response.json({ access_token: "tok", expires_in: 3600 });
 const list = () => new GraphDeviceDirectory(credentials).listEntraDevices();
 
+describe("GraphDeviceDirectory · RAM", () => {
+  it("pide la RAM de un equipo con $select", async () => {
+    stubGraph(okToken, () =>
+      Response.json({ physicalMemoryInBytes: 8_589_934_592 }),
+    );
+    const directory = new GraphDeviceDirectory(credentials);
+    await expect(directory.readIntuneMemoryMb("m1")).resolves.toBe(8_192);
+    const calls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    expect(calls.at(-1)).toContain(
+      "managedDevices/m1?$select=physicalMemoryInBytes",
+    );
+  });
+});
+
 describe("GraphDeviceDirectory · errores", () => {
   it("un 403 de Graph pide revisar los permisos de aplicación", async () => {
     stubGraph(

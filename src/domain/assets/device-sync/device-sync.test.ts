@@ -22,6 +22,7 @@ const device = (over: Partial<DirectoryDevice>): DirectoryDevice => ({
   isCompliant: true,
   lastSeenAt: daysAgo(1),
   primaryUser: null,
+  hardware: null,
   ...over,
 });
 const entra = (over: Partial<DirectoryDevice>) =>

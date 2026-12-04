@@ -15,10 +15,12 @@ import {
   parseGraphPage,
   toEntraDevice,
   toIntuneDevice,
+  toMemoryMb,
 } from "./graph-device-mapping";
 
 const GRAPH_URL = "https://graph.microsoft.com/v1.0";
-const INTUNE_URL = `${GRAPH_URL}/deviceManagement/managedDevices?$select=id,azureADDeviceId,deviceName,serialNumber,operatingSystem,osVersion,isEncrypted,complianceState,lastSyncDateTime,userPrincipalName`;
+const MANAGED_DEVICES_URL = `${GRAPH_URL}/deviceManagement/managedDevices`;
+const INTUNE_URL = `${MANAGED_DEVICES_URL}?$select=id,azureADDeviceId,deviceName,serialNumber,operatingSystem,osVersion,isEncrypted,complianceState,lastSyncDateTime,userPrincipalName,manufacturer,model,totalStorageSpaceInBytes`;
 const ENTRA_URL = `${GRAPH_URL}/devices?$top=999&$select=id,deviceId,displayName,operatingSystem,operatingSystemVersion,trustType,approximateLastSignInDateTime`;
 
 export class GraphDeviceDirectory implements DeviceDirectory {
@@ -45,6 +47,11 @@ export class GraphDeviceDirectory implements DeviceDirectory {
     );
     const items = await this.fetchAll(INTUNE_URL);
     return items.map((item) => toIntuneDevice(item, joins));
+  }
+
+  async readIntuneMemoryMb(intuneId: string): Promise<number | null> {
+    const url = `${MANAGED_DEVICES_URL}/${encodeURIComponent(intuneId)}?$select=physicalMemoryInBytes`;
+    return toMemoryMb(await this.get(url));
   }
 
   private async fetchAll(firstUrl: string): Promise<unknown[]> {

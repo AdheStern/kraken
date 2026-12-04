@@ -8,6 +8,7 @@ import {
   parseGraphPage,
   toEntraDevice,
   toIntuneDevice,
+  toMemoryMb,
 } from "./graph-device-mapping";
 
 describe("toEntraDevice", () => {
@@ -45,13 +46,19 @@ describe("toIntuneDevice", () => {
       entraDeviceId: "a1b2c3d4-0000-4000-8000-0000000000e1",
       name: "LPZ-LT-0042",
       serial: "5CG1234XYZ",
-      operatingSystem: "Windows",
+      operatingSystem: "Windows 11",
       osVersion: "10.0.22631.4460",
       joinType: "HIBRIDO",
       isEncrypted: true,
       isCompliant: true,
       lastSeenAt: "2026-12-02T14:05:11Z",
       primaryUser: "Ana.Perez@dima.com.bo",
+      hardware: {
+        manufacturer: "HP",
+        model: "HP EliteBook 840 G8 Notebook PC",
+        memoryMb: null,
+        storageGb: 255,
+      },
     });
   });
 
@@ -64,7 +71,20 @@ describe("toIntuneDevice", () => {
       isCompliant: null,
       lastSeenAt: null,
       primaryUser: null,
+      operatingSystem: "Windows 10",
+      hardware: {
+        manufacturer: null,
+        model: null,
+        memoryMb: null,
+        storageGb: null,
+      },
     });
+  });
+
+  it("la RAM llega aparte; un 0 es sin dato", () => {
+    expect(toMemoryMb({ physicalMemoryInBytes: 17_179_869_184 })).toBe(16_384);
+    expect(toMemoryMb({ physicalMemoryInBytes: 0 })).toBeNull();
+    expect(toMemoryMb({})).toBeNull();
   });
 
   it("en período de gracia ya incumple", () => {

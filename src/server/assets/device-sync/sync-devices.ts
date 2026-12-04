@@ -6,9 +6,10 @@ import type { UnlinkedDeviceResult } from "@/domain/assets/device-sync/device-sy
 import { matchDevices } from "@/domain/assets/device-sync/match-devices";
 import type { Clock } from "@/domain/clock";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { AssetRuleError } from "@/server/assets/asset-errors";
 import { log } from "@/server/log";
 import { applyDeviceLink } from "./apply-device-link";
-import type { DeviceDirectory } from "./device-directory";
+import { type DeviceDirectory, DeviceDirectoryError } from "./device-directory";
 
 export type SyncDevicesResult = {
   linked: number;
@@ -18,12 +19,15 @@ export type SyncDevicesResult = {
 };
 
 const JOB = "assets.sync-devices";
+// POR QUÉ: una pasada sin terminar más vieja que esto es un proceso que murió; no bloquea la siguiente.
+const STALE_RUN_MS = 30 * 60_000;
 
 export async function syncDevices(
   db: PrismaClient,
   directory: DeviceDirectory,
   clock: Clock,
 ): Promise<SyncDevicesResult> {
+  await assertNoRunningSync(db, clock.now());
   const run = await db.deviceSync.create({ data: { startedAt: clock.now() } });
   try {
     const result = await runPass(db, directory, clock.now());
@@ -46,6 +50,10 @@ export async function syncDevices(
     log("error", "la sincronización de equipos falló", {
       job: JOB,
       error: message,
+      ...(error instanceof DeviceDirectoryError && {
+        status: error.status,
+        detail: error.detail,
+      }),
     });
     await db.deviceSync.update({
       where: { id: run.id },
@@ -53,6 +61,23 @@ export async function syncDevices(
     });
     throw error;
   }
+}
+
+// LIMITACIÓN: dos arranques en el mismo instante pueden pasar ambos; cada equipo se actualiza en su transacción
+// con el activo bloqueado y solo con lo que cambió, así que repetir una pasada no duplica movimientos.
+async function assertNoRunningSync(db: PrismaClient, now: Date) {
+  const running = await db.deviceSync.findFirst({
+    where: {
+      finishedAt: null,
+      startedAt: { gt: new Date(now.getTime() - STALE_RUN_MS) },
+    },
+    select: { id: true },
+  });
+  if (running)
+    throw new AssetRuleError(
+      "CONFLICT",
+      "Ya hay una sincronización en curso. Espera a que termine y vuelve a intentarlo.",
+    );
 }
 
 async function runPass(

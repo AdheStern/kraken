@@ -67,6 +67,7 @@ export const IT_ASSETS_MANUAL: Manual = {
         "Cada noche Kraken lee los equipos de Intune y de Entra y actualiza la ficha de TI de cada activo enlazado: nombre, sistema operativo y versión, dominio, cumplimiento, última conexión y, desde Intune, el cifrado.",
         "Esos campos son de solo lectura en la ficha, que dice de dónde vienen («de Intune», «de Entra») y cuándo se leyeron; el antivirus, el dominio por nombre y las notas siguen manuales.",
         "Activos → Sin enlazar lista los equipos que no se pudieron enlazar solos (sin coincidencia o con varias). Enlázalos una vez a su activo; la ficha se completa en la próxima sincronización.",
+        "«Sincronizar ahora», en esa misma pantalla, corre la sincronización al momento, sin esperar a la de las 03:00: úsala tras registrar o enlazar equipos. Si falla, la tarjeta de la última sincronización dice qué revisar.",
         "Necesita el registro de app de dispositivos, que crea DIMASOFT; sin él no hay sincronización y la ficha sigue manual.",
       ],
       link: { href: "/activos/sin-enlazar", label: "Sin enlazar" },

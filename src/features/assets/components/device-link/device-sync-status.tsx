@@ -38,8 +38,8 @@ export function DeviceSyncStatus({ sync }: { sync: DeviceSyncView }) {
           role="alert"
           className="rounded-lg bg-destructive/10 px-3 py-2 text-destructive"
         >
-          Falló: {sync.error}. La ficha de los equipos quedó como estaba; se
-          reintenta en la próxima pasada.
+          Falló: {sync.error.replace(/\.$/, "")}. La ficha de los equipos quedó
+          como estaba; se reintenta en la próxima pasada.
         </p>
       )}
     </section>

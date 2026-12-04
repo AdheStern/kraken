@@ -9,6 +9,7 @@ import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { DeviceSyncStatus } from "@/features/assets/components/device-link/device-sync-status";
+import { SyncDevicesButton } from "@/features/assets/components/device-link/sync-devices-button";
 import { UnlinkedDeviceList } from "@/features/assets/components/device-link/unlinked-device-list";
 import { listUnlinkedDevices } from "@/features/assets/queries/list-unlinked-devices";
 import { canSeeAllAssets } from "@/server/authz/asset-permissions";
@@ -35,6 +36,7 @@ async function UnlinkedDevices() {
       <ModuleHeading
         title="Dispositivos sin enlazar"
         description="Equipos de Intune o Entra que la sincronización no pudo enlazar a un activo. Enlázalos una vez; desde ahí se siguen por su id."
+        actions={<SyncDevicesButton />}
       />
       <AssetsSectionNav
         active="sin-enlazar"
@@ -48,7 +50,8 @@ async function UnlinkedDevices() {
         </>
       ) : (
         <KrakenEmpty title="Aún no hay sincronización.">
-          Falta el registro de app de dispositivos (lo crea DIMASOFT).
+          Corre la primera con «Sincronizar ahora» o espera a la de las 03:00.
+          Necesita el registro de app de dispositivos (lo crea DIMASOFT).
         </KrakenEmpty>
       )}
     </>

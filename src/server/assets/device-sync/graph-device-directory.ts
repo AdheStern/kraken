@@ -8,6 +8,7 @@ import type {
 import {
   type GraphAppCredentials,
   GraphAppToken,
+  GraphTokenError,
 } from "@/server/graph/graph-app-token";
 import { type DeviceDirectory, DeviceDirectoryError } from "./device-directory";
 import {
@@ -58,23 +59,28 @@ export class GraphDeviceDirectory implements DeviceDirectory {
   }
 
   private async get(url: string): Promise<unknown> {
-    try {
-      const response = await fetch(url, {
-        headers: {
-          authorization: `Bearer ${await this.token.get()}`,
-          accept: "application/json",
-        },
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (response.status === 401) this.token.invalidate();
-      if (!response.ok) {
-        const detail = (await response.text()).slice(0, 300);
-        throw new Error(`respondió ${response.status}: ${detail}`);
-      }
-      return await response.json();
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new DeviceDirectoryError(`Graph (equipos) no responde: ${detail}`);
+    const response = await fetch(url, {
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        accept: "application/json",
+      },
+      signal: AbortSignal.timeout(30_000),
+    }).catch((error: unknown) => {
+      throw new DeviceDirectoryError(null, String(error));
+    });
+    if (response.status === 401) this.token.invalidate();
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => "")).slice(0, 300);
+      throw new DeviceDirectoryError(response.status, detail);
     }
+    return response.json();
+  }
+
+  private async accessToken(): Promise<string> {
+    return this.token.get().catch((error: unknown) => {
+      throw error instanceof GraphTokenError
+        ? new DeviceDirectoryError(error.status, error.message)
+        : error;
+    });
   }
 }

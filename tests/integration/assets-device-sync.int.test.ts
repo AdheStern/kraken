@@ -1,6 +1,6 @@
 // tests/integration/assets-device-sync.int.test.ts
 // Sincronización de la ficha de TI con Intune y Entra (AGENTS.md §2.12) con un directorio falso: enlace por serial,
-// CAMBIO_FICHA sin actor, pasada sin cambios, lista de sin enlazar y paso de Entra a Intune.
+// CAMBIO_FICHA sin actor, pasada sin cambios, lista de sin enlazar, paso de Entra a Intune y una sola pasada a la vez.
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { DirectoryDevice } from "@/domain/assets/device-sync/device-sync-types";
@@ -183,5 +183,25 @@ describe("syncDevices", () => {
     });
     expect(inbox).toHaveLength(1);
     expect(inbox[0].link).toBe(`/activos/${asset.id}`);
+  });
+
+  it("no arranca si hay otra pasada en curso, salvo que esa haya muerto hace más de 30 min", async () => {
+    const running = await db.deviceSync.create({
+      data: { startedAt: new Date(NOW.getTime() - 5 * 60_000) },
+    });
+    await expect(syncDevices(db, directory([]), clock)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+    await db.deviceSync.update({
+      where: { id: running.id },
+      data: { startedAt: new Date(NOW.getTime() - 31 * 60_000) },
+    });
+    await expect(syncDevices(db, directory([]), clock)).resolves.toMatchObject({
+      linked: 0,
+    });
+    await db.deviceSync.update({
+      where: { id: running.id },
+      data: { finishedAt: NOW },
+    });
   });
 });

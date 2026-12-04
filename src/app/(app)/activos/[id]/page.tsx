@@ -65,12 +65,12 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
   return (
     <>
       <ModuleHeading
-        title={`${asset.tag} · ${title}`}
-        description={
+        title={`${asset.tag} · ${asset.itProfile?.hostname ?? title}`}
+        description={`${asset.itProfile?.hostname ? `${title}. ` : ""}${
           asset.isAssigned
             ? `Lo tiene ${asset.placeLabel}.`
             : `Está en ${asset.placeLabel}.`
-        }
+        }`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>

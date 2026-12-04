@@ -36,11 +36,15 @@ export function AssetList({ assets, search, canOperate }: Props) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">
-                {asset.categoryName}
-                {asset.description && ` · ${asset.description}`}
+                {asset.hostname ?? model(asset)}
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {asset.configuration || "Sin piezas registradas"}
+                {[
+                  asset.hostname && model(asset),
+                  asset.configuration || "Sin piezas registradas",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
             {asset.condition !== "BUENO" && (
@@ -58,4 +62,9 @@ export function AssetList({ assets, search, canOperate }: Props) {
       ))}
     </ul>
   );
+}
+
+// POR QUÉ: con nombre de equipo (el de Intune o Entra), ese es el título; la categoría y el modelo bajan.
+function model(asset: AssetListRow): string {
+  return [asset.categoryName, asset.description].filter(Boolean).join(" · ");
 }

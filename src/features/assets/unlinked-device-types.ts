@@ -32,8 +32,17 @@ export type LinkableAssetOption = {
   hasEntra: boolean;
 };
 
+// Filtros de la URL: texto (nombre, serial o usuario), fuente y motivo.
+export type UnlinkedDeviceFilters = {
+  search: string;
+  source: UnlinkedDeviceRow["source"] | null;
+  reason: UnlinkedDeviceRow["reason"] | null;
+};
+
 export type UnlinkedDevicesPage = {
   lastSync: DeviceSyncView | null;
   devices: UnlinkedDeviceRow[];
+  // Sin enlazar en total, sin filtros: distingue «todo enlazado» de «nada coincide».
+  total: number;
   assets: LinkableAssetOption[];
 };

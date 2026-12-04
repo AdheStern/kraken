@@ -17,6 +17,8 @@ export type AssetListRow = {
   configuration: string;
   status: AssetStatusLabel;
   condition: AssetCondition;
+  // Nombre del equipo (el de Intune o Entra si está enlazado); null si no tiene.
+  hostname: string | null;
   // Almacén o persona que lo tiene.
   placeLabel: string;
   isDomainJoined: boolean | null;

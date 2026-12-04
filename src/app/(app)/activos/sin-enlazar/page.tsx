@@ -10,26 +10,33 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AssetsSectionNav } from "@/features/assets/components/assets-section-nav";
 import { DeviceSyncStatus } from "@/features/assets/components/device-link/device-sync-status";
 import { SyncDevicesButton } from "@/features/assets/components/device-link/sync-devices-button";
+import { UnlinkedDeviceFilters } from "@/features/assets/components/device-link/unlinked-device-filters";
 import { UnlinkedDeviceList } from "@/features/assets/components/device-link/unlinked-device-list";
 import { listUnlinkedDevices } from "@/features/assets/queries/list-unlinked-devices";
+import { toUnlinkedDeviceFilters } from "@/features/assets/schemas/unlinked-device-filters";
 import { canSeeAllAssets } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Dispositivos sin enlazar" };
 
-export default function UnlinkedDevicesPage() {
+export default function UnlinkedDevicesPage({
+  searchParams,
+}: PageProps<"/activos/sin-enlazar">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6">
       <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
-        <UnlinkedDevices />
+        <UnlinkedDevices searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function UnlinkedDevices() {
+async function UnlinkedDevices({
+  searchParams,
+}: Pick<PageProps<"/activos/sin-enlazar">, "searchParams">) {
   const user = await requireUser();
-  const page = await listUnlinkedDevices(user);
+  const filters = toUnlinkedDeviceFilters(await searchParams);
+  const page = await listUnlinkedDevices(user, filters);
   if (!page) notFound();
   return (
     <>
@@ -46,7 +53,12 @@ async function UnlinkedDevices() {
       {page.lastSync ? (
         <>
           <DeviceSyncStatus sync={page.lastSync} />
-          <UnlinkedDeviceList devices={page.devices} assets={page.assets} />
+          {page.total > 0 && <UnlinkedDeviceFilters />}
+          <UnlinkedDeviceList
+            devices={page.devices}
+            assets={page.assets}
+            isFiltered={page.total > 0}
+          />
         </>
       ) : (
         <KrakenEmpty title="Aún no hay sincronización.">

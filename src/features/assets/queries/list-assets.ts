@@ -24,6 +24,7 @@ export async function listAssets(
       tag: true,
       brand: true,
       model: true,
+      hostname: true,
       status: true,
       condition: true,
       isDomainJoined: true,
@@ -53,6 +54,7 @@ export async function listAssets(
     ),
     status: row.status,
     condition: row.condition,
+    hostname: row.hostname,
     placeLabel: row.custodian?.user.name ?? row.warehouse?.name ?? "—",
     isDomainJoined: row.isDomainJoined,
   }));

@@ -8,20 +8,26 @@ import type {
   UnlinkedDeviceRow,
 } from "../../unlinked-device-types";
 import { LinkDeviceDialog } from "./link-device-dialog";
-
-const REASONS: Record<UnlinkedDeviceRow["reason"], string> = {
-  SIN_COINCIDENCIA: "Sin coincidencia",
-  VARIAS_COINCIDENCIAS: "Varias coincidencias",
-};
+import { UNLINKED_REASON_LABELS as REASONS } from "./unlinked-reason-labels";
 
 const WHEN = new Intl.DateTimeFormat("es-BO", {
   dateStyle: "medium",
   timeZone: "America/La_Paz",
 });
 
-type Props = { devices: UnlinkedDeviceRow[]; assets: LinkableAssetOption[] };
+type Props = {
+  devices: UnlinkedDeviceRow[];
+  assets: LinkableAssetOption[];
+  isFiltered: boolean;
+};
 
-export function UnlinkedDeviceList({ devices, assets }: Props) {
+export function UnlinkedDeviceList({ devices, assets, isFiltered }: Props) {
+  if (devices.length === 0 && isFiltered)
+    return (
+      <KrakenEmpty mood="curious" title="Ningún dispositivo coincide.">
+        Prueba con otro nombre, serial o usuario, o quita un filtro.
+      </KrakenEmpty>
+    );
   if (devices.length === 0)
     return (
       <KrakenEmpty title="Todo enlazado.">

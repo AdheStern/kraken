@@ -1,6 +1,6 @@
 // src/server/graph/graph-app-token.ts
 // Token de aplicación (client credentials) de Microsoft Graph para un registro de app, con caché hasta poco antes
-// de vencer. Lo usa la sincronización de equipos; el correo y SharePoint aún llevan su copia.
+// de vencer. Lo usan el correo, SharePoint y la sincronización de equipos, cada uno con su registro de app.
 
 export type GraphAppCredentials = {
   tenantId: string;
@@ -9,6 +9,18 @@ export type GraphAppCredentials = {
 };
 
 const TOKEN_MARGIN_MS = 60_000;
+
+// POR QUÉ: cada adaptador traduce el fallo a su propio error (el correo decide si reintenta por el estado);
+// status null = Entra ID no respondió (red o tiempo agotado).
+export class GraphTokenError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | null,
+  ) {
+    super(message);
+    this.name = "GraphTokenError";
+  }
+}
 
 export class GraphAppToken {
   private token: { value: string; expiresAt: number } | null = null;
@@ -31,11 +43,15 @@ export class GraphAppToken {
         }),
         signal: AbortSignal.timeout(15_000),
       },
-    );
+    ).catch((error: unknown) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new GraphTokenError(`Entra ID no responde: ${detail}`, null);
+    });
     if (!response.ok) {
       const detail = (await response.text().catch(() => "")).slice(0, 300);
-      throw new Error(
+      throw new GraphTokenError(
         `El token de Graph respondió ${response.status}: ${detail}`,
+        response.status,
       );
     }
     const data = (await response.json()) as {

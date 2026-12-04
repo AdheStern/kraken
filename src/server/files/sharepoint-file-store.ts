@@ -2,6 +2,7 @@
 // Adjuntos en una biblioteca de SharePoint por Microsoft Graph con credenciales de aplicación (ADR-16). Sin SDK:
 // cuatro llamadas HTTP no justifican la dependencia (AGENTS.md §0.14). Permiso: Sites.Selected con escritura
 // solo sobre el sitio de Kraken.
+import { GraphAppToken } from "@/server/graph/graph-app-token";
 import {
   FileConflictError,
   type FileStore,
@@ -21,14 +22,15 @@ const GRAPH_URL = "https://graph.microsoft.com/v1.0";
 const SIMPLE_UPLOAD_MAX = 4 * 1024 * 1024;
 // POR QUÉ: Graph exige trozos múltiplos de 320 KiB en una sesión de subida; 5 MiB = 16 × 320 KiB.
 const CHUNK_BYTES = 16 * 320 * 1024;
-const TOKEN_MARGIN_MS = 60_000;
 const FAIL_ON_CONFLICT = "@microsoft.graph.conflictBehavior=fail";
 
 export class SharePointFileStore implements FileStore {
   readonly name = "sharepoint" as const;
-  private token: { value: string; expiresAt: number } | null = null;
+  private readonly token: GraphAppToken;
 
-  constructor(private readonly config: SharePointConfig) {}
+  constructor(private readonly config: SharePointConfig) {
+    this.token = new GraphAppToken(config);
+  }
 
   // POR QUÉ: storagePath es el id del elemento en la biblioteca; renombrar o mover la carpeta no rompe el enlace.
   async put(
@@ -125,7 +127,7 @@ export class SharePointFileStore implements FileStore {
         authorization: `Bearer ${await this.accessToken()}`,
       },
     });
-    if (response.status === 401) this.token = null;
+    if (response.status === 401) this.token.invalidate();
     if (response.status === 409) throw new ConflictResponse();
     if (!response.ok && !okStatuses.includes(response.status))
       throw await toError("SharePoint", response);
@@ -133,31 +135,11 @@ export class SharePointFileStore implements FileStore {
   }
 
   private async accessToken(): Promise<string> {
-    if (this.token && this.token.expiresAt > Date.now() + TOKEN_MARGIN_MS)
-      return this.token.value;
-    const { tenantId, clientId, clientSecret } = this.config;
-    const response = await fetch(
-      `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`,
-      {
-        method: "POST",
-        body: new URLSearchParams({
-          grant_type: "client_credentials",
-          client_id: clientId,
-          client_secret: clientSecret,
-          scope: "https://graph.microsoft.com/.default",
-        }),
-      },
-    );
-    if (!response.ok) throw await toError("El token de SharePoint", response);
-    const data = (await response.json()) as {
-      access_token: string;
-      expires_in: number;
-    };
-    this.token = {
-      value: data.access_token,
-      expiresAt: Date.now() + data.expires_in * 1000,
-    };
-    return this.token.value;
+    return this.token.get().catch((error: unknown) => {
+      throw new FileStoreError(
+        error instanceof Error ? error.message : String(error),
+      );
+    });
   }
 }
 

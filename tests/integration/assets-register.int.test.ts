@@ -30,7 +30,10 @@ async function fixture() {
     data: { name: `Monitor ${code()}` },
   });
   const ti = await createUserWithRoles(db, "TI", [{ code: "TI_ACTIVOS" }]);
-  return { city, ram, laptop, monitor, actorId: ti.id };
+  const brand = (name: string) =>
+    db.technology.upsert({ where: { name }, create: { name }, update: {} });
+  const [dell, kingston] = [await brand("Dell"), await brand("Kingston")];
+  return { city, ram, laptop, monitor, dell, kingston, actorId: ti.id };
 }
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
@@ -38,7 +41,7 @@ type Fixture = Awaited<ReturnType<typeof fixture>>;
 const asset = (f: Fixture, over: Partial<NewAsset> = {}): NewAsset => ({
   categoryId: f.laptop.id,
   cityId: f.city.id,
-  brand: "Dell",
+  brandId: f.dell.id,
   model: "Latitude 5440",
   serial: code(),
   purchasedOn: "2026-03-02",
@@ -49,7 +52,7 @@ const asset = (f: Fixture, over: Partial<NewAsset> = {}): NewAsset => ({
 
 const ramPiece = (f: Fixture, capacityGb: number) => ({
   componentTypeId: f.ram.id,
-  brand: "Kingston",
+  brandId: f.kingston.id,
   model: null,
   capacityGb,
   serial: code(),
@@ -141,6 +144,22 @@ describe("registerAsset", () => {
       orderBy: { tag: "asc" },
     });
     expect(saved.map((a) => a.capacityGb)).toEqual([64, null]);
+  });
+
+  it("la marca sale del catálogo de tecnologías y debe estar activa", async () => {
+    const f = await fixture();
+    const { id } = await register(f, asset(f));
+    const saved = await db.asset.findUniqueOrThrow({
+      where: { id },
+      include: { brand: true },
+    });
+    expect(saved.brand?.name).toBe("Dell");
+    const retired = await db.technology.create({
+      data: { name: `Marca ${code()}`, isActive: false },
+    });
+    await expect(
+      register(f, asset(f, { brandId: retired.id })),
+    ).rejects.toThrow(/catálogo de tecnologías/);
   });
 
   it("exige un almacén general activo en la ciudad", async () => {

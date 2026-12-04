@@ -5,11 +5,12 @@ import { findSlotOverflows } from "@/domain/assets/find-slot-overflows";
 import { recordAudit } from "@/server/audit/record-audit";
 import type { Tx } from "@/server/db";
 import { allocateAssetTag } from "./allocate-asset-tag";
+import { assertActiveBrands } from "./assert-active-brands";
 import { AssetRuleError } from "./asset-errors";
 
 export type NewAssetPiece = {
   componentTypeId: string;
-  brand: string | null;
+  brandId: string | null;
   model: string | null;
   capacityGb: number | null;
   serial: string | null;
@@ -18,7 +19,7 @@ export type NewAssetPiece = {
 export type NewAsset = {
   categoryId: string;
   cityId: string;
-  brand: string | null;
+  brandId: string | null;
   model: string | null;
   serial: string | null;
   capacityGb?: number | null;
@@ -53,13 +54,17 @@ export async function registerAsset(
       "La ciudad no tiene un almacén general de activos activo.",
     );
   await checkPieces(tx, category, data.components);
+  await assertActiveBrands(tx, [
+    data.brandId,
+    ...data.components.map((p) => p.brandId),
+  ]);
   const tag = await allocateAssetTag(tx);
   const profile = category.hasItProfile ? (data.itProfile ?? {}) : {};
   const asset = await tx.asset.create({
     data: {
       tag,
       categoryId: category.id,
-      brand: data.brand,
+      brandId: data.brandId,
       model: data.model,
       serial: data.serial,
       capacityGb: category.hasCapacity ? (data.capacityGb ?? null) : null,

@@ -25,6 +25,7 @@ export async function getAssetDetail(
   const asset = await prisma.asset.findFirst({
     where: { AND: [scopeAssetQuery(user), { id }] },
     include: {
+      brand: { select: { name: true } },
       category: {
         include: { slots: { include: { componentType: true } } },
       },

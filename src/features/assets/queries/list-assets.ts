@@ -23,7 +23,7 @@ export async function listAssets(
     select: {
       id: true,
       tag: true,
-      brand: true,
+      brand: { select: { name: true } },
       model: true,
       capacityGb: true,
       hostname: true,
@@ -69,7 +69,7 @@ function toSearch(text: string): Prisma.AssetWhereInput {
     OR: [
       { tag: contains },
       { serial: contains },
-      { brand: contains },
+      { brand: { name: contains } },
       { model: contains },
       { hostname: contains },
       { custodian: { user: { name: contains } } },

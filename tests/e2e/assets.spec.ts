@@ -31,7 +31,7 @@ async function registerLaptop(page: Page, model: string, ramGb: number) {
   await page.goto("/activos/nuevo");
   await pick(page, "asset-categoryId", "Laptop");
   await pick(page, "asset-cityId", "La Paz");
-  await page.locator("#asset-brand").fill("Dell");
+  await pick(page, "asset-brandId", "HEWLETT PACKARD inc");
   await page.locator("#asset-model").fill(model);
   const remove = page.getByRole("button", { name: "Quitar pieza" });
   while ((await remove.count()) > 2) await remove.last().click();

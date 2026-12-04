@@ -37,7 +37,7 @@ export async function searchAssets(
       select: {
         id: true,
         tag: true,
-        brand: true,
+        brand: { select: { name: true } },
         model: true,
         category: { select: { name: true } },
       },
@@ -60,7 +60,9 @@ export async function searchAssets(
       items: assets.map((a) => ({
         id: a.id,
         label: a.tag,
-        hint: [a.category.name, a.brand, a.model].filter(Boolean).join(" · "),
+        hint: [a.category.name, a.brand?.name, a.model]
+          .filter(Boolean)
+          .join(" · "),
         href: `/activos/${a.id}`,
       })),
     },

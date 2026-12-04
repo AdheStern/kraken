@@ -1,6 +1,6 @@
 // src/server/assets/import-asset-rows.ts
 // Carga inicial de equipos (AGENTS.md §2.12): cada fila ya validada se resuelve contra los catálogos (tipo, ciudad,
-// persona por correo) y pasa por el alta normal y, si alguien ya lo tiene, por la entrega normal. Cada fila va en su
+// marca, persona por correo) y pasa por el alta normal y, si alguien ya lo tiene, por la entrega normal. Cada fila va en su
 // transacción: una que falla no deshace las demás y su error vuelve con su número de fila.
 import type { AssetImportRow } from "@/domain/assets/parse-asset-import-rows";
 import { prisma, runInTransaction } from "@/server/db";
@@ -50,11 +50,12 @@ export async function importAssetRows(
 type Catalogs = Awaited<ReturnType<typeof loadCatalogs>>;
 
 async function loadCatalogs() {
-  const [categories, cities, types] = await Promise.all([
+  const [categories, cities, brands, types] = await Promise.all([
     prisma.assetCategory.findMany({
       where: { isActive: true, tracking: "UNIDAD" },
     }),
     prisma.city.findMany({ where: { isActive: true } }),
+    prisma.technology.findMany({ where: { isActive: true } }),
     prisma.componentType.findMany({
       where: { code: { in: ["CPU", "RAM", "DISCO"] } },
     }),
@@ -64,6 +65,7 @@ async function loadCatalogs() {
   return {
     categories,
     cities,
+    brands,
     cpu: byCode("CPU"),
     ram: byCode("RAM"),
     disk: byCode("DISCO"),
@@ -89,11 +91,11 @@ function toNewAsset(
   c: Catalogs,
   custodianId: string | null,
 ) {
-  const { categoryId, cityId } = resolvePlace(row, c);
+  const { categoryId, cityId, brandId } = resolvePlace(row, c);
   const asset: NewAsset = {
     categoryId,
     cityId,
-    brand: row.brand,
+    brandId,
     model: row.model,
     serial: row.serial,
     purchasedOn: null,
@@ -131,7 +133,19 @@ function resolvePlace(row: AssetImportRow, c: Catalogs) {
       "VALIDATION",
       `No existe la ciudad «${row.city}».`,
     );
-  return { categoryId: category.id, cityId: city.id };
+  const brand = row.brand
+    ? c.brands.find((x) => same(x.name, row.brand ?? ""))
+    : null;
+  if (brand === undefined)
+    throw new AssetRuleError(
+      "VALIDATION",
+      `La marca «${row.brand}» no está en el catálogo de tecnologías; pide al administrador del sistema que la agregue.`,
+    );
+  return {
+    categoryId: category.id,
+    cityId: city.id,
+    brandId: brand?.id ?? null,
+  };
 }
 
 function toPieces(row: AssetImportRow, c: Catalogs) {
@@ -147,7 +161,7 @@ function toPieces(row: AssetImportRow, c: Catalogs) {
       );
     return {
       componentTypeId: typeId,
-      brand: null,
+      brandId: null,
       model,
       capacityGb,
       serial: null,

@@ -1,6 +1,6 @@
 // tests/integration/assets-import.int.test.ts
 // Carga inicial de equipos (AGENTS.md §2.12): cada fila pasa por el alta y, con correo, por la entrega; una fila
-// con un tipo o una persona que no existen vuelve con su error sin deshacer las demás.
+// con un tipo, una marca o una persona que no existen vuelve con su error sin deshacer las demás.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { parseAssetImportRows } from "@/domain/assets/parse-asset-import-rows";
@@ -50,12 +50,18 @@ describe("importAssetRows", () => {
         },
       },
     });
+    const dell = await db.technology.upsert({
+      where: { name: "Dell" },
+      create: { name: "Dell" },
+      update: { isActive: true },
+    });
     const ti = await createUserWithRoles(db, "TI", [{ code: "TI_ACTIVOS" }]);
     const ana = await createUserWithRoles(db, "Ana", [{ code: "INGENIERO" }]);
     const text = [
-      `${category.name}\t${city.code}\tDell\t5440\tS1\tLP-ANA\tWindows 11\tsí\ti5\t8+8\t512\t${ana.email}`,
+      `${category.name}\t${city.code}\tdell\t5440\tS1\tLP-ANA\tWindows 11\tsí\ti5\t8+8\t512\t${ana.email}`,
       `Pizarra\t${city.code}`,
       `${category.name}\t${city.code}\t\t\t\t\t\t\t\t\t\tnadie@dima.test`,
+      `${category.name}\t${city.code}\tMarca${code()}`,
     ].join("\n");
     const { rows, issues } = parseAssetImportRows(text);
     expect(issues).toEqual([]);
@@ -65,6 +71,7 @@ describe("importAssetRows", () => {
     expect(results[0].tag).toMatch(/^DIMA-\d{5}$/);
     expect(results[1].error).toMatch(/No existe el tipo de equipo/);
     expect(results[2].error).toMatch(/No hay nadie con el correo/);
+    expect(results[3].error).toMatch(/no está en el catálogo de tecnologías/);
     const asset = await db.asset.findUniqueOrThrow({
       where: { tag: results[0].tag },
       include: { components: true },
@@ -72,6 +79,7 @@ describe("importAssetRows", () => {
     expect(asset).toMatchObject({
       status: "ASIGNADO",
       custodianId: ana.id,
+      brandId: dell.id,
       isDomainJoined: true,
     });
     expect(asset.components).toHaveLength(4);

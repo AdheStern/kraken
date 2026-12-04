@@ -86,7 +86,7 @@ async function notifyCustodian(
   asset: LockedAsset,
   userId: string,
 ): Promise<void> {
-  const what = [asset.category.name, asset.brand, asset.model]
+  const what = [asset.category.name, asset.brand?.name, asset.model]
     .filter(Boolean)
     .join(" ");
   await notify(tx, {

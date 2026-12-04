@@ -45,6 +45,8 @@ export type AssetFormOptions = {
   categories: AssetCategoryOption[];
   // Ciudades con almacén general de activos activo.
   cities: { id: string; label: string }[];
+  // Marcas: el catálogo de tecnologías activas (decisión 2026-12-04).
+  brands: { id: string; label: string }[];
 };
 
 export type AnatomySlot = {

@@ -276,6 +276,8 @@ model Technology {
   cvLines      CvLine[]
   leasingLines CvLeasingLine[]
   docProjects  DocProjectTechnology[]
+  assets       Asset[]
+  components   AssetComponent[]
 
   @@map("tecnologia")
   @@schema("core")

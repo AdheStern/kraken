@@ -27,6 +27,7 @@ export async function getWorkshopBoard(
         AND: [scope, { id: { in: assetIds } }, { status: { not: "BAJA" } }],
       },
       include: {
+        brand: { select: { name: true } },
         category: { include: { slots: { include: { componentType: true } } } },
         custodian: { select: { user: { select: { name: true } } } },
         warehouse: { select: { name: true } },
@@ -50,7 +51,7 @@ export async function getWorkshopBoard(
       select: {
         id: true,
         tag: true,
-        brand: true,
+        brand: { select: { name: true } },
         model: true,
         custodian: { select: { user: { select: { name: true } } } },
       },
@@ -70,7 +71,9 @@ export async function getWorkshopBoard(
         {
           id: a.id,
           tag: a.tag,
-          title: [a.category.name, a.brand, a.model].filter(Boolean).join(" "),
+          title: [a.category.name, a.brand?.name, a.model]
+            .filter(Boolean)
+            .join(" "),
           holder: a.custodian?.user.name ?? a.warehouse?.name ?? "—",
           slots: a.category.slots.map((s) => ({
             typeCode: s.componentType.code,
@@ -86,7 +89,7 @@ export async function getWorkshopBoard(
       : null,
     assetOptions: options.map((o) => ({
       id: o.id,
-      label: `${o.tag} · ${[o.brand, o.model].filter(Boolean).join(" ")}`,
+      label: `${o.tag} · ${[o.brand?.name, o.model].filter(Boolean).join(" ")}`,
       hint: o.custodian?.user.name,
     })),
     warehouseOptions: warehouses.map((w) => ({ id: w.id, label: w.name })),

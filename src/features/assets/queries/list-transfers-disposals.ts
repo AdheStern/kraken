@@ -69,7 +69,14 @@ export async function listAssetDisposals(
     orderBy: { number: "desc" },
     take: LIMIT,
     include: {
-      asset: { select: { id: true, tag: true, brand: true, model: true } },
+      asset: {
+        select: {
+          id: true,
+          tag: true,
+          brand: { select: { name: true } },
+          model: true,
+        },
+      },
       requestedBy: { select: { user: { select: { name: true } } } },
       decidedBy: { select: { user: { select: { name: true } } } },
     },
@@ -79,7 +86,7 @@ export async function listAssetDisposals(
     number: d.number,
     status: d.status,
     assetId: d.asset.id,
-    assetLabel: [d.asset.tag, d.asset.brand, d.asset.model]
+    assetLabel: [d.asset.tag, d.asset.brand?.name, d.asset.model]
       .filter(Boolean)
       .join(" "),
     reason: d.reason,

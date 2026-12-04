@@ -21,7 +21,8 @@ export const IT_ASSETS_MANUAL: Manual = {
       heading: "Registrar un equipo",
       steps: [
         "Activos → Nuevo activo: elige la categoría y la ciudad; entra al almacén general de esa ciudad con la siguiente etiqueta (DIMA-00001); pégale la etiqueta impresa.",
-        "Completa marca, modelo, serial y, en laptops y desktops, la ficha de TI (nombre del equipo, sistema operativo, dominio, cifrado, antivirus).",
+        "Completa marca, modelo, serial y, en laptops y desktops, la ficha de TI (nombre del equipo, sistema operativo, dominio, cifrado, antivirus). La marca se elige del catálogo de tecnologías: si falta (Dell, Lenovo, Kingston…), pídela al administrador del sistema.",
+        "En los tipos que llevan capacidad (memoria USB, disco externo; se marca en Activos → Catálogo) escribe sus GB.",
         "Las piezas aparecen una fila por ranura: escribe el modelo del procesador y la capacidad y el serial de la RAM y los discos. Las filas vacías no se guardan.",
       ],
       link: { href: "/activos/nuevo", label: "Registrar un activo" },

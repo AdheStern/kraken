@@ -190,7 +190,9 @@ model Asset {
   id                   String          @id @default(uuid(7)) @db.Uuid
   tag                  String          @unique @map("etiqueta")
   categoryId           String          @map("categoria_id") @db.Uuid
-  brand                String?         @map("marca")
+  brandId              String?         @map("marca_id") @db.Uuid
+  // LIMITACIÓN: la marca en texto queda solo para la versión anterior durante el despliegue; se borra en la siguiente.
+  legacyBrand          String?         @map("marca") @ignore
   model                String?         @map("modelo")
   serial               String?
   capacityGb           Int?            @map("capacidad_gb")
@@ -228,6 +230,7 @@ model Asset {
   updatedAt            DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
 
   category      AssetCategory       @relation(fields: [categoryId], references: [id])
+  brand         Technology?         @relation(fields: [brandId], references: [id])
   warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])
   custodian     UserProfile?        @relation("AssetCustodian", fields: [custodianId], references: [userId])
   components    AssetComponent[]
@@ -247,7 +250,8 @@ model Asset {
 model AssetComponent {
   id              String          @id @default(uuid(7)) @db.Uuid
   componentTypeId String          @map("tipo_componente_id") @db.Uuid
-  brand           String?         @map("marca")
+  brandId         String?         @map("marca_id") @db.Uuid
+  legacyBrand     String?         @map("marca") @ignore
   model           String?         @map("modelo")
   capacityGb      Int?            @map("capacidad_gb")
   serial          String?
@@ -258,6 +262,7 @@ model AssetComponent {
   createdAt       DateTime        @default(now()) @map("creado_en") @db.Timestamptz
 
   componentType ComponentType       @relation(fields: [componentTypeId], references: [id])
+  brand         Technology?         @relation(fields: [brandId], references: [id])
   asset         Asset?              @relation(fields: [assetId], references: [id])
   warehouse     AssetWarehouse?     @relation(fields: [warehouseId], references: [id])
   moves         AssetMovement[]

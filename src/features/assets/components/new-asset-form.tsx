@@ -23,7 +23,7 @@ import { ItProfileFields } from "./it-profile-fields";
 const EMPTY: RegisterAssetInput = {
   categoryId: "",
   cityId: "",
-  brand: "",
+  brandId: null,
   model: "",
   serial: "",
   purchasedOn: null,
@@ -64,7 +64,11 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
       />
       {category?.hasItProfile && <ItProfileFields form={form} />}
       {category && category.slots.length > 0 && (
-        <AssetPiecesFields form={form} slots={category.slots} />
+        <AssetPiecesFields
+          form={form}
+          slots={category.slots}
+          brands={options.brands}
+        />
       )}
       {serverError && (
         <p
@@ -93,7 +97,7 @@ function hasData(piece: PieceRow): boolean {
   return Boolean(
     piece.model?.trim() ||
       piece.serial?.trim() ||
-      piece.brand?.trim() ||
+      piece.brandId ||
       piece.capacityGb,
   );
 }

@@ -7,13 +7,17 @@ describe("toAssetDescription", () => {
   it("une marca y modelo y suma la capacidad si la tiene", () => {
     expect(
       toAssetDescription({
-        brand: "Dell",
+        brand: { name: "Dell" },
         model: "Latitude",
         capacityGb: null,
       }),
     ).toBe("Dell Latitude");
     expect(
-      toAssetDescription({ brand: "Kingston", model: null, capacityGb: 64 }),
+      toAssetDescription({
+        brand: { name: "Kingston" },
+        model: null,
+        capacityGb: 64,
+      }),
     ).toBe("Kingston · 64 GB");
     expect(
       toAssetDescription({ brand: null, model: null, capacityGb: 2048 }),

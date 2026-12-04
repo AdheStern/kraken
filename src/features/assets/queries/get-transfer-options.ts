@@ -17,7 +17,7 @@ export async function getTransferOptions(): Promise<TransferOptions> {
       select: {
         id: true,
         tag: true,
-        brand: true,
+        brand: { select: { name: true } },
         model: true,
         warehouseId: true,
       },
@@ -42,7 +42,7 @@ export async function getTransferOptions(): Promise<TransferOptions> {
         id: a.id,
         kind: "ASSET" as const,
         warehouseId: a.warehouseId ?? "",
-        label: [a.tag, a.brand, a.model].filter(Boolean).join(" "),
+        label: [a.tag, a.brand?.name, a.model].filter(Boolean).join(" "),
       })),
       ...pieces.map((p) => ({
         id: p.id,

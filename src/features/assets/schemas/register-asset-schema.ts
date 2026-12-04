@@ -13,6 +13,12 @@ const optionalText = (max: number) =>
     .optional()
     .transform((v) => v ?? null);
 
+const optionalId = z
+  .uuid("Elige una opción de la lista.")
+  .nullable()
+  .optional()
+  .transform((v) => v ?? null);
+
 const optionalDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Usa una fecha válida.")
@@ -30,7 +36,7 @@ const capacityGb = z
 
 export const componentDraftSchema = z.object({
   componentTypeId: z.uuid("Elige el tipo de pieza."),
-  brand: optionalText(60),
+  brandId: optionalId,
   model: optionalText(80),
   capacityGb,
   serial: optionalText(80),
@@ -58,7 +64,7 @@ export const itProfileSchema = z.object({
 export const registerAssetSchema = z.object({
   categoryId: z.uuid("Elige la categoría."),
   cityId: z.uuid("Elige la ciudad del almacén."),
-  brand: optionalText(60),
+  brandId: optionalId,
   model: optionalText(80),
   serial: optionalText(80),
   capacityGb,

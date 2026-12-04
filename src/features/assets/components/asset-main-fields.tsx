@@ -21,14 +21,14 @@ type Props = {
 export function AssetMainFields({ form, options, hasCapacity }: Props) {
   const { errors } = useFormState({ control: form.control });
   const choice = (
-    name: "categoryId" | "cityId",
+    name: "categoryId" | "cityId" | "brandId",
     label: string,
     choices: { id: string; label: string }[],
     hint?: string,
   ) => (
     <FormField
       label={label}
-      required
+      required={name !== "brandId"}
       hint={hint}
       htmlFor={`asset-${name}`}
       error={errors[name]?.message}
@@ -41,8 +41,9 @@ export function AssetMainFields({ form, options, hasCapacity }: Props) {
             id={`asset-${name}`}
             value={field.value || null}
             options={choices}
+            emptyLabel={name === "brandId" ? "Sin marca" : undefined}
             onValueChange={(v) => {
-              field.onChange(v ?? "");
+              field.onChange(name === "brandId" ? v : (v ?? ""));
               if (name === "categoryId")
                 form.setValue("components", toPieceRows(options, v));
             }}
@@ -52,7 +53,7 @@ export function AssetMainFields({ form, options, hasCapacity }: Props) {
     </FormField>
   );
   const text = (
-    name: "brand" | "model" | "serial",
+    name: "model" | "serial",
     label: string,
     placeholder: string,
   ) => (
@@ -98,7 +99,12 @@ export function AssetMainFields({ form, options, hasCapacity }: Props) {
         options.cities,
         "Entra al almacén general de activos de esa ciudad y lleva su etiqueta.",
       )}
-      {text("brand", "Marca", "Dell")}
+      {choice(
+        "brandId",
+        "Marca",
+        options.brands,
+        "Del catálogo de tecnologías; si falta, pídela al administrador del sistema.",
+      )}
       {text("model", "Modelo", "Latitude 5440")}
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
@@ -145,6 +151,7 @@ function toPieceRows(options: AssetFormOptions, categoryId: string | null) {
   const category = options.categories.find((c) => c.id === categoryId);
   return (category?.slots ?? []).map((slot) => ({
     componentTypeId: slot.componentTypeId,
+    brandId: null,
     model: "",
     capacityGb: null,
     serial: "",

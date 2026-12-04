@@ -1,5 +1,5 @@
 // src/features/assets/components/asset-pieces-fields.tsx
-// Piezas de un equipo en el alta: una fila por pieza con su tipo, modelo, capacidad y serial; cada tipo hasta
+// Piezas de un equipo en el alta: una fila por pieza con su tipo, marca, modelo, capacidad y serial; cada tipo hasta
 // el máximo de su ranura en la categoría (AGENTS.md §2.12). El servidor vuelve a validar las ranuras.
 "use client";
 
@@ -16,9 +16,13 @@ import { OptionSelect } from "@/components/ui/option-select";
 import type { RegisterAssetInput } from "../schemas/register-asset-schema";
 import type { SlotOption } from "../types";
 
-type Props = { form: UseFormReturn<RegisterAssetInput>; slots: SlotOption[] };
+type Props = {
+  form: UseFormReturn<RegisterAssetInput>;
+  slots: SlotOption[];
+  brands: { id: string; label: string }[];
+};
 
-export function AssetPiecesFields({ form, slots }: Props) {
+export function AssetPiecesFields({ form, slots, brands }: Props) {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "components",
@@ -45,7 +49,7 @@ export function AssetPiecesFields({ form, slots }: Props) {
         return (
           <div
             key={field.id}
-            className="grid items-end gap-2 sm:grid-cols-[1.2fr_1.4fr_0.8fr_1.2fr_auto]"
+            className="grid items-end gap-2 sm:grid-cols-[1.35fr_1.1fr_1.1fr_0.6fr_1fr_auto]"
           >
             <Controller
               control={form.control}
@@ -56,6 +60,19 @@ export function AssetPiecesFields({ form, slots }: Props) {
                   value={f.value || null}
                   options={typeOptions}
                   onValueChange={(v) => f.onChange(v ?? "")}
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
+              name={`components.${index}.brandId`}
+              render={({ field: f }) => (
+                <OptionSelect
+                  aria-label="Marca de la pieza"
+                  value={f.value ?? null}
+                  options={brands}
+                  emptyLabel="Sin marca"
+                  onValueChange={f.onChange}
                 />
               )}
             />
@@ -98,6 +115,7 @@ export function AssetPiecesFields({ form, slots }: Props) {
         onClick={() =>
           append({
             componentTypeId: free[0]?.componentTypeId ?? "",
+            brandId: null,
             model: "",
             capacityGb: null,
             serial: "",

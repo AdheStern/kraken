@@ -35,7 +35,7 @@ export async function getRequestOptions(
       select: {
         id: true,
         tag: true,
-        brand: true,
+        brand: { select: { name: true } },
         model: true,
         custodianId: true,
       },
@@ -50,7 +50,7 @@ export async function getRequestOptions(
           select: {
             id: true,
             tag: true,
-            brand: true,
+            brand: { select: { name: true } },
             model: true,
             categoryId: true,
             warehouse: { select: { name: true } },
@@ -66,10 +66,10 @@ export async function getRequestOptions(
   ]);
   const label = (a: {
     tag: string;
-    brand: string | null;
+    brand: { name: string } | null;
     model: string | null;
   }) =>
-    [a.tag, [a.brand, a.model].filter(Boolean).join(" ")]
+    [a.tag, [a.brand?.name, a.model].filter(Boolean).join(" ")]
       .filter(Boolean)
       .join(" · ");
   return {

@@ -9,6 +9,7 @@ export async function lockAsset(tx: Tx, id: string) {
   const asset = await tx.asset.findUnique({
     where: { id },
     include: {
+      brand: { select: { name: true } },
       warehouse: {
         select: { id: true, name: true, kind: true, isActive: true },
       },

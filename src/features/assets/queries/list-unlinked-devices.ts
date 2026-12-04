@@ -37,7 +37,7 @@ export async function listUnlinkedDevices(
       select: {
         id: true,
         tag: true,
-        brand: true,
+        brand: { select: { name: true } },
         model: true,
         serial: true,
         hostname: true,
@@ -69,7 +69,9 @@ export async function listUnlinkedDevices(
     total,
     assets: assets.map((a) => ({
       id: a.id,
-      label: [a.tag, a.brand, a.model, a.hostname].filter(Boolean).join(" · "),
+      label: [a.tag, a.brand?.name, a.model, a.hostname]
+        .filter(Boolean)
+        .join(" · "),
       hint: a.serial ? `S/N ${a.serial}` : undefined,
       hasIntune: a.intuneDeviceId !== null,
       hasEntra: a.entraDeviceId !== null,

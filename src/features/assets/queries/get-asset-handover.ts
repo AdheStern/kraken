@@ -36,6 +36,7 @@ export async function getAssetHandover(
       toCustodian: { select: { user: { select: { name: true } } } },
       asset: {
         include: {
+          brand: { select: { name: true } },
           category: { select: { name: true } },
           components: {
             include: { componentType: { select: { name: true } } },

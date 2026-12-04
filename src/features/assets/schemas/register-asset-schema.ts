@@ -20,17 +20,19 @@ const optionalDate = z
   .optional()
   .transform((v) => v ?? null);
 
+const capacityGb = z
+  .number("Escribe la capacidad en GB.")
+  .int("La capacidad va en GB enteros.")
+  .positive("La capacidad debe ser mayor a 0.")
+  .nullable()
+  .optional()
+  .transform((v) => v ?? null);
+
 export const componentDraftSchema = z.object({
   componentTypeId: z.uuid("Elige el tipo de pieza."),
   brand: optionalText(60),
   model: optionalText(80),
-  capacityGb: z
-    .number()
-    .int("La capacidad va en GB enteros.")
-    .positive("La capacidad debe ser mayor a 0.")
-    .nullable()
-    .optional()
-    .transform((v) => v ?? null),
+  capacityGb,
   serial: optionalText(80),
 });
 
@@ -59,6 +61,7 @@ export const registerAssetSchema = z.object({
   brand: optionalText(60),
   model: optionalText(80),
   serial: optionalText(80),
+  capacityGb,
   purchasedOn: optionalDate,
   warrantyUntil: optionalDate,
   itProfile: itProfileSchema.optional(),

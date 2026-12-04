@@ -1,6 +1,6 @@
 // tests/integration/assets-register.int.test.ts
 // Alta de un activo (AGENTS.md §2.12): etiqueta DIMA-nnnnn correlativa, almacén general de su ciudad, piezas
-// instaladas dentro de las ranuras, ficha de TI solo si la categoría la lleva y una operación ALTA en el libro.
+// instaladas dentro de las ranuras, ficha de TI y capacidad solo si la categoría las lleva y una operación ALTA.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { type NewAsset, registerAsset } from "@/server/assets/register-asset";
@@ -121,6 +121,26 @@ describe("registerAsset", () => {
     );
     const monitor = await db.asset.findUniqueOrThrow({ where: { id } });
     expect(monitor.hostname).toBeNull();
+  });
+
+  it("guarda la capacidad solo si el tipo de equipo la lleva", async () => {
+    const f = await fixture();
+    const usb = await db.assetCategory.create({
+      data: { name: `Memoria USB ${code()}`, hasCapacity: true },
+    });
+    const withIt = await register(
+      f,
+      asset(f, { categoryId: usb.id, capacityGb: 64 }),
+    );
+    const without = await register(
+      f,
+      asset(f, { categoryId: f.monitor.id, capacityGb: 64 }),
+    );
+    const saved = await db.asset.findMany({
+      where: { id: { in: [withIt.id, without.id] } },
+      orderBy: { tag: "asc" },
+    });
+    expect(saved.map((a) => a.capacityGb)).toEqual([64, null]);
   });
 
   it("exige un almacén general activo en la ciudad", async () => {

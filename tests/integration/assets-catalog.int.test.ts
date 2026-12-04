@@ -59,6 +59,7 @@ const save = (
       name: f.laptop.name,
       tracking: "UNIDAD",
       hasItProfile: true,
+      hasCapacity: false,
       isActive: true,
       slots: [{ componentTypeId: f.ram.id, maxCount: 2 }],
       ...over,

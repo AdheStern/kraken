@@ -5,7 +5,8 @@
 ALTER TABLE activos.activo
   ADD CONSTRAINT activo_lugar_ck CHECK ((almacen_id IS NULL) <> (custodio_id IS NULL)),
   ADD CONSTRAINT activo_asignado_ck CHECK ((estado = 'ASIGNADO') = (custodio_id IS NOT NULL)),
-  ADD CONSTRAINT activo_costo_ck CHECK (costo_compra_usd IS NULL OR costo_compra_usd >= 0);
+  ADD CONSTRAINT activo_costo_ck CHECK (costo_compra_usd IS NULL OR costo_compra_usd >= 0),
+  ADD CONSTRAINT activo_capacidad_ck CHECK (capacidad_gb IS NULL OR capacidad_gb > 0);
 
 -- REGLA: una pieza está instalada en un activo o suelta en un almacén; INSTALADO ⇔ activo.
 ALTER TABLE activos.componente

@@ -1,6 +1,7 @@
 // src/features/assets/queries/list-assets.ts
 // Activos visibles para el usuario con su configuración y quién o dónde los tiene (AGENTS.md §2.12).
 // REGLA: pasa por scopeAssetQuery (regla 7); sin costos de compra.
+import { toAssetDescription } from "@/domain/assets/to-asset-description";
 
 import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
 import type { Prisma } from "@/generated/prisma/client";
@@ -24,6 +25,7 @@ export async function listAssets(
       tag: true,
       brand: true,
       model: true,
+      capacityGb: true,
       hostname: true,
       status: true,
       condition: true,
@@ -44,7 +46,7 @@ export async function listAssets(
     id: row.id,
     tag: row.tag,
     categoryName: row.category.name,
-    description: [row.brand, row.model].filter(Boolean).join(" "),
+    description: toAssetDescription(row),
     configuration: toConfigurationSummary(
       row.components.map((c) => ({
         typeCode: c.componentType.code,

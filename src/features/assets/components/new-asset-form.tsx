@@ -47,6 +47,7 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
     setServerError(null);
     const result = await registerAsset({
       ...values,
+      capacityGb: category?.hasCapacity ? values.capacityGb : null,
       components: (values.components ?? []).filter(hasData),
     });
     if (!result.ok) return setServerError(result.error.message);
@@ -56,7 +57,11 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6">
-      <AssetMainFields form={form} options={options} />
+      <AssetMainFields
+        form={form}
+        options={options}
+        hasCapacity={category?.hasCapacity ?? false}
+      />
       {category?.hasItProfile && <ItProfileFields form={form} />}
       {category && category.slots.length > 0 && (
         <AssetPiecesFields form={form} slots={category.slots} />

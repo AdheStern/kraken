@@ -21,6 +21,7 @@ export type NewAsset = {
   brand: string | null;
   model: string | null;
   serial: string | null;
+  capacityGb?: number | null;
   purchasedOn: string | null;
   warrantyUntil: string | null;
   itProfile?: {
@@ -61,6 +62,7 @@ export async function registerAsset(
       brand: data.brand,
       model: data.model,
       serial: data.serial,
+      capacityGb: category.hasCapacity ? (data.capacityGb ?? null) : null,
       status: "EN_ALMACEN",
       warehouseId: warehouse.id,
       purchasedOn: toDate(data.purchasedOn),

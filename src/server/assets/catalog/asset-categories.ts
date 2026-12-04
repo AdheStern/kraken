@@ -11,6 +11,7 @@ export type AssetCategoryData = {
   name: string;
   tracking: "UNIDAD" | "CANTIDAD";
   hasItProfile: boolean;
+  hasCapacity: boolean;
   isActive: boolean;
   slots: { componentTypeId: string; maxCount: number }[];
 };
@@ -38,6 +39,7 @@ export async function upsertAssetCategory(
           name: data.name,
           tracking: data.tracking,
           hasItProfile: data.hasItProfile,
+          hasCapacity: data.hasCapacity,
           isActive: data.isActive,
         },
       })
@@ -46,6 +48,7 @@ export async function upsertAssetCategory(
           name: data.name,
           tracking: data.tracking,
           hasItProfile: data.hasItProfile,
+          hasCapacity: data.hasCapacity,
         },
       });
   await tx.assetCategorySlot.deleteMany({ where: { categoryId: saved.id } });

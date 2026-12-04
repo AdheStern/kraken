@@ -2,10 +2,12 @@
 // Ficha de un activo: datos, ficha de TI, ranuras con sus piezas y línea de tiempo (AGENTS.md §2.12).
 // REGLA: el activo pasa por scopeAssetQuery y el libro por scopeAssetMovementQuery (regla 7); el costo de compra
 // solo viaja a quien lo ve (canSeeAssetCosts, regla 12).
+
 import { formatDistanceToNowStrict } from "date-fns";
 import { es } from "date-fns/locale";
 import { compareReportedHardware } from "@/domain/assets/compare-reported-hardware";
 import { toDefenderHealth } from "@/domain/assets/device-sync/defender-health";
+import { toAssetDescription } from "@/domain/assets/to-asset-description";
 import { toConfigurationSummary } from "@/domain/assets/to-configuration-summary";
 import { canSeeAssetCosts } from "@/server/authz/asset-permissions";
 import type { SessionUser } from "@/server/authz/roles";
@@ -45,7 +47,7 @@ export async function getAssetDetail(
     id: asset.id,
     tag: asset.tag,
     categoryName: asset.category.name,
-    description: [asset.brand, asset.model].filter(Boolean).join(" "),
+    description: toAssetDescription(asset),
     serial: asset.serial,
     status: asset.status,
     condition: asset.condition,

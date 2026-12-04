@@ -144,6 +144,7 @@ model AssetCategory {
   name         String        @unique @map("nombre")
   tracking     AssetTracking @default(UNIDAD) @map("seguimiento")
   hasItProfile Boolean       @default(false) @map("lleva_ficha_ti")
+  hasCapacity  Boolean       @default(false) @map("lleva_capacidad")
   isActive     Boolean       @default(true) @map("activo")
 
   slots    AssetCategorySlot[]
@@ -192,6 +193,7 @@ model Asset {
   brand                String?         @map("marca")
   model                String?         @map("modelo")
   serial               String?
+  capacityGb           Int?            @map("capacidad_gb")
   status               AssetStatus     @map("estado")
   condition            AssetCondition  @default(BUENO) @map("condicion")
   warehouseId          String?         @map("almacen_id") @db.Uuid

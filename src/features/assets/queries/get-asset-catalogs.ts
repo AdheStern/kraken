@@ -38,6 +38,7 @@ export async function getAssetCatalogs(): Promise<AssetCatalogs> {
       name: c.name,
       tracking: c.tracking,
       hasItProfile: c.hasItProfile,
+      hasCapacity: c.hasCapacity,
       isActive: c.isActive,
       assetCount: c._count.assets,
       slots: c.slots.map((s) => ({

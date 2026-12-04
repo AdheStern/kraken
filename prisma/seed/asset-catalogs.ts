@@ -39,6 +39,7 @@ type CategorySeed = {
   name: string;
   tracking: AssetTracking;
   hasItProfile: boolean;
+  hasCapacity?: boolean;
   slots: Record<string, number>;
 };
 
@@ -62,8 +63,20 @@ const CATEGORIES: readonly CategorySeed[] = [
   { name: "Docking", tracking: "UNIDAD", hasItProfile: false, slots: {} },
   { name: "Cable", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
   // POR QUÉ: memoria USB y disco externo guardan datos de la empresa; van por unidad (decisión 2026-12-04).
-  { name: "Memoria USB", tracking: "UNIDAD", hasItProfile: false, slots: {} },
-  { name: "Disco externo", tracking: "UNIDAD", hasItProfile: false, slots: {} },
+  {
+    name: "Memoria USB",
+    tracking: "UNIDAD",
+    hasItProfile: false,
+    hasCapacity: true,
+    slots: {},
+  },
+  {
+    name: "Disco externo",
+    tracking: "UNIDAD",
+    hasItProfile: false,
+    hasCapacity: true,
+    slots: {},
+  },
   { name: "Cable HDMI", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
   { name: "Cable USB", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
   {

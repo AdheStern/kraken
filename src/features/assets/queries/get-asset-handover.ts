@@ -3,6 +3,7 @@
 // almacén salió y quién lo recibe (AGENTS.md §2.12). Sin costos (regla 12).
 // REGLA: el movimiento pasa por scopeAssetMovementQuery (regla 7): lo ven TI, quien lo recibió y su gerente.
 // LIMITACIÓN: las piezas son las de hoy; un acta reimpresa después de un cambio de piezas muestra las actuales.
+import { toAssetDescription } from "@/domain/assets/to-asset-description";
 import { toSizeLabel } from "@/domain/assets/to-configuration-summary";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeAssetMovementQuery } from "@/server/authz/scope-asset-query";
@@ -59,7 +60,7 @@ export async function getAssetHandover(
       {
         quantity: "1",
         code: asset.tag,
-        description: [asset.category.name, asset.brand, asset.model]
+        description: [asset.category.name, toAssetDescription(asset)]
           .filter(Boolean)
           .join(" "),
         serials: asset.serial ? [asset.serial] : [],

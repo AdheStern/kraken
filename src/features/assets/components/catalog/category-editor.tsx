@@ -27,6 +27,9 @@ export function CategoryEditor({ category, types, onDone }: Props) {
   const [hasItProfile, setHasItProfile] = useState(
     category?.hasItProfile ?? false,
   );
+  const [hasCapacity, setHasCapacity] = useState(
+    category?.hasCapacity ?? false,
+  );
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
   const [slots, setSlots] = useState<Record<string, string>>(
     Object.fromEntries(
@@ -44,6 +47,7 @@ export function CategoryEditor({ category, types, onDone }: Props) {
       name,
       tracking: byQuantity ? ("CANTIDAD" as const) : ("UNIDAD" as const),
       hasItProfile,
+      hasCapacity: hasCapacity && !byQuantity,
       isActive,
       slots: Object.entries(slots)
         .map(([componentTypeId, max]) => ({
@@ -88,6 +92,13 @@ export function CategoryEditor({ category, types, onDone }: Props) {
           setByQuantity,
         )}
         {check(`${key}-ti`, "Lleva ficha de TI", hasItProfile, setHasItProfile)}
+        {!byQuantity &&
+          check(
+            `${key}-gb`,
+            "Lleva capacidad (GB)",
+            hasCapacity,
+            setHasCapacity,
+          )}
         {category && check(`${key}-on`, "Activo", isActive, setIsActive)}
       </div>
       {!byQuantity && (

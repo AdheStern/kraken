@@ -28,6 +28,7 @@ export async function getAssetFormOptions(): Promise<AssetFormOptions> {
       id: category.id,
       label: category.name,
       hasItProfile: category.hasItProfile,
+      hasCapacity: category.hasCapacity,
       slots: [...category.slots]
         .sort(
           (a, b) =>

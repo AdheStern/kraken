@@ -36,6 +36,7 @@ export const assetCategorySchema = z.object({
   name,
   tracking: z.enum(["UNIDAD", "CANTIDAD"]),
   hasItProfile: z.boolean(),
+  hasCapacity: z.boolean(),
   isActive: z.boolean(),
   slots: z
     .array(

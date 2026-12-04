@@ -1,6 +1,6 @@
 // src/features/assets/components/asset-main-fields.tsx
-// Datos del equipo en el alta: categoría, ciudad del almacén, marca, modelo, serial, compra y garantía
-// (AGENTS.md §2.12). Cambiar la categoría rearma las piezas: una fila por cada ranura de la nueva.
+// Datos del equipo en el alta: categoría, ciudad del almacén, marca, modelo, serial, capacidad (si su tipo la
+// lleva), compra y garantía (AGENTS.md §2.12). Cambiar la categoría rearma las piezas: una fila por cada ranura de la nueva.
 "use client";
 
 import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
@@ -15,9 +15,10 @@ import type { AssetFormOptions } from "../types";
 type Props = {
   form: UseFormReturn<RegisterAssetInput>;
   options: AssetFormOptions;
+  hasCapacity: boolean;
 };
 
-export function AssetMainFields({ form, options }: Props) {
+export function AssetMainFields({ form, options, hasCapacity }: Props) {
   const { errors } = useFormState({ control: form.control });
   const choice = (
     name: "categoryId" | "cityId",
@@ -113,6 +114,24 @@ export function AssetMainFields({ form, options }: Props) {
           }}
         />
       </div>
+      {hasCapacity && (
+        <FormField
+          label="Capacidad (GB)"
+          htmlFor="asset-capacityGb"
+          error={errors.capacityGb?.message}
+        >
+          <Input
+            id="asset-capacityGb"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            placeholder="64"
+            {...form.register("capacityGb", {
+              setValueAs: (v) => (v === "" || v === null ? null : Number(v)),
+            })}
+          />
+        </FormField>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         {date("purchasedOn", "Fecha de compra")}
         {date("warrantyUntil", "Garantía hasta")}

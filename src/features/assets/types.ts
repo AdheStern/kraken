@@ -37,6 +37,7 @@ export type AssetCategoryOption = {
   id: string;
   label: string;
   hasItProfile: boolean;
+  hasCapacity: boolean;
   slots: SlotOption[];
 };
 
@@ -271,6 +272,7 @@ export type AssetCatalogs = {
     name: string;
     tracking: "UNIDAD" | "CANTIDAD";
     hasItProfile: boolean;
+    hasCapacity: boolean;
     isActive: boolean;
     assetCount: number;
     slots: { componentTypeId: string; maxCount: number }[];

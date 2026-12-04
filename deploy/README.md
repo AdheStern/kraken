@@ -86,7 +86,8 @@ sudo chown root:deploy /etc/kraken/*.env && sudo chmod 640 /etc/kraken/*.env
 sudo chown root:root /etc/kraken/tls/kraken.pem && sudo chmod 600 /etc/kraken/tls/kraken.pem
 ```
 `/opt/kraken/.env` (dueño `deploy`) lleva `NODE_IP` en producción y, solo si las imágenes no están en
-`ghcr.io/adhestern`, `KRAKEN_REGISTRY`. Nunca se copia desde el repositorio.
+`ghcr.io/adhestern`, `KRAKEN_REGISTRY`. Nunca se copia desde el repositorio; `deploy.sh` solo escribe en él
+`KRAKEN_TAG` y `KRAKEN_PREVIOUS_TAG` (el tag de la app que corría antes del último despliegue, para volver atrás).
 
 1. **Base de datos** (hecho por DIMANET). Si se recrea: `psql -f sql/roles.sql` como `postgres` en el primario, con
    las claves reemplazadas (las extensiones ya existentes no se tocan).
@@ -176,6 +177,25 @@ sudo chown root:root /etc/kraken/tls/kraken.pem && sudo chmod 600 /etc/kraken/tl
   deja de atender unos segundos; el despliegue lo hace nodo por nodo y lo deja en el log. Con dos nodos y el
   `track_script` de keepalived activo, la IP virtual pasa al otro mientras tanto; **con un solo nodo (hoy
   lpzvmkrkapp01 y staging) hay un corte de unos segundos.**
+- **Espacio en disco e imágenes.** Cada despliegue baja ~2 GB de imágenes; sin limpieza, los nodos se llenan.
+  `deploy.sh` lo maneja en tres momentos:
+  1. **Al empezar**, en todos los nodos y antes de tocar HAProxy, archivos o imágenes: `docker image prune -f` (solo
+     imágenes huérfanas, sin tag) y revisión del espacio libre en `/` y en la carpeta de datos de Docker
+     (`/var/lib/docker`, o la de `data-root` si se cambió). Si alguna tiene menos de **5 GB** (`MIN_FREE_GB`), aborta
+     diciendo cuál y cuánto le queda; liberar espacio (`docker system df`, `docker image ls`) y volver a desplegar.
+  2. **Al descargar:** `docker compose pull` con **5 intentos** y esperas de 15, 30, 60 y 60 s, porque la red corta
+     las descargas largas. Cada nodo descarga **antes** de drenarse: si los 5 intentos fallan, el despliegue aborta
+     y ese nodo sigue atendiendo con la versión anterior.
+  3. **Al terminar bien** (todos los nodos en servicio): en cada nodo borra las imágenes
+     `<registro>/kraken-app` y `kraken-worker` cuyo tag no sea `KRAKEN_TAG` ni `KRAKEN_PREVIOUS_TAG` (el registro es
+     `KRAKEN_REGISTRY` o `ghcr.io/adhestern`) y corre `docker builder prune -f`. Una imagen que usa algún contenedor no
+     se borra. Si la limpieza falla, el log lo avisa y el despliegue sigue contando como exitoso. Si el despliegue
+     falla antes, no se borra nada.
+  `KRAKEN_PREVIOUS_TAG` se lee del contenedor `app` que corre justo antes de reemplazarlo, no del `KRAKEN_TAG`
+  anterior: un despliegue que falló antes de llegar al nodo no lo pisa, y repetir el mismo commit lo conserva.
+- **Volver a la versión anterior:** *Deploy → Run workflow* con el tag de `KRAKEN_PREVIOUS_TAG` del nodo (su imagen
+  sigue en el disco). La base no se revierte: las migraciones son compatibles hacia atrás (AGENTS.md §9). No
+  ensayado: el `migrate` de la versión anterior corre sobre una base con migraciones que no conoce.
 - **keepalived:** el despliegue no lo toca; su configuración es manual (paso 5 de la puesta en marcha).
 - **Respaldos y restauración de prueba:** los opera DIMANET con pgBackRest por SSH y cron desde ops01; los archivos
   de `backup/` y `scripts/restore-test.sh` están **pendientes de adaptar** a ese esquema.
@@ -247,7 +267,7 @@ LIMITACIÓN: en Azure no hay WAF ni réplica; es un nodo para sostener la operac
 | `staging/initdb/10-kraken-roles.sh` | Validado | `postgres:18-alpine` vacío → roles, base, `btree_gist`; `pnpm migrate:deploy` como `kraken_migrator`; `kraken_app` con DML y sin DDL |
 | PostgreSQL 18 | Validado | `pnpm test:int` completo sobre `postgres:18-alpine` |
 | `scripts/*.sh` | Validado (sintaxis) | `bash -n` |
-| `scripts/deploy.sh` | Validado (simulado) | `ssh`, `rsync` y `docker` falsos sobre dos nodos: archivos por entorno, `KRAKEN_TAG` sin tocar las demás líneas de `.env`, `haproxy.cfg` sin cambios no toca HAProxy, cambio válido se recarga en ambos, inválido o recarga fallida restauran todos y abortan antes de migrar, recreación de `haproxy` en el log |
+| `scripts/deploy.sh` | Validado (simulado) | `ssh`, `rsync` y `docker` falsos sobre dos nodos: archivos por entorno, `KRAKEN_TAG` sin tocar las demás líneas de `.env`, `haproxy.cfg` sin cambios no toca HAProxy, cambio válido se recarga en ambos, inválido o recarga fallida restauran todos y abortan antes de migrar, recreación de `haproxy` en el log; poco espacio en `/var/lib/docker` aborta antes de tocar nada, la descarga reintenta con 15/30/60/60 s y aborta tras 5 fallos, `KRAKEN_PREVIOUS_TAG` es el tag que corría (no lo pisa un despliegue fallido ni repetir el tag) y la limpieza deja el tag actual, el anterior y las imágenes en uso |
 | Recarga de HAProxy | Validado | `haproxy:3.0-alpine` con la carpeta montada: rsync-like (renombrado) + HUP sirve la configuración nueva sin cortar al worker anterior; un archivo roto da `Loading failure` y sigue el anterior |
 | `app/keepalived.conf` | Validado (sintaxis) | `keepalived --config-test` 2.3.1 en Alpine con `eth0` en lugar de `ens33`; con un peer, BACKUP → MASTER por unicast |
 | keepalived en la VM, TLS real, despliegue por SSH | **No validado** | Requiere lpzvmkrkapp01, el certificado y el `~/.ssh/config` de ops01 |

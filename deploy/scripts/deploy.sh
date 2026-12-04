@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # deploy/scripts/deploy.sh
 # Despliegue nodo por nodo sin cortar el servicio (AGENTS.md §10 CI/CD). Lo corre el runner de ops-01:
+#   0. en cada nodo: borra las imágenes huérfanas y aborta, sin tocar nada, si / o la carpeta de Docker tienen menos
+#      de MIN_FREE_GB libres;
 #   1. HAProxy: copia haproxy/ a cada nodo (con un .bak del anterior); si cambió, lo valida en todos y después lo
 #      recarga con HUP nodo por nodo. Si algo falla, restaura el anterior en todos y aborta sin tocar nada más;
 #   2. copia el resto de los archivos del entorno y escribe KRAKEN_TAG en /opt/kraken/.env;
 #   3. migraciones compatibles hacia atrás, una vez, desde el primer nodo; en producción, antes, levanta su HAProxy
 #      si no corre (la migración llega a la base por él) y espera a que pg_primary esté UP;
 #   4. por cada nodo: drenarlo en los HAProxy de todos los nodos, actualizarlo, esperar /api/health/ready y
-#      volver a habilitarlo.
+#      volver a habilitarlo. Las imágenes se descargan con reintentos (la red corta las descargas largas);
+#   5. con todo en servicio, borra en cada nodo las imágenes kraken-app y kraken-worker que no sean la actual ni la
+#      que corría antes (KRAKEN_PREVIOUS_TAG, para volver atrás) y la caché de build.
 # keepalived no se toca: su configuración es manual (deploy/README.md).
 # Uso: deploy.sh <entorno: staging|production> <tag de imagen (sha del commit)>
 # Requiere: acceso SSH (usuario deploy) a los nodos listados en deploy/hosts/<entorno>, rsync en ops-01 y en los
@@ -23,9 +27,12 @@ READY_TIMEOUT=180
 HAPROXY_DB_TIMEOUT=60
 HAPROXY_CFG=/opt/kraken/haproxy/haproxy.cfg
 HAPROXY_BAK=/opt/kraken/haproxy.cfg.bak
+MIN_FREE_GB=5
+# POR QUÉ: 5 intentos con esperas de 15, 30 y 60 s; la cuarta espera repite el tope.
+PULL_WAITS=(15 30 60 60)
 
 # REGLA: solo estos archivos van a /opt/kraken/; /etc/kraken (secretos, certificado) y /opt/kraken/.env (NODE_IP,
-# KRAKEN_REGISTRY) son del nodo y nunca se copian ni se sobrescriben.
+# KRAKEN_REGISTRY; el script solo escribe KRAKEN_TAG y KRAKEN_PREVIOUS_TAG) son del nodo y nunca se copian ni se sobrescriben.
 case "$ENVIRONMENT" in
   staging)
     SOURCE=staging OTHER_FILES=(compose.yml initdb) PUBLIC_HOST=stg-kraken.dima.com.bo
@@ -59,6 +66,28 @@ fail() {
   exit 1
 }
 [[ -n "$HAPROXY_IMAGE" ]] || fail "no se encontró la imagen del servicio haproxy en ${SOURCE}/compose.yml."
+
+# Borra las imágenes huérfanas (sin tag) y verifica el espacio libre en / y en la carpeta de datos de Docker.
+check_disk() {
+  ssh "deploy@$1" bash -s -- "$MIN_FREE_GB" <<'REMOTE'
+set -euo pipefail
+docker image prune -f >/dev/null
+# POR QUÉ: la carpeta de datos puede no ser /var/lib/docker si se cambió data-root en daemon.json.
+docker_root="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)"
+short=0
+for path in / "$docker_root"; do
+  avail_kb="$(df -Pk "$path" | awk 'NR == 2 {print $4}')"
+  if ((avail_kb < $1 * 1024 * 1024)); then
+    echo "${path} tiene $(awk -v k="$avail_kb" 'BEGIN {printf "%.1f", k / 1048576}') GB libres; se necesitan $1 GB."
+    short=1
+  fi
+done
+if ((short)); then
+  echo "Liberar espacio en el nodo (docker image ls, docker system df) y volver a desplegar."
+  exit 1
+fi
+REMOTE
+}
 
 # TRAMPA: sin --delete, para no borrar .env ni nada propio del nodo. -p conserva el permiso de ejecución de initdb/ y
 # --chmod deja todo legible para los contenedores.
@@ -158,17 +187,75 @@ sync_files() {
 
 # Actualiza o agrega KRAKEN_TAG sin tocar las demás líneas de /opt/kraken/.env.
 write_tag() {
-  ssh "deploy@$1" bash -s -- "$TAG" <<'REMOTE'
+  ssh "deploy@$1" bash -s -- KRAKEN_TAG "$TAG" <<'REMOTE'
 set -euo pipefail
 env_file=/opt/kraken/.env
 touch "$env_file"
-if grep -q '^KRAKEN_TAG=' "$env_file"; then
-  sed -i "s/^KRAKEN_TAG=.*/KRAKEN_TAG=$1/" "$env_file"
+if grep -q "^$1=" "$env_file"; then
+  sed -i "s/^$1=.*/$1=$2/" "$env_file"
 else
   # POR QUÉ: sin salto de línea final, la línea nueva quedaría pegada a la última.
   if [ -s "$env_file" ] && [ -n "$(tail -c1 "$env_file")" ]; then echo >>"$env_file"; fi
-  echo "KRAKEN_TAG=$1" >>"$env_file"
+  echo "$1=$2" >>"$env_file"
 fi
+REMOTE
+}
+
+# Guarda en KRAKEN_PREVIOUS_TAG el tag de la app que corre en el nodo, si es otro, justo antes de reemplazarla.
+# POR QUÉ: se lee del contenedor y no del KRAKEN_TAG anterior, que puede ser de un despliegue que falló antes de
+# llegar al nodo (su imagen ni siquiera se descargó).
+record_previous_tag() {
+  local node="$1" running
+  running="$(ssh "deploy@${node}" "id=\$(${COMPOSE} ps -q app); [ -z \"\$id\" ] || docker inspect -f '{{.Config.Image}}' \"\$id\"")"
+  running="${running##*:}"
+  [[ "$running" =~ ^[0-9a-f]{7,40}$ && "$running" != "$TAG" ]] || return 0
+  ssh "deploy@${node}" bash -s -- KRAKEN_PREVIOUS_TAG "$running" <<'REMOTE'
+set -euo pipefail
+env_file=/opt/kraken/.env
+if grep -q "^$1=" "$env_file"; then
+  sed -i "s/^$1=.*/$1=$2/" "$env_file"
+else
+  if [ -n "$(tail -c1 "$env_file")" ]; then echo >>"$env_file"; fi
+  echo "$1=$2" >>"$env_file"
+fi
+REMOTE
+}
+
+# Descarga las imágenes del compose con reintentos; lo ya descargado no se vuelve a bajar.
+pull_images() {
+  local node="$1" attempt
+  for attempt in 1 2 3 4 5; do
+    if ssh "deploy@${node}" "${COMPOSE} pull --quiet"; then return 0; fi
+    ((attempt < 5)) || break
+    log "${node}: la descarga de imágenes falló (intento ${attempt} de 5); se reintenta en ${PULL_WAITS[attempt - 1]} s."
+    sleep "${PULL_WAITS[attempt - 1]}"
+  done
+  fail "${node}: no se pudieron descargar las imágenes tras 5 intentos."
+}
+
+# Borra las imágenes kraken-app y kraken-worker que no sean KRAKEN_TAG ni KRAKEN_PREVIOUS_TAG, y la caché de build.
+# Una imagen que usa algún contenedor no se borra (docker image rm sin -f).
+prune_old_images() {
+  ssh "deploy@$1" bash -s <<'REMOTE'
+set -euo pipefail
+env_file=/opt/kraken/.env
+read_var() { sed -n "s/^$1=//p" "$env_file" | tail -n1; }
+registry="$(read_var KRAKEN_REGISTRY)"
+registry="${registry:-ghcr.io/adhestern}"
+current="$(read_var KRAKEN_TAG)"
+previous="$(read_var KRAKEN_PREVIOUS_TAG)"
+[ -n "$current" ] || { echo "sin KRAKEN_TAG en ${env_file}: no se borra ninguna imagen."; exit 1; }
+removed=0 kept=0
+for repo in "${registry}/kraken-app" "${registry}/kraken-worker"; do
+  while read -r tag; do
+    if [ "$tag" = "$current" ] || [ "$tag" = "$previous" ] || [ "$tag" = "<none>" ]; then continue; fi
+    if docker image rm "${repo}:${tag}" >/dev/null 2>&1; then removed=$((removed + 1)); else kept=$((kept + 1)); fi
+  done < <(docker image ls "$repo" --format '{{.Tag}}')
+done
+docker builder prune -f >/dev/null
+in_use=""
+[ "$kept" = 0 ] || in_use=" (${kept} en uso por un contenedor no se borraron)"
+echo "${removed} imágenes viejas borradas${in_use}; se conservan ${current} y ${previous:-ninguna anterior}."
 REMOTE
 }
 
@@ -220,7 +307,8 @@ wait_ready() {
 update_node() {
   local node="$1" before after
   before="$(ssh "deploy@${node}" "${COMPOSE} ps -q haproxy")"
-  ssh "deploy@${node}" "${COMPOSE} pull --quiet && ${COMPOSE} up -d --remove-orphans"
+  record_previous_tag "$node"
+  ssh "deploy@${node}" "${COMPOSE} up -d --remove-orphans"
   after="$(ssh "deploy@${node}" "${COMPOSE} ps -q haproxy")"
   [[ -n "$before" && "$before" != "$after" ]] || return 0
   if ((${#NODES[@]} > 1)); then
@@ -231,6 +319,11 @@ update_node() {
 }
 
 log "Entorno ${ENVIRONMENT}, imagen ${TAG}, nodos: ${NODES[*]}"
+# REGLA: el espacio se revisa en todos los nodos antes de tocar HAProxy, archivos o imágenes.
+for node in "${NODES[@]}"; do
+  check_disk "${node}" || fail "${node}: revisión de espacio fallida (ver arriba); no se tocaron HAProxy, archivos, imágenes ni contenedores."
+done
+log "Imágenes huérfanas borradas y al menos ${MIN_FREE_GB} GB libres en cada nodo."
 for node in "${NODES[@]}"; do stage_haproxy "${node}"; done
 if ((${#CHANGED[@]} > 0)); then apply_haproxy; else log "haproxy.cfg sin cambios: HAProxy no se toca."; fi
 
@@ -245,10 +338,13 @@ if [[ "$ENVIRONMENT" == production ]]; then
   ensure_db_proxy "${NODES[0]}" || fail "${NODES[0]}: sin HAProxy hacia la base no se migra; no se tocaron imágenes ni contenedores de la app."
   log "${NODES[0]}: HAProxy con pg_primary UP."
 fi
-ssh "deploy@${NODES[0]}" "${COMPOSE} pull --quiet && ${COMPOSE} --profile migrate run --rm migrate"
+pull_images "${NODES[0]}"
+ssh "deploy@${NODES[0]}" "${COMPOSE} --profile migrate run --rm migrate"
 log "Migraciones aplicadas."
 
 for node in "${NODES[@]}"; do
+  # POR QUÉ: se descarga antes de drenar; si la descarga falla, el nodo sigue atendiendo con la versión anterior.
+  pull_images "${node}"
   # POR QUÉ: con un solo nodo (staging) no hay a quién pasarle el tráfico; se actualiza en el lugar.
   if ((${#NODES[@]} > 1)); then
     haproxy_all "set server app/${node} state drain"
@@ -262,3 +358,7 @@ for node in "${NODES[@]}"; do
 done
 
 log "Despliegue completo."
+# POR QUÉ: la limpieza va al final, con todo en servicio; si falla, el despliegue ya está hecho y solo se avisa.
+for node in "${NODES[@]}"; do
+  if out="$(prune_old_images "${node}")"; then log "${node}: ${out}"; else log "AVISO: ${node}: limpieza de imágenes fallida: ${out}"; fi
+done

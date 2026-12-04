@@ -10,11 +10,17 @@ import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  canDeliverCondition,
+  needsDeliveryWarning,
+} from "@/domain/assets/asset-condition";
 import { AssetAnatomy } from "@/features/assets/components/asset-anatomy";
 import { AssetFacts } from "@/features/assets/components/asset-facts";
 import { ASSET_STATUS_LABELS } from "@/features/assets/components/asset-labels";
 import { AssetTimeline } from "@/features/assets/components/asset-timeline";
 import { AssignAssetDialog } from "@/features/assets/components/assign-asset-dialog";
+import { ChangeConditionDialog } from "@/features/assets/components/change-condition-dialog";
+import { ConditionBadge } from "@/features/assets/components/condition-badge";
 import { ConfirmReceiptBanner } from "@/features/assets/components/confirm-receipt-banner";
 import { RequestDisposalDialog } from "@/features/assets/components/disposals/request-disposal-dialog";
 import { EditItProfileDialog } from "@/features/assets/components/edit-it-profile-dialog";
@@ -68,6 +74,14 @@ async function Asset({ params }: Pick<PageProps<"/activos/[id]">, "params">) {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>
+            <ConditionBadge condition={asset.condition} />
+            {canOperateAssets(user) && asset.status !== "BAJA" && (
+              <ChangeConditionDialog
+                target={{ assetId: asset.id }}
+                label={asset.tag}
+                current={asset.condition}
+              />
+            )}
             {canOperateAssets(user) && <TiActions asset={asset} />}
             {canOperateAssets(user) && asset.slots.length > 0 && (
               <Link
@@ -141,11 +155,18 @@ async function TiActions({ asset }: { asset: AssetDetail }) {
     return (
       <>
         <RequestDisposalDialog assetId={asset.id} tag={asset.tag} />
-        <AssignAssetDialog
-          assetId={asset.id}
-          tag={asset.tag}
-          people={options.people}
-        />
+        {canDeliverCondition(asset.condition) && (
+          <AssignAssetDialog
+            assetId={asset.id}
+            tag={asset.tag}
+            people={options.people}
+            warning={
+              needsDeliveryWarning(asset.condition)
+                ? "Este equipo tiene daño grave. Entrégalo solo si la persona lo sabe y puede usarlo así."
+                : null
+            }
+          />
+        )}
       </>
     );
   const home = options.warehouses.find(

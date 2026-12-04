@@ -6,6 +6,7 @@ import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Badge } from "@/components/ui/badge";
 import type { AssetListRow } from "../types";
 import { ASSET_STATUS_LABELS } from "./asset-labels";
+import { ConditionBadge } from "./condition-badge";
 
 type Props = { assets: AssetListRow[]; search: string; canOperate: boolean };
 
@@ -42,6 +43,9 @@ export function AssetList({ assets, search, canOperate }: Props) {
                 {asset.configuration || "Sin piezas registradas"}
               </p>
             </div>
+            {asset.condition !== "BUENO" && (
+              <ConditionBadge condition={asset.condition} />
+            )}
             {asset.isDomainJoined === false && (
               <Badge variant="destructive">Fuera de dominio</Badge>
             )}

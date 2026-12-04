@@ -104,4 +104,16 @@ describe("describeMovement", () => {
       "Sistema operativo: Windows 10 → Windows 11 · En dominio: no → sí",
     );
   });
+
+  it("el cambio de condición dice la nueva y la anterior", () => {
+    const change = facts({
+      kind: "CAMBIO_CONDICION",
+      conditionBefore: "BUENO",
+      conditionAfter: "DANO_LEVE",
+    });
+    expect(describeMovement(change, "A")).toEqual({
+      title: "Condición: daño leve",
+      detail: "antes: buen estado",
+    });
+  });
 });

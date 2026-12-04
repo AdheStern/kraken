@@ -30,8 +30,11 @@ export async function getComponentTrajectory(
       toWarehouse: { select: { id: true, name: true } },
     },
   });
+  // TRAMPA: un cambio de condición no tiene destino; en buildTrajectory eso es una baja y cortaría el tramo.
+  const conditionMoves = moves.filter((m) => m.kind === "CAMBIO_CONDICION");
+  const placeMoves = moves.filter((m) => m.kind !== "CAMBIO_CONDICION");
   const names = new Map<string, string>();
-  const changes = moves.map((m) => {
+  const changes = placeMoves.map((m) => {
     const to: Place | null = m.toAsset
       ? { kind: "ASSET", id: m.toAsset.id }
       : m.toWarehouse
@@ -49,6 +52,22 @@ export async function getComponentTrajectory(
     id: component.id,
     label: [component.componentType.name, value].filter(Boolean).join(" "),
     serial: component.serial,
+    condition: component.condition,
+    isDisposed: component.status === "BAJA",
+    conditionChanges: conditionMoves
+      .flatMap((m) =>
+        m.conditionBefore && m.conditionAfter
+          ? [
+              {
+                at: m.createdAt.toISOString(),
+                before: m.conditionBefore,
+                after: m.conditionAfter,
+                reason: m.operation.reason,
+              },
+            ]
+          : [],
+      )
+      .reverse(),
     segments: segments.map((s) => ({
       kind: s.place.kind === "ASSET" ? "ASSET" : "WAREHOUSE",
       placeId: s.place.id,

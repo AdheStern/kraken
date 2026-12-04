@@ -43,6 +43,14 @@ export const IT_ASSETS_MANUAL: Manual = {
       ],
     },
     {
+      heading: "Condición",
+      steps: [
+        "Cada equipo y cada pieza tiene su condición: buen estado, daño leve, moderado o grave, o inoperativo. Aparte de dónde está.",
+        "En la ficha del equipo o de la pieza, Condición: elige la nueva y escribe el motivo; queda en su historial.",
+        "Un equipo inoperativo no se puede entregar; uno con daño grave se entrega con una advertencia.",
+      ],
+    },
+    {
       heading: "Cambiar piezas",
       steps: [
         "Cambiar piezas abre la mesa de taller: elige hasta dos equipos y la bandeja de piezas sueltas de un almacén.",

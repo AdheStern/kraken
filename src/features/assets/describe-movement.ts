@@ -1,6 +1,8 @@
 // src/features/assets/describe-movement.ts
 // Texto de cada movimiento del libro en la línea de tiempo de un equipo (AGENTS.md §2.12): qué pasó, con qué
 // pieza y desde o hacia dónde, visto desde el equipo que se mira.
+import type { AssetCondition } from "@/domain/assets/asset-condition";
+import { CONDITION_LABELS } from "./condition-labels";
 
 export type MovementPlace = {
   warehouse: string | null;
@@ -17,6 +19,8 @@ export type MovementFacts = {
   to: MovementPlace;
   profileBefore: Record<string, unknown> | null;
   profileAfter: Record<string, unknown> | null;
+  conditionBefore?: AssetCondition | null;
+  conditionAfter?: AssetCondition | null;
   // Piezas dadas de alta junto con el equipo, en la misma operación: van en una sola línea.
   registeredPieces?: readonly string[];
 };
@@ -60,6 +64,15 @@ export function describeMovement(
       return {
         title: "Ficha de TI actualizada",
         detail: describeProfileChange(m),
+      };
+    case "CAMBIO_CONDICION":
+      return {
+        title: m.conditionAfter
+          ? `Condición: ${CONDITION_LABELS[m.conditionAfter].toLowerCase()}`
+          : "Cambio de condición",
+        detail: m.conditionBefore
+          ? `antes: ${CONDITION_LABELS[m.conditionBefore].toLowerCase()}`
+          : null,
       };
     case "REPARACION":
       return { title: "Pasó a reparación", detail: placeName(m.to) };

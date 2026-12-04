@@ -26,9 +26,11 @@ type Props = {
   assetId: string;
   tag: string;
   people: AssignmentOptions["people"];
+  // Daño grave (§2.12): se entrega igual, pero se ve antes de confirmar.
+  warning?: string | null;
 };
 
-export function AssignAssetDialog({ assetId, tag, people }: Props) {
+export function AssignAssetDialog({ assetId, tag, people, warning }: Props) {
   const [open, setOpen] = useState(false);
   const [custodianId, setCustodianId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -54,6 +56,11 @@ export function AssignAssetDialog({ assetId, tag, people }: Props) {
             llega un aviso para que confirme que lo recibió.
           </DialogDescription>
         </DialogHeader>
+        {warning && (
+          <p className="rounded-lg bg-warning/15 px-3 py-2 text-sm text-warning">
+            {warning}
+          </p>
+        )}
         <div className="grid gap-1.5 text-[13px] text-muted-foreground">
           <Label htmlFor="assign-person" className="font-normal">
             <span>

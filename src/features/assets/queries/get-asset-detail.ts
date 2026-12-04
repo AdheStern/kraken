@@ -44,6 +44,7 @@ export async function getAssetDetail(
     description: [asset.brand, asset.model].filter(Boolean).join(" "),
     serial: asset.serial,
     status: asset.status,
+    condition: asset.condition,
     placeLabel: asset.custodian?.user.name ?? asset.warehouse?.name ?? "—",
     isAssigned: asset.custodianId !== null,
     custodianId: asset.custodianId,

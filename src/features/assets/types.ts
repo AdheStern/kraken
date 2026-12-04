@@ -1,5 +1,6 @@
 // src/features/assets/types.ts
 // Tipos de presentación del inventario de activos (AGENTS.md §2.12); nunca entidades Prisma completas.
+import type { AssetCondition } from "@/domain/assets/asset-condition";
 
 export type AssetStatusLabel =
   | "EN_ALMACEN"
@@ -15,6 +16,7 @@ export type AssetListRow = {
   description: string;
   configuration: string;
   status: AssetStatusLabel;
+  condition: AssetCondition;
   // Almacén o persona que lo tiene.
   placeLabel: string;
   isDomainJoined: boolean | null;
@@ -85,6 +87,7 @@ export type AssetDetail = {
   description: string;
   serial: string | null;
   status: AssetStatusLabel;
+  condition: AssetCondition;
   placeLabel: string;
   isAssigned: boolean;
   custodianId: string | null;
@@ -149,7 +152,16 @@ export type ComponentTrajectory = {
   id: string;
   label: string;
   serial: string | null;
+  condition: AssetCondition;
+  isDisposed: boolean;
   segments: TrajectorySegmentView[];
+  // Cambios de condición, del más reciente al más antiguo; no mueven la pieza.
+  conditionChanges: {
+    at: string;
+    before: AssetCondition;
+    after: AssetCondition;
+    reason: string | null;
+  }[];
 };
 
 export type HoldingRow = {

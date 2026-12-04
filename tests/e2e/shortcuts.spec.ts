@@ -68,10 +68,13 @@ test("en el CV, Alt+N abre el alta y en el editor agrega una línea", async ({
 }) => {
   await page.goto("/cv");
   await page.waitForLoadState("networkidle");
-  await page.keyboard.press("Alt+n");
-  await expect(
-    page.getByRole("dialog", { name: "Nuevo Control de Venta" }),
-  ).toBeVisible();
+  // TRAMPA: el atajo se registra al hidratar; en CI, «networkidle» puede llegar antes y la tecla se pierde.
+  await expect(async () => {
+    await page.keyboard.press("Alt+n");
+    await expect(
+      page.getByRole("dialog", { name: "Nuevo Control de Venta" }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass();
   await page.locator("#new-cv-city").fill("La Paz");
   await page
     .getByRole("option", { name: /La Paz/ })

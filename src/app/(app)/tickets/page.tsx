@@ -11,6 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewTicketDialog } from "@/features/tickets/components/new-ticket-dialog";
 import { TicketBoard } from "@/features/tickets/components/ticket-board";
+import { TicketExportLink } from "@/features/tickets/components/ticket-export-link";
 import { TicketFilters } from "@/features/tickets/components/ticket-filters";
 import { TicketListTable } from "@/features/tickets/components/ticket-list-table";
 import { TicketViewToggle } from "@/features/tickets/components/ticket-view-toggle";
@@ -160,7 +161,14 @@ async function TicketsResults({
         ) : (
           <span />
         )}
-        <TicketViewToggle mode={list.mode} basePath="/tickets" query={query} />
+        <div className="flex items-center gap-2">
+          {list.mode === "lista" && <TicketExportLink query={query} />}
+          <TicketViewToggle
+            mode={list.mode}
+            basePath="/tickets"
+            query={query}
+          />
+        </div>
       </div>
       {list.mode === "lista" ? (
         <TicketListTable

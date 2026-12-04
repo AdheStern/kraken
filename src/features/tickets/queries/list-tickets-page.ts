@@ -31,7 +31,7 @@ export async function listTicketsPage(
   projectId?: string,
 ): Promise<TicketListPage> {
   const where: Prisma.TicketWhereInput = {
-    AND: [scopeTicketQuery(user), toWhere(user, params, projectId)],
+    AND: [scopeTicketQuery(user), toTicketWhere(user, params, projectId)],
   };
   const total = await prisma.ticket.count({ where });
   const window = toPageWindow(total, params.page, params.pageSize);
@@ -39,7 +39,7 @@ export async function listTicketsPage(
     prisma.ticket.findMany({
       where,
       select: TICKET_CARD_SELECT,
-      orderBy: [toOrderBy(params.sort), { number: "desc" }],
+      orderBy: [toTicketOrderBy(params.sort), { number: "desc" }],
       skip: window.start,
       take: params.pageSize,
     }),
@@ -56,7 +56,8 @@ export async function listTicketsPage(
   };
 }
 
-function toWhere(
+// POR QUÉ: la exportación a Excel usa los mismos filtros y orden que la lista.
+export function toTicketWhere(
   user: SessionUser,
   p: TicketListParams,
   projectId: string | undefined,
@@ -88,7 +89,7 @@ function toWhere(
   };
 }
 
-function toOrderBy({
+export function toTicketOrderBy({
   key,
   direction,
 }: TicketSort): Prisma.TicketOrderByWithRelationInput {

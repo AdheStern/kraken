@@ -16,6 +16,7 @@ import { ProjectHeader } from "@/features/tickets/components/project-header";
 import { ProjectSummaryPanel } from "@/features/tickets/components/project-summary-panel";
 import { ProjectTicketAction } from "@/features/tickets/components/project-ticket-action";
 import { TicketBoard } from "@/features/tickets/components/ticket-board";
+import { TicketExportLink } from "@/features/tickets/components/ticket-export-link";
 import { TicketListTable } from "@/features/tickets/components/ticket-list-table";
 import { TicketViewToggle } from "@/features/tickets/components/ticket-view-toggle";
 import { getProjectDetail } from "@/features/tickets/queries/get-project-detail";
@@ -127,11 +128,16 @@ async function ProjectTickets({
   const queryString = toQueryString(query);
   return (
     <>
-      <TicketViewToggle
-        mode={list.mode}
-        basePath={basePath}
-        query={queryString}
-      />
+      <div className="flex items-center justify-between gap-2">
+        <TicketViewToggle
+          mode={list.mode}
+          basePath={basePath}
+          query={queryString}
+        />
+        {list.mode === "lista" && (
+          <TicketExportLink query={queryString} projectId={project.id} />
+        )}
+      </div>
       {list.mode === "lista" ? (
         <TicketListTable
           page={await listTicketsPage(user, list, project.id)}

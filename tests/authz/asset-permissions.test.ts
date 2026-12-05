@@ -10,6 +10,7 @@ import {
   canRequestAssets,
   canSeeAllAssets,
   canSeeAssetCosts,
+  canSeeOthersAssets,
 } from "@/server/authz/asset-permissions";
 import type { SessionUser } from "@/server/authz/roles";
 import {
@@ -74,6 +75,14 @@ describe("§2.9 Activos: qué activos ve cada rol", () => {
         ],
       },
     });
+  });
+
+  it("«Mis activos» aparece para quien ve activos de otros", () => {
+    expect(canSeeOthersAssets(user(["TI_ACTIVOS"]))).toBe(true);
+    expect(canSeeOthersAssets(user(["ADMINISTRACION"]))).toBe(true);
+    expect(canSeeOthersAssets(user(["GERENTE_AREA", "net"]))).toBe(true);
+    expect(canSeeOthersAssets(user(["INGENIERO", "net"]))).toBe(false);
+    expect(canSeeOthersAssets(user(["COMERCIAL"]))).toBe(false);
   });
 
   it("la cuenta de un cliente y un usuario sin rol no ven activos", () => {

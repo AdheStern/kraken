@@ -17,6 +17,7 @@ import {
   canOperateAssets,
   canRequestAssets,
   canSeeAllAssets,
+  canSeeOthersAssets,
 } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
@@ -62,6 +63,7 @@ async function Accessories() {
       <AssetsSectionNav
         active="accesorios"
         seesAll={canSeeAllAssets(user)}
+        seesOthers={canSeeOthersAssets(user)}
         canOperate={canOperateAssets(user)}
       />
       <HoldingList

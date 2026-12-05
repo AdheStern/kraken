@@ -18,6 +18,7 @@ import {
   canOperateAssets,
   canRequestAssets,
   canSeeAllAssets,
+  canSeeOthersAssets,
 } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
@@ -67,6 +68,7 @@ async function Assets({
       <AssetsSectionNav
         active="equipos"
         seesAll={canSeeAllAssets(user)}
+        seesOthers={canSeeOthersAssets(user)}
         canOperate={canOperate}
       />
       <div className="flex w-full max-w-md items-center gap-2">

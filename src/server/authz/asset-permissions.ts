@@ -17,6 +17,13 @@ export function canSeeAllAssets(user: SessionUser): boolean {
   );
 }
 
+// Ve activos de otras personas (todos, o los de su área como gerente): para él «Equipos» no es solo lo suyo.
+export function canSeeOthersAssets(user: SessionUser): boolean {
+  return (
+    canSeeAllAssets(user) || areaIdsWithRole(user, "GERENTE_AREA").length > 0
+  );
+}
+
 // REGLA: el costo de compra es dato de costo; TI no lo ve (decisión 2026-12-02), el ingeniero nunca (regla 12).
 export function canSeeAssetCosts(user: SessionUser): boolean {
   return seesEverything(user) || hasRole(user, "ADMINISTRACION");

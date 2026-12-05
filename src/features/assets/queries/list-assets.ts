@@ -15,9 +15,16 @@ const LIMIT = 200;
 export async function listAssets(
   user: SessionUser,
   search: string,
+  onlyOwn = false,
 ): Promise<AssetListRow[]> {
   const rows = await prisma.asset.findMany({
-    where: { AND: [scopeAssetQuery(user), toSearch(search.trim())] },
+    where: {
+      AND: [
+        scopeAssetQuery(user),
+        toSearch(search.trim()),
+        onlyOwn ? { custodianId: user.id } : {},
+      ],
+    },
     orderBy: { tag: "asc" },
     take: LIMIT,
     select: {

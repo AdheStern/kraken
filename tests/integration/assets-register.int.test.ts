@@ -62,6 +62,15 @@ const register = (f: Fixture, data: NewAsset) =>
   db.$transaction((tx) => registerAsset(tx, f.actorId, data));
 
 describe("registerAsset", () => {
+  it("rechaza un serial que ya tiene otro equipo, sin importar mayúsculas", async () => {
+    const f = await fixture();
+    const serial = `SN-${code()}`;
+    const first = await register(f, asset(f, { serial }));
+    await expect(
+      register(f, asset(f, { serial: ` ${serial.toLowerCase()} ` })),
+    ).rejects.toThrow(`ya está registrado como ${first.tag}`);
+  });
+
   it("numera en orden y deja el equipo con sus piezas en el almacén general", async () => {
     const f = await fixture();
     const first = await register(

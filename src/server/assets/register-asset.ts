@@ -6,6 +6,7 @@ import { recordAudit } from "@/server/audit/record-audit";
 import type { Tx } from "@/server/db";
 import { allocateAssetTag } from "./allocate-asset-tag";
 import { assertActiveBrands } from "./assert-active-brands";
+import { assertSerialFree } from "./assert-serial-free";
 import { AssetRuleError } from "./asset-errors";
 
 export type NewAssetPiece = {
@@ -54,6 +55,7 @@ export async function registerAsset(
       "La ciudad no tiene un almacén general de activos activo.",
     );
   await checkPieces(tx, category, data.components);
+  await assertSerialFree(tx, data.serial);
   await assertActiveBrands(tx, [
     data.brandId,
     ...data.components.map((p) => p.brandId),

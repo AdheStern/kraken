@@ -1,6 +1,6 @@
 // src/features/assets/components/new-asset-form.tsx
 // Alta de un activo: categoría, ciudad, datos del equipo, ficha de TI y piezas según las ranuras de la
-// categoría (AGENTS.md §2.12). Al crearlo vuelve al listado; el mismo zod valida aquí y en la action.
+// categoría (AGENTS.md §2.12), a mano o desde el QR del script de registro. Al crearlo vuelve al listado; el mismo zod valida aquí y en la action.
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +11,7 @@ import { useForm, useFormState, useWatch } from "react-hook-form";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
 import { Button } from "@/components/ui/button";
 import { registerAsset } from "../actions/register-asset";
+import { useDeviceScan } from "../device-scan/use-device-scan";
 import {
   type RegisterAssetInput,
   registerAssetSchema,
@@ -18,6 +19,7 @@ import {
 import type { AssetFormOptions } from "../types";
 import { AssetMainFields } from "./asset-main-fields";
 import { AssetPiecesFields } from "./asset-pieces-fields";
+import { DeviceScanPanel } from "./device-scan-panel";
 import { ItProfileFields } from "./it-profile-fields";
 
 const EMPTY: RegisterAssetInput = {
@@ -42,6 +44,7 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
   const { isSubmitting } = useFormState({ control: form.control });
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const category = options.categories.find((c) => c.id === categoryId);
+  const scan = useDeviceScan(form, options);
 
   async function onSubmit(values: RegisterAssetInput) {
     setServerError(null);
@@ -57,10 +60,12 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6">
+      <DeviceScanPanel state={scan.state} onRead={scan.read} />
       <AssetMainFields
         form={form}
         options={options}
         hasCapacity={category?.hasCapacity ?? false}
+        scannedBrand={scan.state.mainBrand}
       />
       {category?.hasItProfile && <ItProfileFields form={form} />}
       {category && category.slots.length > 0 && (
@@ -68,6 +73,7 @@ export function NewAssetForm({ options }: { options: AssetFormOptions }) {
           form={form}
           slots={category.slots}
           brands={options.brands}
+          scannedBrands={scan.state.pieceBrands}
         />
       )}
       {serverError && (

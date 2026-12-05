@@ -27,6 +27,8 @@ type Props = {
   // Cierra tras la primera lectura aceptada: para llenar un campo con un solo código.
   once?: boolean;
   label?: string;
+  // Texto visible del botón (desde sm); el nombre accesible es `label`.
+  triggerText?: string;
   triggerClassName?: string;
 };
 
@@ -34,6 +36,7 @@ export function CameraScanDialog({
   onScan,
   once = false,
   label = "Escanear con la cámara",
+  triggerText = "Cámara",
   triggerClassName = "h-14 px-4",
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -50,7 +53,7 @@ export function CameraScanDialog({
         }
       >
         <Camera aria-hidden="true" />
-        <span className="hidden sm:inline">Cámara</span>
+        <span className="hidden sm:inline">{triggerText}</span>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

@@ -93,7 +93,9 @@ export function toDeviceDraft(scan: DeviceScan): DeviceDraft {
       antivirus: cut(pc.av, 60),
     },
     pieces: [
-      ...scan.cpu.map((c) => piece("CPU", "cpu", null, c.md, null, null)),
+      ...scan.cpu.map((c) =>
+        piece("CPU", "cpu", null, toCpuModel(c.md), null, null),
+      ),
       ...scan.ram.map((r) =>
         piece("RAM", "ram", r.mf, r.pn, toGb(r.b, GIB), r.sn),
       ),
@@ -125,6 +127,18 @@ function piece(
     capacityGb,
     serial: toSerial(serial),
   };
+}
+
+// POR QUÉ: la configuración del equipo muestra el modelo («Intel Core i7-1165G7»), sin marcas registradas,
+// generación ni frecuencia.
+function toCpuModel(name: ScannedText): string | null {
+  if (!name) return null;
+  return name
+    .replace(/\((R|TM|C)\)/gi, "")
+    .replace(/^\d+(st|nd|rd|th) Gen\s+/i, "")
+    .replace(/\bCPU\b|@.*$|\s+with .*$/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // REGLA: la RAM se mide en GiB (16 GB = 2^34 bytes) y el disco en GB decimales, como los rotula el fabricante.

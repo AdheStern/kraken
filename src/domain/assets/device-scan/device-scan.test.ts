@@ -81,6 +81,7 @@ describe("toDeviceDraft", () => {
       ],
     });
     expect(draft.kind).toBe("DESKTOP");
+    expect(draft.pieces[0].model).toBe("Intel Core i5-1135G7");
     expect(draft.serial).toBeNull();
     expect(draft.itProfile.isDomainJoined).toBe(false);
     expect(draft.pieces.filter((p) => p.typeCode === "GPU")).toEqual([
@@ -107,6 +108,15 @@ describe("guessBrandName y findBrandId", () => {
       "Western Digital",
     );
     expect(guessBrandName("disk", "", "ST1000DM010-2EP102")).toBe("Seagate");
+    expect(guessBrandName("disk", null, "NVMe KINGSTON SNV2S500G")).toBe(
+      "Kingston",
+    );
+    expect(
+      toDeviceDraft({
+        ...LAPTOP,
+        cpu: [{ md: "AMD Ryzen 7 5800U with Radeon Graphics" }],
+      }).pieces[0].model,
+    ).toBe("AMD Ryzen 7 5800U");
     expect(guessBrandName("cpu", null, "AMD Ryzen 7 5800U")).toBe("AMD");
   });
 

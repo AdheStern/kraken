@@ -3,7 +3,12 @@
 // lleva), compra y garantía (AGENTS.md §2.12). Cambiar la categoría rearma las piezas: una fila por cada ranura de la nueva.
 "use client";
 
-import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
+import {
+  Controller,
+  type UseFormReturn,
+  useFormState,
+  useWatch,
+} from "react-hook-form";
 import { FormField } from "@/components/forms/form-field";
 import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -16,10 +21,18 @@ type Props = {
   form: UseFormReturn<RegisterAssetInput>;
   options: AssetFormOptions;
   hasCapacity: boolean;
+  // Marca leída por el script que no está en el catálogo.
+  scannedBrand?: string | null;
 };
 
-export function AssetMainFields({ form, options, hasCapacity }: Props) {
+export function AssetMainFields({
+  form,
+  options,
+  hasCapacity,
+  scannedBrand,
+}: Props) {
   const { errors } = useFormState({ control: form.control });
+  const brandId = useWatch({ control: form.control, name: "brandId" });
   const choice = (
     name: "categoryId" | "cityId" | "brandId",
     label: string,
@@ -103,7 +116,9 @@ export function AssetMainFields({ form, options, hasCapacity }: Props) {
         "brandId",
         "Marca",
         options.brands,
-        "Del catálogo de tecnologías; si falta, pídela al administrador del sistema.",
+        scannedBrand && !brandId
+          ? `Leída: «${scannedBrand}», no está en el catálogo. Elige la que corresponde o pide al administrador del sistema que la agregue.`
+          : "Del catálogo de tecnologías; si falta, pídela al administrador del sistema.",
       )}
       {text("model", "Modelo", "Latitude 5440")}
       <div className="flex items-end gap-2">

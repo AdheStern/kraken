@@ -64,7 +64,8 @@ export function guessBrandName(
       return JEDEC_RAM[code] ?? null;
   }
   if (named && !GENERIC_MAKERS.test(named)) return named;
-  const text = model?.trim() ?? "";
+  // TRAMPA: Windows antepone el bus al modelo del disco («NVMe KINGSTON SNV2S500G»).
+  const text = (model ?? "").trim().replace(/^(nvme|ata|sata|scsi)\s+/i, "");
   if (source === "disk")
     return DISK_PREFIXES.find(([re]) => re.test(text))?.[1] ?? null;
   if (source === "cpu" || source === "gpu") return chipMaker(text);

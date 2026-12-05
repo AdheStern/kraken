@@ -20,6 +20,7 @@ function Test-Admin {
 # POR QUÉ: el serial de la batería y el estado de BitLocker solo se leen como administrador.
 if (-not $SoloDatos -and -not (Test-Admin) -and $PSCommandPath) {
   try {
+    Write-Host 'Se abrirá una ventana de administrador: acepta el aviso de Windows (si no lo ves, parpadea en la barra de tareas).'
     $shell = (Get-Process -Id $PID).Path
     Start-Process -FilePath $shell -Verb RunAs -ErrorAction Stop -ArgumentList @(
       '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
@@ -146,6 +147,9 @@ function Show-QrWindow([string]$Json, [string]$Summary) {
   $form.AutoSizeMode = 'GrowAndShrink'
   $form.BackColor = [System.Drawing.Color]::White
   $form.Font = New-Object System.Drawing.Font 'Segoe UI', 10
+  # POR QUÉ: abierta desde una consola, la ventana puede quedar detrás de otras; se trae al frente al mostrarse.
+  $form.TopMost = $true
+  $form.Add_Shown({ $form.Activate(); $form.TopMost = $false })
 
   $layout = New-Object System.Windows.Forms.FlowLayoutPanel
   $layout.FlowDirection = 'TopDown'
@@ -526,16 +530,19 @@ public static class KrakenQr
 }
 '@
 
+if (-not $SoloDatos) { Write-Host 'Leyendo los datos y las piezas del equipo (unos segundos)...' }
 $scan = Get-DeviceScan
 $json = $scan | ConvertTo-Json -Compress -Depth 5
 if ($SoloDatos) { Write-Output $json; return }
 
-Add-Type -TypeDefinition $KrakenQrSource
 try {
+  Write-Host 'Generando el QR...'
+  Add-Type -TypeDefinition $KrakenQrSource -ErrorAction Stop
+  Write-Host 'Listo: la ventana del QR está abierta. Puedes cerrar esta consola cuando termines.'
   Show-QrWindow $json (Get-Summary $scan)
 } catch {
-  Write-Warning "No se pudo abrir la ventana del QR: $($_.Exception.Message)"
-  Write-Output 'Copia este texto y pégalo en Kraken (Activos > Nuevo activo > Pegar datos):'
-  Write-Output $json
+  Write-Warning "No se pudo mostrar el QR: $($_.Exception.Message)"
+  Write-Host 'Copia este texto y pégalo en Kraken (Activos > Nuevo activo > Pegar datos):'
+  Write-Host $json
   Read-Host 'Enter para cerrar' | Out-Null
 }

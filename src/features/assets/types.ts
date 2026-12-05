@@ -28,6 +28,7 @@ export type AssetListRow = {
 
 export type SlotOption = {
   componentTypeId: string;
+  typeCode: string;
   typeName: string;
   hasCapacity: boolean;
   maxCount: number;

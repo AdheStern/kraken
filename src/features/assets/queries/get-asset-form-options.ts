@@ -42,6 +42,7 @@ export async function getAssetFormOptions(): Promise<AssetFormOptions> {
         )
         .map((slot) => ({
           componentTypeId: slot.componentTypeId,
+          typeCode: slot.componentType.code,
           typeName: slot.componentType.name,
           hasCapacity: slot.componentType.hasCapacity,
           maxCount: slot.maxCount,

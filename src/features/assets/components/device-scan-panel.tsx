@@ -3,11 +3,11 @@
 // está registrado y lo que no se pudo llenar (AGENTS.md §2.12, decisión 2026-12-05).
 "use client";
 
-import { ClipboardPaste, QrCode } from "lucide-react";
+import { ClipboardPaste, Download, QrCode } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import type { DeviceScanState } from "../device-scan/use-device-scan";
+
+// POR QUÉ: se descarga sin iniciar sesión (lo deja pasar src/proxy.ts): el equipo que se registra no tiene sesión.
+const SCRIPT_PATH = "/scripts/registrar-equipo.ps1";
 
 type Feedback = { ok: boolean; message: string };
 type Props = { state: DeviceScanState; onRead: (text: string) => Feedback };
@@ -40,6 +44,14 @@ export function DeviceScanPanel({ state, onRead }: Props) {
           onScan={onRead}
         />
         <PasteDialog onRead={onRead} />
+        <a
+          href={SCRIPT_PATH}
+          download
+          className={cn(buttonVariants({ variant: "ghost" }), "h-9 px-3")}
+        >
+          <Download aria-hidden="true" />
+          Descargar script
+        </a>
       </div>
       {state.duplicate && (
         <p

@@ -7,3 +7,5 @@ prisma/sql/** text eol=lf
 Dockerfile text eol=lf
 deploy/** text eol=lf
 .github/** text eol=lf
+# POR QUÉ: el script de registro de equipos corre en Windows; se sirve con CRLF aunque la imagen se construya en Linux.
+*.ps1 text eol=crlf

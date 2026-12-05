@@ -1,5 +1,5 @@
 // src/features/help/manuals/it-assets.ts
-// Manual de TI / Activos (AGENTS.md §2.12 inventario de activos): registrar, entregar, cambiar piezas, cargar,
+// Manual de TI / Activos (AGENTS.md §2.12 inventario de activos): registrar (también con el script), entregar, cambiar piezas, cargar,
 // atender solicitudes, traspasos y bajas, la sincronización con Intune y Entra, buscar y el tablero.
 import type { Manual } from "../types";
 
@@ -26,6 +26,16 @@ export const IT_ASSETS_MANUAL: Manual = {
         "Las piezas aparecen una fila por ranura: escribe el modelo del procesador y la capacidad y el serial de la RAM y los discos. Las filas vacías no se guardan.",
       ],
       link: { href: "/activos/nuevo", label: "Registrar un activo" },
+    },
+    {
+      heading: "Registrar una laptop o desktop con el script",
+      steps: [
+        "En el equipo, abre en el navegador la dirección de Kraken seguida de /scripts/registrar-equipo.ps1 (kraken.dima.com.bo/scripts/registrar-equipo.ps1): se descarga sin iniciar sesión. También está en Nuevo activo → «Descargar script», para llevarlo en una memoria USB. Ejecútalo con clic derecho → «Ejecutar con PowerShell» o con: powershell -ExecutionPolicy Bypass -File .\registrar-equipo.ps1",
+        "Acepta el aviso de administrador: así lee también el serial de la batería y si el disco está cifrado. No necesita internet ni dominio.",
+        "Se abre una ventana con un QR. Desde tu celular o tu PC con Kraken abierto: Nuevo activo → «Leer QR» y apunta la cámara. Si no hay cámara, «Copiar datos» en la ventana y «Pegar datos» en Kraken.",
+        "Revisa lo llenado: el cargador no se detecta, y las marcas que no están en el catálogo quedan marcadas para elegirlas a mano. Si el serial ya está registrado, Kraken te lleva a su ficha en vez de duplicarlo.",
+      ],
+      link: { href: "/activos/nuevo", label: "Nuevo activo" },
     },
     {
       heading: "Carga inicial y lectura con cámara",

@@ -19,6 +19,13 @@ export type CvContactOption = Option & {
   address: string;
 };
 
+/** TC que propone el alta de un CV; `effectiveOn` (aaaa-mm-dd) es null si no hay TC oficial cargado. */
+export type CvDefaultFx = {
+  costFxRate: string;
+  saleFxRate: string;
+  effectiveOn: string | null;
+};
+
 export type CvFormOptions = {
   cities: Option[];
   customers: Option[];

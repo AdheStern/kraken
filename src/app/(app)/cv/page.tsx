@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CvListFilters } from "@/features/sales-control/components/cv-list-filters";
 import { CvListTable } from "@/features/sales-control/components/cv-list-table";
 import { NewCvDialog } from "@/features/sales-control/components/new-cv-dialog";
+import { getCvDefaultFx } from "@/features/sales-control/queries/get-cv-default-fx";
 import { getCvFormOptions } from "@/features/sales-control/queries/get-cv-form-options";
 import { getCvListFilterOptions } from "@/features/sales-control/queries/get-cv-list-filter-options";
 import { listCvPage } from "@/features/sales-control/queries/list-cv-page";
@@ -43,8 +44,11 @@ export default function CvListPage({ searchParams }: PageProps<"/cv">) {
 async function NewCvAction() {
   const user = await requireUser();
   if (!canCreateCv(user)) return null;
-  const { cities, customers } = await getCvFormOptions();
-  return <NewCvDialog options={{ cities, customers }} />;
+  const [{ cities, customers }, defaultFx] = await Promise.all([
+    getCvFormOptions(),
+    getCvDefaultFx(),
+  ]);
+  return <NewCvDialog options={{ cities, customers }} defaultFx={defaultFx} />;
 }
 
 async function CvListFilterBar() {

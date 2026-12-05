@@ -180,7 +180,7 @@ Modo PRECIO:  factor = redondear2(precio_unit_venta / costo_unit)   // solo si c
 - Factor del CV = `total_venta / total_costo` sobre las líneas con costo > 0; el margen de servicios propios se reporta aparte.
 
 **Tipo de cambio:**
-- Dos TC **ingresados a mano** por el comercial: **TC de costo** y **TC de venta** (en las plantillas actuales, 6.97 y 6.96). La coyuntura es cambiante, por eso son manuales.
+- Dos TC **ingresados a mano** por el comercial: **TC de costo** y **TC de venta** (en las plantillas actuales, 6.97 y 6.96). La coyuntura es cambiante, por eso son manuales. Al crear un CV, el alta los propone con el TC oficial vigente de `fx.tipo_cambio` (costo = venta del BCB, venta = compra; hoy iguales) y su fecha, editables; sin TC cargado, los de las plantillas (`getCvDefaultFx`, decisión 2026-12-05).
 - Se muestra el **TC oficial del BCB** como referencia y se guarda en la versión (`officialFxRate`). Si el TC ingresado se desvía más de un % configurable, se muestra una advertencia sin bloquear.
 - Fuente: `GET https://apibcb.cucu.bo/api/v1/tc/oficial` (sin API key, 120 consultas por hora por IP). El BCB lo publica en días hábiles hacia las 23:30 y rige al día siguiente; el del viernes cubre de sábado a lunes. Es un servicio independiente e informativo.
 - **Nunca se consulta la API desde una pantalla.** Un job lo guarda en `fx.tipo_cambio`. Si falla: se muestra el último valor con su fecha y una advertencia; el administrador puede cargarlo a mano.

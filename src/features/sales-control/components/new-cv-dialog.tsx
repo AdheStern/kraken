@@ -27,30 +27,34 @@ import {
   type CreateCvInput,
   createCvSchema,
 } from "../schemas/create-cv-schema";
-import type { CvFormOptions } from "../types";
+import type { CvDefaultFx, CvFormOptions } from "../types";
 import { OpeningBalanceField } from "./opening-balance-field";
-
-// POR QUÉ: valores de las plantillas actuales (AGENTS.md §2.2); el comercial los ajusta a la coyuntura.
-const DEFAULT_FX = { costFxRate: "6.97", saleFxRate: "6.96" };
-const DEFAULTS: CreateCvInput = {
-  cityId: "",
-  customerId: "",
-  title: "",
-  ...DEFAULT_FX,
-  isOpeningBalance: false,
-};
 
 export function NewCvDialog({
   options,
+  defaultFx,
 }: {
   options: Pick<CvFormOptions, "cities" | "customers">;
+  defaultFx: CvDefaultFx;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  // POR QUÉ: propone el TC oficial vigente; el comercial lo ajusta a la coyuntura (AGENTS.md §2.2).
+  const defaults: CreateCvInput = {
+    cityId: "",
+    customerId: "",
+    title: "",
+    costFxRate: defaultFx.costFxRate,
+    saleFxRate: defaultFx.saleFxRate,
+    isOpeningBalance: false,
+  };
+  const fxHint = defaultFx.effectiveOn
+    ? `TC oficial del ${defaultFx.effectiveOn.split("-").reverse().join("/")}`
+    : "Sin TC oficial cargado";
   const form = useForm<CreateCvInput>({
     resolver: zodResolver(createCvSchema),
-    defaultValues: DEFAULTS,
+    defaultValues: defaults,
   });
   const { errors, isSubmitting } = useFormState({ control: form.control });
   // TRAMPA: con Cache Components la página no se desmonta al navegar (<Activity>); sin esto, al volver el
@@ -62,7 +66,7 @@ export function NewCvDialog({
     setServerError(null);
     const result = await createCv(values);
     if (!result.ok) return setServerError(result.error.message);
-    form.reset(DEFAULTS);
+    form.reset(defaults);
     setOpen(false);
     router.push(`/cv/${result.data.cvId}`);
   }
@@ -147,6 +151,7 @@ export function NewCvDialog({
             required
             htmlFor="new-cv-cost-fx"
             error={errors.costFxRate?.message}
+            hint={fxHint}
           >
             <Input
               id="new-cv-cost-fx"
@@ -160,6 +165,7 @@ export function NewCvDialog({
             required
             htmlFor="new-cv-sale-fx"
             error={errors.saleFxRate?.message}
+            hint={fxHint}
           >
             <Input
               id="new-cv-sale-fx"

@@ -107,6 +107,8 @@ test.describe("Comercial", () => {
     await page.getByRole("button", { name: "Nuevo CV" }).click();
     await expect(page.locator("#new-cv-title")).toHaveValue("");
     await expect(page.locator("#new-cv-customer")).toHaveValue("");
-    await expect(page.locator("#new-cv-cost-fx")).toHaveValue("6.97");
+    // El TC propuesto es el oficial vigente de la base o, sin ninguno, el de las plantillas.
+    await expect(page.locator("#new-cv-cost-fx")).toHaveValue(/^\d+\.\d{2,4}$/);
+    await expect(page.locator("#new-cv-sale-fx")).toHaveValue(/^\d+\.\d{2,4}$/);
   });
 });

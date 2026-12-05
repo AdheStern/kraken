@@ -32,7 +32,7 @@ const SCAN = JSON.stringify({
 
 async function paste(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Pegar datos" }).click();
-  await page.getByLabel("Datos del equipo").fill(SCAN);
+  await page.getByLabel("Datos del equipo", { exact: true }).fill(SCAN);
   await page.getByRole("button", { name: "Usar estos datos" }).click();
 }
 

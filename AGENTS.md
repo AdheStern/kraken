@@ -120,6 +120,7 @@ Integración con ERP, contabilidad o facturación · migración de los CV de eje
 - Correlativo por ciudad y año, asignado al **crear** el CV, nunca reutilizado (aunque se anule).
 - Se genera con `cv.numerador` y bloqueo de fila (`SELECT … FOR UPDATE`), nunca con `MAX()+1`.
 - Las versiones no cambian el número: `132LP-25 v2`. Sufijo `-DS`: decisión abierta.
+- **Guía de numeración** (decisión 2026-12-07): el listado de CV muestra a todo el que lista CV el último código asignado del año en cada ciudad («Últimos CV creados: 012CB-26 · 132LP-26 · 015SC-26»), aunque el CV no sea suyo. Es solo el código, leído de `cv.numerador` (`getLatestCvCodes`); nada más del CV, por eso no pasa por `scopeCvQuery`.
 
 **Cabecera:**
 | Grupo | Campos |

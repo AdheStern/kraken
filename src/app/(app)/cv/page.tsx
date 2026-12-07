@@ -11,6 +11,7 @@ import { NewCvDialog } from "@/features/sales-control/components/new-cv-dialog";
 import { getCvDefaultFx } from "@/features/sales-control/queries/get-cv-default-fx";
 import { getCvFormOptions } from "@/features/sales-control/queries/get-cv-form-options";
 import { getCvListFilterOptions } from "@/features/sales-control/queries/get-cv-list-filter-options";
+import { getLatestCvCodes } from "@/features/sales-control/queries/get-latest-cv-codes";
 import { listCvPage } from "@/features/sales-control/queries/list-cv-page";
 import { parseCvListParams } from "@/features/sales-control/schemas/cv-list-params";
 import { canCreateCv, canListCvs } from "@/server/authz/cv-permissions";
@@ -31,6 +32,9 @@ export default function CvListPage({ searchParams }: PageProps<"/cv">) {
           </Suspense>
         }
       />
+      <Suspense fallback={null}>
+        <LatestCvCodes />
+      </Suspense>
       <Suspense fallback={<Skeleton className="h-9 w-full" />}>
         <CvListFilterBar />
       </Suspense>
@@ -49,6 +53,25 @@ async function NewCvAction() {
     getCvDefaultFx(),
   ]);
   return <NewCvDialog options={{ cities, customers }} defaultFx={defaultFx} />;
+}
+
+// Guía de numeración (decisión 2026-12-07): el último código de cada ciudad en el año, aunque el CV no sea suyo.
+async function LatestCvCodes() {
+  const user = await requireUser();
+  if (!canListCvs(user)) return null;
+  const codes = await getLatestCvCodes();
+  if (codes.length === 0) return null;
+  return (
+    <p
+      className="-mt-2 text-muted-foreground text-sm"
+      data-testid="latest-cv-codes"
+    >
+      Últimos CV creados:{" "}
+      <span className="font-medium text-foreground tabular-nums">
+        {codes.join(" · ")}
+      </span>
+    </p>
+  );
 }
 
 async function CvListFilterBar() {

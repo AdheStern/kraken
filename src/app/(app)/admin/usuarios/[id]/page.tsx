@@ -37,7 +37,6 @@ export default function UserPage({
 }: PageProps<"/admin/usuarios/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <AdminBackLink href="/admin/usuarios" label="Usuarios y roles" />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <User params={params} />
       </Suspense>
@@ -56,6 +55,15 @@ async function User({
   if (!user) notFound();
   return (
     <>
+      {/* POR QUÉ: una cuenta de cliente vuelve a su pestaña; por eso el enlace espera a la ficha. */}
+      <AdminBackLink
+        href={
+          user.customerAccount
+            ? "/admin/usuarios?vista=clientes"
+            : "/admin/usuarios"
+        }
+        label="Usuarios y roles"
+      />
       <header className="flex flex-wrap items-center gap-4">
         <PersonAvatar
           name={user.name}

@@ -1,16 +1,17 @@
 // src/features/admin/components/user-table.tsx
-// Listado de usuarios: foto, nombre y correo (abren la ficha), ciudad y roles; los dados de baja, atenuados.
-import { ChevronRight } from "lucide-react";
+// Listado de usuarios: foto, nombre y correo (abren la ficha), ciudad y roles o, en una cuenta del portal, su empresa
+// (§2.11); los dados de baja, atenuados.
+import { Building2, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { PersonAvatar } from "@/components/app-shell/person-avatar";
 import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { cn } from "@/lib/utils";
-import type { UserRow } from "../types";
+import type { UserKind, UserRow } from "../types";
 import { RoleChip } from "./role-chip";
 
-type Props = { users: UserRow[]; search: string };
+type Props = { users: UserRow[]; search: string; kind: UserKind };
 
-export function UserTable({ users, search }: Props) {
+export function UserTable({ users, search, kind }: Props) {
   if (users.length === 0)
     return search ? (
       <KrakenEmpty
@@ -19,6 +20,11 @@ export function UserTable({ users, search }: Props) {
         title={`Nadie coincide con «${search}».`}
       >
         Busca por otra parte del nombre o del correo.
+      </KrakenEmpty>
+    ) : kind === "clientes" ? (
+      <KrakenEmpty compact title="Todavía no hay cuentas de clientes.">
+        Crea una con «Cuenta de cliente» para que una empresa siga sus tickets
+        en el portal.
       </KrakenEmpty>
     ) : (
       <KrakenEmpty compact title="Todavía no entró nadie.">
@@ -46,12 +52,22 @@ export function UserTable({ users, search }: Props) {
             </Link>
             <p className="truncate text-muted-foreground">{u.email}</p>
           </div>
-          <span className="hidden w-10 text-muted-foreground sm:block">
-            {u.city ?? "—"}
-          </span>
+          {kind === "dima" && (
+            <span className="hidden w-10 text-muted-foreground sm:block">
+              {u.city ?? "—"}
+            </span>
+          )}
           <div className="hidden min-w-0 flex-1 flex-wrap gap-1.5 sm:flex">
             {!u.isActive ? (
               <span className="text-muted-foreground">Dado de baja</span>
+            ) : u.customerName ? (
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Building2
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{u.customerName}</span>
+              </span>
             ) : u.roles.length === 0 ? (
               <span className="text-warning">Sin roles: no ve nada</span>
             ) : (

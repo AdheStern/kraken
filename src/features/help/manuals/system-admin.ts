@@ -12,7 +12,7 @@ export const SYSTEM_ADMIN_MANUAL: Manual = {
       steps: [
         "Grupos de Entra ID: cada grupo de Microsoft da un rol (y un área si corresponde). Los roles se recalculan en cada inicio de sesión.",
         "Dar de baja a alguien en Entra le corta el acceso el mismo día (la sesión dura 12 horas).",
-        "Usuarios y roles: las excepciones son roles asignados a mano a una persona, aparte de los de sus grupos.",
+        "Usuarios y roles: las excepciones son roles asignados a mano a una persona, aparte de los de sus grupos. Las cuentas del portal de clientes van en su propia pestaña, «Cuentas de clientes», donde se crean.",
         "Cada trimestre descarga Revisión de accesos: revisa los roles a mano y da de baja las cuentas marcadas «Revisar» (sin uso en 90 días) que ya no hagan falta.",
       ],
       link: { href: "/admin/usuarios", label: "Ir a Usuarios y roles" },

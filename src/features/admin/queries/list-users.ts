@@ -1,8 +1,11 @@
 // src/features/admin/queries/list-users.ts
-// Usuarios con sus roles y ciudad, con búsqueda por nombre o correo; los dados de baja van al final.
+// Usuarios con sus roles y ciudad, con búsqueda por nombre o correo, separados en cuentas de DIMA y cuentas de
+// clientes del portal (§2.11); los dados de baja van al final.
 // LIMITACIÓN: sin alcance por usuario; la página solo se abre con canManageSystem.
+
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
-import type { UserRoleView, UserRow } from "../types";
+import type { UserKind, UserRoleView, UserRow } from "../types";
 
 const LIMIT = 300;
 
@@ -33,19 +36,25 @@ export function toRoleView(r: RoleRecord): UserRoleView {
   };
 }
 
-export async function listUsers(search: string): Promise<UserRow[]> {
+export async function listUsers(
+  search: string,
+  kind: UserKind,
+): Promise<UserRow[]> {
   const q = search.trim();
   const profiles = await prisma.userProfile.findMany({
-    where: q
-      ? {
-          user: {
-            OR: [
-              { name: { contains: q, mode: "insensitive" } },
-              { email: { contains: q, mode: "insensitive" } },
-            ],
-          },
-        }
-      : {},
+    where: {
+      ...kindFilter(kind),
+      ...(q
+        ? {
+            user: {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { email: { contains: q, mode: "insensitive" } },
+              ],
+            },
+          }
+        : {}),
+    },
     orderBy: [{ isActive: "desc" }, { user: { name: "asc" } }],
     take: LIMIT,
     select: {
@@ -53,6 +62,7 @@ export async function listUsers(search: string): Promise<UserRow[]> {
       isActive: true,
       user: { select: { name: true, email: true, image: true } },
       city: { select: { code: true } },
+      customer: { select: { name: true } },
       roles: { select: USER_ROLE_SELECT, orderBy: { createdAt: "asc" } },
     },
   });
@@ -64,5 +74,19 @@ export async function listUsers(search: string): Promise<UserRow[]> {
     city: p.city?.code ?? null,
     isActive: p.isActive,
     roles: p.roles.map(toRoleView),
+    customerName: p.customer?.name ?? null,
   }));
+}
+
+export async function countUsersByKind(): Promise<Record<UserKind, number>> {
+  const [dima, clientes] = await Promise.all([
+    prisma.userProfile.count({ where: kindFilter("dima") }),
+    prisma.userProfile.count({ where: kindFilter("clientes") }),
+  ]);
+  return { dima, clientes };
+}
+
+// POR QUÉ: la cuenta de un cliente es la única con empresa en el perfil (§2.11).
+function kindFilter(kind: UserKind): Prisma.UserProfileWhereInput {
+  return { customerId: kind === "clientes" ? { not: null } : null };
 }

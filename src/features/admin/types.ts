@@ -160,6 +160,9 @@ export type UserRoleView = {
   source: "ENTRA" | "MANUAL";
 };
 
+// Pestaña de Usuarios y roles: personal de DIMA o cuentas del portal de clientes (§2.11).
+export type UserKind = "dima" | "clientes";
+
 export type UserRow = {
   id: string;
   name: string;
@@ -168,6 +171,8 @@ export type UserRow = {
   city: string | null;
   isActive: boolean;
   roles: UserRoleView[];
+  // Empresa de una cuenta del portal (§2.11); null en el personal de DIMA.
+  customerName: string | null;
 };
 
 // Cuenta del portal de una empresa cliente (§2.11); null en el personal de DIMA.

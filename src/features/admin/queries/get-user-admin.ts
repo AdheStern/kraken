@@ -43,6 +43,7 @@ export async function getUserAdmin(
     isActive: p.isActive,
     isSelf: p.userId === viewerId,
     roles: p.roles.map(toRoleView),
+    customerName: p.customer?.name ?? null,
     customerAccount:
       isCustomer && p.customer
         ? {

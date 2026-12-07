@@ -83,10 +83,6 @@ model CvVersion {
   reason               String?         @map("motivo")
   title                String          @map("titulo")
   issuedOn             DateTime        @map("fecha") @db.Date
-  // TRAMPA: columnas de un solo preventa y postventa; desde la decisión 2026-12-07 van en version_preventa y
-  // version_postventa. Siguen en la base solo para la versión anterior durante el despliegue; se borran en la siguiente.
-  legacyPresalesId     String?         @map("preventa_id") @ignore
-  legacyPostsalesId    String?         @map("postventa_id") @ignore
   mainTechnologyId     String?         @map("linea_principal_id") @db.Uuid
   serviceTypeId        String?         @map("tipo_servicio_id") @db.Uuid
   isNewTechnology      Boolean         @default(false) @map("nueva_tecnologia")

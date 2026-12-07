@@ -191,8 +191,6 @@ model Asset {
   tag                  String          @unique @map("etiqueta")
   categoryId           String          @map("categoria_id") @db.Uuid
   brandId              String?         @map("marca_id") @db.Uuid
-  // LIMITACIÓN: la marca en texto queda solo para la versión anterior durante el despliegue; se borra en la siguiente.
-  legacyBrand          String?         @map("marca") @ignore
   model                String?         @map("modelo")
   serial               String?
   capacityGb           Int?            @map("capacidad_gb")
@@ -251,7 +249,6 @@ model AssetComponent {
   id              String          @id @default(uuid(7)) @db.Uuid
   componentTypeId String          @map("tipo_componente_id") @db.Uuid
   brandId         String?         @map("marca_id") @db.Uuid
-  legacyBrand     String?         @map("marca") @ignore
   model           String?         @map("modelo")
   capacityGb      Int?            @map("capacidad_gb")
   serial          String?

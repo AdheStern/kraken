@@ -19,7 +19,7 @@ const name = { select: { user: { select: { name: true } } } } as const;
 const VERSION_INCLUDE = {
   cv: { select: { code: true, customer: { select: { name: true } } } },
   sellers: { select: { user: name } },
-  presales: name,
+  presales: { select: { user: name } },
   mainTechnology: { select: { name: true } },
   serviceType: { select: { name: true } },
   groups: { orderBy: { position: "asc" }, select: { id: true, name: true } },
@@ -66,7 +66,7 @@ export async function getCvExportData(
     title: version.title,
     issuedOn: version.issuedOn,
     sellers: version.sellers.map((seller) => seller.user.user.name),
-    presales: version.presales?.user.name ?? "",
+    presales: version.presales.map((p) => p.user.user.name),
     areas: [...new Set(areaCodes)].sort(),
     serviceType: version.serviceType?.name ?? "",
     mainTechnology: version.mainTechnology?.name ?? "",

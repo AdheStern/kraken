@@ -25,7 +25,9 @@ export function scopeCvQuery(user: SessionUser): Prisma.CvWhereInput {
     );
   }
   if (hasRole(user, "PREVENTA")) {
-    visible.push({ versions: { some: { presalesId: user.id } } });
+    visible.push({
+      versions: { some: { presales: { some: { userId: user.id } } } },
+    });
   }
   const managedAreaIds = areaIdsWithRole(user, "GERENTE_AREA");
   if (managedAreaIds.length > 0) {

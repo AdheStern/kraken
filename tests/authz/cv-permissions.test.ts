@@ -39,19 +39,19 @@ function user(...roles: [RoleCode, string?][]): SessionUser {
 const ownCv: CvAccessFacts = {
   createdById: "yo",
   sellerIds: [],
-  presalesId: null,
+  presalesIds: [],
   lineAreaIds: [AREA_TEL],
 };
 const sellerCv: CvAccessFacts = {
   createdById: "otro",
   sellerIds: ["yo"],
-  presalesId: null,
+  presalesIds: [],
   lineAreaIds: [AREA_TEL],
 };
 const foreignNetCv: CvAccessFacts = {
   createdById: "otro",
   sellerIds: ["otro"],
-  presalesId: null,
+  presalesIds: [],
   lineAreaIds: [AREA_NET],
 };
 const foreignApprovedCv: CvAccessFacts = {
@@ -226,7 +226,7 @@ describe("§2.3 CV: rango de activación en cualquier estado (decisión 2026-11-
     [
       "preventa del CV, no edita",
       user(["PREVENTA"]),
-      { ...foreignNetCv, presalesId: "yo" },
+      { ...foreignNetCv, presalesIds: ["yo"] },
       false,
     ],
     ["ingeniero, CV propio", user(["INGENIERO"]), ownCv, false],
@@ -359,14 +359,20 @@ describe("§2.9 CV: costos y margen", () => {
     [
       "preventa del CV (decisión 2026-11-27)",
       user(["PREVENTA"]),
-      { ...foreignNetCv, presalesId: "yo" },
+      { ...foreignNetCv, presalesIds: ["yo"] },
+      true,
+    ],
+    [
+      "uno de varios preventa (decisión 2026-12-07)",
+      user(["PREVENTA"]),
+      { ...foreignNetCv, presalesIds: ["otra", "yo"] },
       true,
     ],
     ["preventa ajena", user(["PREVENTA"]), foreignNetCv, false],
     [
       "ingeniero nombrado preventa, nunca",
       user(["INGENIERO"]),
-      { ...foreignNetCv, presalesId: "yo" },
+      { ...foreignNetCv, presalesIds: ["yo"] },
       false,
     ],
   ])("%s → %s", (_, u, cv, expected) => {

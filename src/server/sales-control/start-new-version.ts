@@ -12,6 +12,7 @@ import { notify } from "@/server/notifications/notify";
 import { lockVersion } from "./approvers";
 import { copyVersionContent } from "./copy-version-content";
 import { loadCvAccess } from "./cv-access";
+import { PEOPLE_SELECT, peopleCreate, toPeople } from "./cv-version-people";
 
 export async function startNewVersion(
   tx: Tx,
@@ -26,7 +27,7 @@ export async function startNewVersion(
   const latest = await tx.cvVersion.findFirst({
     where: { cvId },
     orderBy: { number: "desc" },
-    include: { sellers: true, cv: { select: { code: true } } },
+    include: { ...PEOPLE_SELECT, cv: { select: { code: true } } },
   });
   if (!latest) return actionError("NOT_FOUND", "El CV ya no existe.");
   await lockVersion(tx, latest.id);
@@ -64,6 +65,8 @@ export async function startNewVersion(
     finalPriceById: _fby,
     finalPriceAt: _fat,
     sellers,
+    presales,
+    postsales,
     cv,
     customerSnapshot,
     ...header
@@ -75,7 +78,7 @@ export async function startNewVersion(
       number: number + 1,
       reason: reason.trim(),
       createdById: user.id,
-      sellers: { create: sellers.map(({ userId }) => ({ userId })) },
+      ...peopleCreate(toPeople({ sellers, presales, postsales })),
     },
   });
   await copyVersionContent(tx, latest.id, created.id, { sameSale: true });

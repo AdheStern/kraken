@@ -78,9 +78,8 @@ describe("listCvs", () => {
     const presales = await createUserWithRoles(db, "Preventa", [
       { code: "PREVENTA" },
     ]);
-    await db.cvVersion.update({
-      where: { id: f.version.id },
-      data: { presalesId: presales.id },
+    await db.cvVersionPresales.create({
+      data: { versionId: f.version.id, userId: presales.id },
     });
     const general = await createUserWithRoles(db, "Gerencia", [
       { code: "GERENTE_GENERAL" },

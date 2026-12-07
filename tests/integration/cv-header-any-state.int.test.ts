@@ -1,6 +1,6 @@
 // tests/integration/cv-header-any-state.int.test.ts
 // Cabecera de un CV fuera de BORRADOR (AGENTS.md §2.3, decisión 2026-11-03): se guarda sin tocar los TC, se
-// audita solo lo que cambió y se copia a la versión posterior aún sin aprobar.
+// audita solo lo que cambió (también vendedores, preventa y postventa) y se copia a la versión posterior aún sin aprobar.
 import { afterAll, describe, expect, it } from "vitest";
 import { copyVersionContent } from "@/server/sales-control/copy-version-content";
 import { saveCvHeader } from "@/server/sales-control/save-cv-header";
@@ -32,14 +32,16 @@ describe("saveCvHeader fuera de borrador", () => {
         versionId: f.version.id,
         cvId: f.cv.id,
         isDraft: false,
-        sellerIds: [f.userId],
+        people: {
+          sellerIds: [f.userId],
+          presalesIds: [f.userId],
+          postsalesIds: [],
+        },
         fx: null,
         actorId: f.userId,
         header: {
           title: "Título corregido",
           issuedOn: approved.issuedOn,
-          presalesId: null,
-          postsalesId: null,
           mainTechnologyId: null,
           serviceTypeId: null,
           isNewTechnology: false,
@@ -71,12 +73,13 @@ describe("saveCvHeader fuera de borrador", () => {
     expect(Object.keys(audit.after as object).sort()).toEqual([
       "customerPoNumber",
       "isForeignPayment",
+      "presalesIds",
       "sellerIds",
       "title",
     ]);
     const copied = await db.cvVersion.findUniqueOrThrow({
       where: { id: draft.id },
-      include: { sellers: true },
+      include: { sellers: true, presales: true, postsales: true },
     });
     expect(copied).toMatchObject({
       title: "Título corregido",
@@ -84,5 +87,8 @@ describe("saveCvHeader fuera de borrador", () => {
       isForeignPayment: true,
     });
     expect(copied.sellers.map((s) => s.userId)).toEqual([f.userId]);
+    // Varios preventa y postventa como los vendedores (decisión 2026-12-07); solo pasa la lista que cambió.
+    expect(copied.presales.map((p) => p.userId)).toEqual([f.userId]);
+    expect(copied.postsales).toEqual([]);
   });
 });

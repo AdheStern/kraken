@@ -53,7 +53,7 @@ describe("createCvCopy RENOVAR", () => {
     });
     const version = await db.cvVersion.findUniqueOrThrow({
       where: { id: f.version.id },
-      include: { sellers: true },
+      include: { sellers: true, presales: true, postsales: true },
     });
 
     const copy = await db.$transaction((tx) =>

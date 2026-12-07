@@ -44,6 +44,8 @@ export async function createRenewalCv(
         take: 1,
         include: {
           sellers: true,
+          presales: true,
+          postsales: true,
           lines: {
             where: { id: { in: lineIds }, kind: "ITEM" },
             select: { id: true, coverageEnd: true },

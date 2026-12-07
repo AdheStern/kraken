@@ -4,13 +4,18 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { recordAudit } from "@/server/audit/record-audit";
 import type { Tx } from "@/server/db";
+import {
+  type CvVersionPeople,
+  changedPeople,
+  PEOPLE_SELECT,
+  replacePeople,
+  toPeople,
+} from "./cv-version-people";
 import { findFollowingVersion } from "./find-following-version";
 
 export type CvHeaderRecord = {
   title: string;
   issuedOn: Date;
-  presalesId: string | null;
-  postsalesId: string | null;
   mainTechnologyId: string | null;
   serviceTypeId: string | null;
   isNewTechnology: boolean;
@@ -29,7 +34,7 @@ type HeaderChange = {
   cvId: string;
   isDraft: boolean;
   header: CvHeaderRecord;
-  sellerIds: string[];
+  people: CvVersionPeople;
   // Solo en el borrador; fuera de él el TC de costo y el de venta no cambian.
   fx: { costFxRate: string; saleFxRate: string } | null;
   actorId: string;
@@ -38,8 +43,6 @@ type HeaderChange = {
 const FIELDS = [
   "title",
   "issuedOn",
-  "presalesId",
-  "postsalesId",
   "mainTechnologyId",
   "serviceTypeId",
   "isNewTechnology",
@@ -56,27 +59,29 @@ const FIELDS = [
 export async function saveCvHeader(tx: Tx, change: HeaderChange) {
   const before = await tx.cvVersion.findUniqueOrThrow({
     where: { id: change.versionId },
-    select: { ...selectOf(FIELDS), sellers: { select: { userId: true } } },
+    select: { ...selectOf(FIELDS), ...PEOPLE_SELECT },
   });
   await tx.cvVersion.update({
     where: { id: change.versionId },
     data: { ...change.header, ...change.fx },
   });
-  await replaceSellers(tx, change.versionId, change.sellerIds);
+  await replacePeople(tx, change.versionId, change.people);
   if (change.isDraft) return;
 
   const patch = changedFields(before, change.header);
-  const sellersChanged =
-    sortedIds(before.sellers.map((s) => s.userId)) !==
-    sortedIds(change.sellerIds);
-  if (Object.keys(patch).length === 0 && !sellersChanged) return;
+  const peoplePatch = changedPeople(toPeople(before), change.people);
+  if (Object.keys(patch).length === 0 && Object.keys(peoplePatch).length === 0)
+    return;
   await recordAudit(tx, {
     actorId: change.actorId,
     entity: "cv.version",
     entityId: change.versionId,
     action: "EDITAR_CABECERA",
-    before: pick(before, Object.keys(patch)),
-    after: { ...patch, ...(sellersChanged && { sellerIds: change.sellerIds }) },
+    before: {
+      ...pick(before, Object.keys(patch)),
+      ...pick(toPeople(before), Object.keys(peoplePatch)),
+    },
+    after: { ...patch, ...peoplePatch },
   });
   const following = await findFollowingVersion(
     tx,
@@ -85,14 +90,7 @@ export async function saveCvHeader(tx: Tx, change: HeaderChange) {
   );
   if (!following) return;
   await tx.cvVersion.update({ where: { id: following.id }, data: patch });
-  if (sellersChanged) await replaceSellers(tx, following.id, change.sellerIds);
-}
-
-async function replaceSellers(tx: Tx, versionId: string, sellerIds: string[]) {
-  await tx.cvVersionSeller.deleteMany({ where: { versionId } });
-  await tx.cvVersionSeller.createMany({
-    data: [...new Set(sellerIds)].map((userId) => ({ versionId, userId })),
-  });
+  await replacePeople(tx, following.id, peoplePatch);
 }
 
 function changedFields(
@@ -121,10 +119,6 @@ function normalize(value: unknown): unknown {
         .map(([k, v]) => [k, normalize(v)]),
     );
   return value;
-}
-
-function sortedIds(ids: string[]): string {
-  return [...new Set(ids)].sort().join(",");
 }
 
 function pick(record: Record<string, unknown>, keys: string[]) {

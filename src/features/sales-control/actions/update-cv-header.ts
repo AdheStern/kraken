@@ -82,7 +82,11 @@ export async function updateCvHeader(
         versionId: data.versionId,
         cvId: version.cvId,
         isDraft,
-        sellerIds: data.sellerIds,
+        people: {
+          sellerIds: data.sellerIds,
+          presalesIds: data.presalesIds,
+          postsalesIds: data.postsalesIds,
+        },
         fx: fullDraft
           ? { costFxRate: data.costFxRate, saleFxRate: data.saleFxRate }
           : null,
@@ -90,8 +94,6 @@ export async function updateCvHeader(
         header: {
           title: data.title,
           issuedOn: new Date(data.issuedOn),
-          presalesId: data.presalesId,
-          postsalesId: data.postsalesId,
           mainTechnologyId: data.mainTechnologyId,
           serviceTypeId: data.serviceTypeId,
           isNewTechnology: data.isNewTechnology,

@@ -42,7 +42,7 @@ const dn: SessionUser = {
 const cv = {
   createdById: "otro",
   sellerIds: ["otro"],
-  presalesId: null,
+  presalesIds: [],
   lineAreaIds: ["a1"],
 };
 

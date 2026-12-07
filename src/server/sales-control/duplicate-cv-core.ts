@@ -11,6 +11,7 @@ import type { CvVersion } from "@/generated/prisma/client";
 import type { Tx } from "@/server/db";
 import { allocateCvNumber } from "./allocate-cv-number";
 import { copyVersionContent } from "./copy-version-content";
+import { peopleCreate, toPeople } from "./cv-version-people";
 import { recomputeVersionTotals } from "./recompute-version-totals";
 
 type Source = {
@@ -19,7 +20,11 @@ type Source = {
   city: { code: string };
 };
 
-type SourceVersion = CvVersion & { sellers: { userId: string }[] };
+type SourceVersion = CvVersion & {
+  sellers: { userId: string }[];
+  presales: { userId: string }[];
+  postsales: { userId: string }[];
+};
 
 export type CopyMode =
   | { kind: "DUPLICAR" }
@@ -35,9 +40,7 @@ export async function createCvCopy(
 ): Promise<{ id: string; code: string }> {
   const year = toBusinessYear(now);
   const number = await allocateCvNumber(tx, source.cityId, year);
-  const sellerIds = [
-    ...new Set([actorId, ...version.sellers.map((s) => s.userId)]),
-  ];
+  const people = toPeople(version);
   // REGLA: la OC, su fecha y la entrega pertenecen al pedido anterior; no se copian.
   const cv = await tx.cv.create({
     data: {
@@ -55,8 +58,6 @@ export async function createCvCopy(
               ? `Renovación: ${version.title}`
               : version.title,
           issuedOn: new Date(toBusinessDate(now)),
-          presalesId: version.presalesId,
-          postsalesId: version.postsalesId,
           mainTechnologyId: version.mainTechnologyId,
           serviceTypeId: version.serviceTypeId,
           isNewTechnology: version.isNewTechnology,
@@ -71,7 +72,10 @@ export async function createCvCopy(
           totalCostUsd: version.totalCostUsd,
           totalSaleUsd: version.totalSaleUsd,
           createdById: actorId,
-          sellers: { create: sellerIds.map((userId) => ({ userId })) },
+          ...peopleCreate({
+            ...people,
+            sellerIds: [actorId, ...people.sellerIds],
+          }),
         },
       },
     },

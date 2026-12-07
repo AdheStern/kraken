@@ -23,8 +23,8 @@ model UserProfile {
   cvFinalPrices           CvVersion[]              @relation("CvVersionFinalPrice")
   cvFxAdjustments         CvVersion[]              @relation("CvVersionFxAdjust")
   cvLinesCollected        CvLine[]                 @relation("CvLineCollector")
-  cvVersionsPresales      CvVersion[]              @relation("CvVersionPresales")
-  cvVersionsPostsales     CvVersion[]              @relation("CvVersionPostsales")
+  cvVersionsPresales      CvVersionPresales[]
+  cvVersionsPostsales     CvVersionPostsales[]
   cvVersionsSold          CvVersionSeller[]
   approvalsDecided        CvApprovalRequest[]
   cvAttachments           CvAttachment[]

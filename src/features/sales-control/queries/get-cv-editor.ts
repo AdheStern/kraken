@@ -67,6 +67,8 @@ export async function getCvEditor(
     where: { id: shown.id },
     include: {
       sellers: { select: { userId: true } },
+      presales: { select: { userId: true } },
+      postsales: { select: { userId: true } },
       finalPriceBy: { select: { user: { select: { name: true } } } },
       fxAdjustedBy: { select: { user: { select: { name: true } } } },
       approvalRequests: {

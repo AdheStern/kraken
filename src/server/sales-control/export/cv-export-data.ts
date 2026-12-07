@@ -59,7 +59,7 @@ export type CvExportData = {
   title: string;
   issuedOn: Date;
   sellers: string[];
-  presales: string;
+  presales: string[];
   areas: string[];
   serviceType: string;
   mainTechnology: string;

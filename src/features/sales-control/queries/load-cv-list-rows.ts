@@ -44,7 +44,7 @@ export async function loadCvListRows(
           finalSaleUsd: true,
           finalSaleBs: true,
           updatedAt: true,
-          presalesId: true,
+          presales: { select: { userId: true } },
           // REGLA: las áreas del CV son la unión de las áreas de sus líneas (§2.1).
           lines: {
             where: { kind: "ITEM", areaId: { not: null } },
@@ -72,7 +72,7 @@ export async function loadCvListRows(
     const access: CvAccessFacts = {
       createdById: cv.createdById,
       sellerIds: latest.sellers.map(({ user }) => user.userId),
-      presalesId: latest.presalesId,
+      presalesIds: latest.presales.map((p) => p.userId),
       lineAreaIds: latest.lines.flatMap((l) => (l.areaId ? [l.areaId] : [])),
     };
     return [

@@ -104,19 +104,19 @@ model CvLineSerial {
 
 // POR QUÉ: el leasing no afecta la venta; tiene su propio total de costo y bloque en el Excel (§2.1).
 model CvLeasingLine {
-  id           String  @id @default(uuid(7)) @db.Uuid
-  versionId    String  @map("version_id") @db.Uuid
-  position     Int     @map("posicion")
-  supplierId   String? @map("proveedor_id") @db.Uuid
-  technologyId String? @map("tecnologia_id") @db.Uuid
-  code         String? @map("codigo")
-  description  String  @map("descripcion")
-  quantity     Decimal @map("cantidad") @db.Decimal(14, 2)
-  unitCostUsd  Decimal @map("costo_unit_usd") @db.Decimal(18, 2)
-  notes        String? @map("notas")
+  id           String   @id @default(uuid(7)) @db.Uuid
+  versionId    String   @map("version_id") @db.Uuid
+  position     Int      @map("posicion")
+  supplierId   String?  @map("proveedor_id") @db.Uuid
+  technologyId String?  @map("tecnologia_id") @db.Uuid
+  code         String?  @map("codigo")
+  description  String   @map("descripcion")
+  quantity     Decimal  @map("cantidad") @db.Decimal(14, 2)
+  unitCostUsd  Decimal  @map("costo_unit_usd") @db.Decimal(18, 2)
+  notes        String?  @map("notas")
   // POR QUÉ: los seriales van en la misma fila (sin tabla aparte): el leasing no tiene linaje ni detalle (§2.1).
   serials      String[] @default([]) @map("seriales")
-  poNumber     String? @map("po_numero")
+  poNumber     String?  @map("po_numero")
 
   version    CvVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
   supplier   Supplier?   @relation(fields: [supplierId], references: [id])

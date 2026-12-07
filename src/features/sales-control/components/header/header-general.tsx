@@ -80,34 +80,40 @@ export function HeaderGeneral({ form, options, disabled }: Props) {
             )}
           />
         </FormField>
-        <FormField label="Preventa" htmlFor="cv-presales">
+        <FormField
+          label="Preventa"
+          htmlFor="cv-presales"
+          className="sm:col-span-2"
+        >
           <Controller
             control={control}
-            name="presalesId"
+            name="presalesIds"
             render={({ field }) => (
-              <CatalogCombobox
+              <CatalogMultiCombobox
                 id="cv-presales"
                 options={options.people}
                 value={field.value}
                 onChange={field.onChange}
                 disabled={disabled}
-                placeholder="Sin preventa"
               />
             )}
           />
         </FormField>
-        <FormField label="Postventa" htmlFor="cv-postsales">
+        <FormField
+          label="Postventa"
+          htmlFor="cv-postsales"
+          className="sm:col-span-2"
+        >
           <Controller
             control={control}
-            name="postsalesId"
+            name="postsalesIds"
             render={({ field }) => (
-              <CatalogCombobox
+              <CatalogMultiCombobox
                 id="cv-postsales"
                 options={options.people}
                 value={field.value}
                 onChange={field.onChange}
                 disabled={disabled}
-                placeholder="Sin postventa"
               />
             )}
           />

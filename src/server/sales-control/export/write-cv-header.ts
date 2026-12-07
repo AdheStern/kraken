@@ -28,7 +28,7 @@ export function writeCvHeader(ws: Worksheet, data: CvExportData): void {
   put("J7", data.isNewTechnology ? "SI" : "NO");
   put("C6", data.issuedOn);
   put("C7", data.sellers.join(" / "));
-  put("C8", data.presales);
+  put("C8", data.presales.join(" / "));
   put("C9", data.areas.join(" / "));
   PARTY_FIELDS.forEach((field, index) => {
     put(`C${10 + index}`, data.customer[field]);

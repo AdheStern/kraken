@@ -103,8 +103,8 @@ export type CvEditorHeader = {
   title: string;
   issuedOn: string;
   sellerIds: string[];
-  presalesId: string | null;
-  postsalesId: string | null;
+  presalesIds: string[];
+  postsalesIds: string[];
   mainTechnologyId: string | null;
   serviceTypeId: string | null;
   isNewTechnology: boolean;

@@ -45,7 +45,7 @@ const DATA: CvExportData = {
   title: "Renovación de red",
   issuedOn: new Date("2026-10-13T00:00:00Z"),
   sellers: ["Ana Comercial", "Bruno Comercial"],
-  presales: "Carla Preventa",
+  presales: ["Carla Preventa"],
   areas: ["DIMANET", "DIMATEL"],
   serviceType: "Implementación",
   mainTechnology: "Cisco",

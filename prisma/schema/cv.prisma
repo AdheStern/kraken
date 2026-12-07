@@ -83,8 +83,10 @@ model CvVersion {
   reason               String?         @map("motivo")
   title                String          @map("titulo")
   issuedOn             DateTime        @map("fecha") @db.Date
-  presalesId           String?         @map("preventa_id")
-  postsalesId          String?         @map("postventa_id")
+  // TRAMPA: columnas de un solo preventa y postventa; desde la decisión 2026-12-07 van en version_preventa y
+  // version_postventa. Siguen en la base solo para la versión anterior durante el despliegue; se borran en la siguiente.
+  legacyPresalesId     String?         @map("preventa_id") @ignore
+  legacyPostsalesId    String?         @map("postventa_id") @ignore
   mainTechnologyId     String?         @map("linea_principal_id") @db.Uuid
   serviceTypeId        String?         @map("tipo_servicio_id") @db.Uuid
   isNewTechnology      Boolean         @default(false) @map("nueva_tecnologia")
@@ -123,8 +125,6 @@ model CvVersion {
   voidedAt             DateTime?       @map("anulada_en") @db.Timestamptz
 
   cv               Cv                    @relation(fields: [cvId], references: [id], onDelete: Cascade)
-  presales         UserProfile?          @relation("CvVersionPresales", fields: [presalesId], references: [userId])
-  postsales        UserProfile?          @relation("CvVersionPostsales", fields: [postsalesId], references: [userId])
   createdBy        UserProfile           @relation("CvVersionCreator", fields: [createdById], references: [userId])
   finalPriceBy     UserProfile?          @relation("CvVersionFinalPrice", fields: [finalPriceById], references: [userId], onDelete: Restrict)
   fxAdjustedBy     UserProfile?          @relation("CvVersionFxAdjust", fields: [fxAdjustedById], references: [userId], onDelete: Restrict)
@@ -132,6 +132,8 @@ model CvVersion {
   serviceType      ServiceType?          @relation(fields: [serviceTypeId], references: [id])
   endCustomer      Customer?             @relation(fields: [endCustomerId], references: [id])
   sellers          CvVersionSeller[]
+  presales         CvVersionPresales[]
+  postsales        CvVersionPostsales[]
   groups           CvGroup[]
   lines            CvLine[]
   leasingLines     CvLeasingLine[]
@@ -157,6 +159,34 @@ model CvVersionSeller {
   @@id([versionId, userId])
   @@index([userId])
   @@map("version_vendedor")
+  @@schema("cv")
+}
+
+// POR QUÉ: un CV puede tener más de un preventa y más de un postventa, como los vendedores (decisión 2026-12-07).
+// REGLA: son parte de la cabecera y se corrigen en cualquier estado (§2.3); por eso no llevan el trigger de bloqueo.
+model CvVersionPresales {
+  versionId String @map("version_id") @db.Uuid
+  userId    String @map("usuario_id")
+
+  version CvVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  user    UserProfile @relation(fields: [userId], references: [userId])
+
+  @@id([versionId, userId])
+  @@index([userId])
+  @@map("version_preventa")
+  @@schema("cv")
+}
+
+model CvVersionPostsales {
+  versionId String @map("version_id") @db.Uuid
+  userId    String @map("usuario_id")
+
+  version CvVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  user    UserProfile @relation(fields: [userId], references: [userId])
+
+  @@id([versionId, userId])
+  @@index([userId])
+  @@map("version_postventa")
   @@schema("cv")
 }
 

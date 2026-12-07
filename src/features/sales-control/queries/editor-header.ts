@@ -16,6 +16,8 @@ type CvBase = {
 type VersionRow = Prisma.CvVersionGetPayload<{
   include: {
     sellers: { select: { userId: true } };
+    presales: { select: { userId: true } };
+    postsales: { select: { userId: true } };
     fxAdjustedBy: { select: { user: { select: { name: true } } } };
   };
 }>;
@@ -48,8 +50,8 @@ export function toEditorHeader(
     title: version.title,
     issuedOn: toDateInput(version.issuedOn),
     sellerIds: version.sellers.map((s) => s.userId),
-    presalesId: version.presalesId,
-    postsalesId: version.postsalesId,
+    presalesIds: version.presales.map((p) => p.userId),
+    postsalesIds: version.postsales.map((p) => p.userId),
     mainTechnologyId: version.mainTechnologyId,
     serviceTypeId: version.serviceTypeId,
     isNewTechnology: version.isNewTechnology,

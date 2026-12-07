@@ -31,7 +31,7 @@ export async function duplicateCv(
       versions: {
         orderBy: { number: "desc" },
         take: 1,
-        include: { sellers: true },
+        include: { sellers: true, presales: true, postsales: true },
       },
     },
   });

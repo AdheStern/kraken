@@ -93,6 +93,10 @@ const CATEGORIES: readonly CategorySeed[] = [
   },
   { name: "Mouse", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
   { name: "Teclado", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
+  // POR QUÉ: el celular guarda datos de la empresa y Intune lo administra; va por unidad, con etiqueta, IMEI como
+  // serial y ficha de TI. Los audífonos, como el mouse, van por cantidad (decisión 2026-12-07).
+  { name: "Celular", tracking: "UNIDAD", hasItProfile: true, slots: {} },
+  { name: "Audífonos", tracking: "CANTIDAD", hasItProfile: false, slots: {} },
 ];
 
 export async function seedAssetCatalogs(tx: Tx): Promise<number> {

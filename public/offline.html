@@ -15,6 +15,7 @@
         --fg: #081431;
         --muted: #4a5672;
         --brand: #0347a2;
+        --on-brand: #fff;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -22,6 +23,7 @@
           --fg: #eef2fa;
           --muted: #a3afc8;
           --brand: #5b9bf0;
+          --on-brand: #060c19;
         }
       }
       * {
@@ -39,6 +41,7 @@
         text-align: center;
       }
       main {
+        width: 100%;
         max-width: 26rem;
       }
       svg {
@@ -60,7 +63,7 @@
         border: 0;
         border-radius: 8px;
         background: var(--brand);
-        color: #fff;
+        color: var(--on-brand);
         font: inherit;
         font-weight: 600;
         cursor: pointer;

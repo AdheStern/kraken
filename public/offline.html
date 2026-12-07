@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- public/offline.html
+     Página que muestra el service worker cuando una navegación falla sin red (PWA, decisión 2026-12-07).
+     Estática y sin los chunks de Next: tiene que dibujarse sin servidor. -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Sin conexión · Kraken</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7fb;
+        --fg: #081431;
+        --muted: #4a5672;
+        --brand: #0347a2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060c19;
+          --fg: #eef2fa;
+          --muted: #a3afc8;
+          --brand: #5b9bf0;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 26rem;
+      }
+      svg {
+        width: 96px;
+        height: 96px;
+      }
+      h1 {
+        margin: 20px 0 8px;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--brand);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="-70 -86 140 140" aria-hidden="true">
+        <rect x="-70" y="-86" width="140" height="140" rx="32" fill="#00469D" />
+        <path d="M-50 18C-50-32-26-58 0-58S50-32 50 18C50 36 32 44 0 44S-50 36-50 18Z" fill="#F4886B" />
+        <ellipse cx="-18" cy="6" rx="9" ry="11" fill="#13183A" />
+        <ellipse cx="18" cy="6" rx="9" ry="11" fill="#13183A" />
+        <circle cx="-15" cy="1" r="3.4" fill="#fff" />
+        <circle cx="21" cy="1" r="3.4" fill="#fff" />
+        <path d="M-6 26q6 6 12 0" fill="none" stroke="#13183A" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <h1>Sin conexión</h1>
+      <p>
+        Kraken necesita red para mostrar tus datos. Revisa el Wi-Fi o los datos móviles y vuelve a intentar.
+        Nada de lo que ya guardaste se pierde.
+      </p>
+      <button type="button" onclick="location.reload()">Reintentar</button>
+    </main>
+  </body>
+</html>

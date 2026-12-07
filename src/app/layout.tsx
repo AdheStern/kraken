@@ -1,11 +1,12 @@
 // src/app/layout.tsx
-// Layout raíz: fuentes, estilos globales, proveedor de tema y el aviso de staging para toda la app.
+// Layout raíz: fuentes, estilos globales, proveedor de tema, el aviso de staging y el registro de la PWA.
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Nunito } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import { StagingBanner } from "@/components/app-shell/staging-banner";
+import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 
@@ -59,6 +60,18 @@ export const metadata: Metadata = {
     type: "website",
     description: DESCRIPTION,
   },
+  // POR QUÉ: instalada en iOS (PWA, decisión 2026-12-07) se abre sin la barra de Safari y con este nombre.
+  appleWebApp: { capable: true, title: "Kraken", statusBarStyle: "default" },
+};
+
+// POR QUÉ: el fondo de globals.css en hex pinta la barra del sistema de la app instalada; viewport-fit=cover deja
+// usar el área del notch, que el shell respeta con env(safe-area-inset-*).
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#060c19" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -79,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <StagingBanner />
           </Suspense>
           {children}
+          <ServiceWorkerRegistrar />
         </ThemeProvider>
       </body>
     </html>

@@ -550,6 +550,7 @@ model HourMovement {
 | Texto enriquecido (lecciones aprendidas) | Tiptap (`@tiptap/react`, `starter-kit`, `markdown`) con una barra propia de botones shadcn; shadcn no trae editor |
 | Banderas de los países (selector del teléfono) | Fuente `Twemoji Country Flags` de `country-flag-emoji-polyfill` (MIT; arte de Twemoji, CC-BY 4.0) cargada con `next/font/local` y `unicode-range`: Windows no dibuja los emoji de bandera; se descarga solo cuando hay una en pantalla (decisión 2026-11-23) |
 | Recorrido guiado | driver.js 1.10 (MIT, sin dependencias; se carga al abrir un recorrido): pasos por pantalla en `src/features/help/tours/tour-registry.ts` anclados a `data-tour`; los que no se dibujan para un rol se saltan; se ofrece solo una vez por persona y pantalla (`core.recorrido_visto`) y se repite con «Recorrido» o desde la lista de `/ayuda` (`?recorrido=1` lo arranca, `listVisibleTours` filtra por rol) (decisión 2026-11-05) |
+| PWA (decisión 2026-12-07) | Instalable en Android, iOS, Windows, Linux y macOS sin tiendas: `src/app/manifest.ts`, íconos en `public/icons/` y `src/app/apple-icon.png`, y un service worker propio (`public/sw.js`, sin dependencias) que guarda **solo** los estáticos con hash y `public/offline.html`; nunca HTML, RSC, Server Actions ni `/api` (regla 12: nada de la sesión queda en el equipo), así que sin red no hay datos ni escrituras. El proxy deja pasar sin sesión el manifiesto, `sw.js`, `offline.html` e `icons/`. «Instalar Kraken» (ícono junto al usuario) usa `beforeinstallprompt` en Chromium y explica «Compartir → Agregar a inicio» en iOS (`src/components/pwa/`). Push a la bandeja: pendiente (PR aparte) |
 | Correo | Cliente de Microsoft Graph app-only |
 | Paquetes | pnpm |
 
@@ -960,6 +961,11 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 - Manuales cortos por rol y videos [SONNET] — manuales hechos dentro de la app (`/ayuda`, uno por rol en `src/features/help/manuals`); los videos se graban con los datos demo cuando gerencia valide los manuales
 - *Sale cuando:* el sistema se recupera en Azure dentro del RTO y gerencia firma la aceptación.
 
+**PWA (decisión 2026-12-07)**
+- Kraken instalable: manifiesto, íconos, service worker solo de estáticos, página sin conexión, áreas seguras y «Instalar Kraken» [SONNET] — hecho (E2E `tests/e2e/pwa.spec.ts`)
+- Notificaciones push desde la bandeja (`notif.suscripcion_push`, llaves VAPID, `web-push`; en iOS solo con la app instalada, 16.4+) [OPUS diseño, SONNET UI] — pendiente
+- *Sale cuando:* se instala desde staging en Android, iOS, Windows y Linux y el inicio de sesión con Entra vuelve a la app instalada en iPhone.
+
 **F7 · Documentación por proyecto (~1 semana)**
 - Esquema `doc`, permisos y catálogo de fases en `/admin/fases-documentacion` [SONNET] — hecho
 - Proyectos con su cabecera: listado, alta y edición (`/documentacion`) [SONNET] — hecho
@@ -1016,6 +1022,7 @@ Duraciones estimadas para un desarrollador asistido por Claude; DIMANET prepara 
 | Catálogos sucios | MEDIO | Proveedor separado de modalidad, marca "creado desde CV", revisión periódica |
 | Crecimiento del alcance | MEDIO | Fases con criterio de salida; lo nuevo entra al roadmap |
 | Permiso de correo demasiado amplio | MEDIO | RBAC de Exchange limitado al buzón; registro de app separado |
+| Inicio de sesión con Entra en la PWA instalada en iOS (la redirección OIDC sale del scope) | MEDIO | Probarlo en un iPhone real en staging; si la sesión no vuelve a la app, documentar entrar desde Safari |
 | Caída o cambio de la API de TC | BAJO | TC guardado, carga manual, interfaz `FxRateProvider` |
 
 **Decisiones abiertas (no implementar como definitivas; aislarlas en parámetros):**

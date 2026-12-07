@@ -23,8 +23,10 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+// TRAMPA: el navegador pide el manifiesto y el service worker de la PWA sin cookies; redirigirlos a /login
+// impide instalar la app y deja la página sin conexión inalcanzable.
 export const config = {
   matcher: [
-    "/((?!api/auth|api/health|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|opengraph-image|brand/|scripts/|.*\\.(?:png|svg|jpg|ico|webp)$).*)",
+    "/((?!api/auth|api/health|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|opengraph-image|manifest.webmanifest|sw.js|offline.html|brand/|icons/|scripts/|.*\\.(?:png|svg|jpg|ico|webp)$).*)",
   ],
 };

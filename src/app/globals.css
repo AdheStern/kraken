@@ -196,6 +196,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* POR QUÉ: instalada (PWA, viewport-fit=cover) la página llega bajo el notch y el indicador de inicio; fuera de
+       un teléfono con notch, env() vale 0. */
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
   }
   html {
     @apply font-sans;

@@ -60,4 +60,10 @@ export const FAQ: readonly FaqEntry[] = [
     answer:
       "Cada rol ve lo suyo: el comercial sus CV, el gerente lo de su área, el ingeniero los tickets donde trabaja. Si te falta un rol o un área, pídelo al administrador del sistema.",
   },
+  {
+    id: "instalar",
+    question: "¿Puedo tener Kraken como una app en mi celular o en mi PC?",
+    answer:
+      "Sí. En Android, Windows, Linux o Mac con Chrome o Edge, toca el ícono de descarga junto a tu nombre al pie del menú (o «Instalar» en la barra de direcciones). En iPhone o iPad, abre Kraken en Safari, toca Compartir y «Agregar a inicio». Se abre desde su ícono, sin la barra del navegador, y necesita conexión: no guarda tus datos en el equipo.",
+  },
 ];

@@ -15,6 +15,8 @@ const contentSecurityPolicy = [
   "img-src 'self' blob: data:",
   "font-src 'self'",
   "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://login.microsoftonline.com",
@@ -68,7 +70,23 @@ const nextConfig: NextConfig = {
     "/api/cv/*/export.xlsx": ["./templates/PA-PR-03-RE-01.xlsx"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // POR QUÉ: el navegador debe ver cada versión nueva del service worker al desplegar, sin caché intermedia.
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/javascript; charset=utf-8",
+          },
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+    ];
   },
   // POR QUÉ: el inicio de cada rol vive en /inicio (AGENTS.md §5); la raíz solo redirige. Los clientes salieron
   // de Administración (decisión 2026-11-06); los enlaces guardados siguen llegando.

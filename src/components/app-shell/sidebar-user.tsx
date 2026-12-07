@@ -1,6 +1,7 @@
 // src/components/app-shell/sidebar-user.tsx
-// Usuario de la sesión al pie del riel: foto de Microsoft (o iniciales), nombre, correo y la salida.
+// Usuario de la sesión al pie del riel: foto de Microsoft (o iniciales), nombre, correo, instalar la app y la salida.
 // Va dentro de un <Suspense>.
+import { InstallAppButton } from "@/components/pwa/install-app-button";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { requireUser } from "@/server/session";
 import { PersonAvatar } from "./person-avatar";
@@ -20,7 +21,8 @@ export async function SidebarUser() {
           {user.email}
         </p>
       </div>
-      <div className="group-data-[collapsible=icon]:hidden">
+      <div className="flex items-center group-data-[collapsible=icon]:hidden">
+        <InstallAppButton />
         <SignOutButton compact />
       </div>
     </div>

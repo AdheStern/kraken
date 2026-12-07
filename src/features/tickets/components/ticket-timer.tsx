@@ -20,7 +20,7 @@ export function TicketTimer({ ticketId, time }: Props) {
   return (
     <section
       aria-label="Contador"
-      className="kr-solid sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl p-4 sm:static"
+      className="kr-solid sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-xl p-4 sm:static"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">

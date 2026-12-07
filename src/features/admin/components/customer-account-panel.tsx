@@ -47,7 +47,7 @@ export function CustomerAccountPanel({
       </p>
       <PortalAccessFields value={access} onChange={setAccess} />
       <LabeledInput
-        label="Contraseña nueva (vacía = no cambiar)"
+        label="Contraseña nueva (vacía = no cambiar; la cambia al entrar)"
         type="password"
         autoComplete="new-password"
         value={password}

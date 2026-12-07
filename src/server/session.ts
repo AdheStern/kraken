@@ -17,6 +17,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     where: { userId: session.user.id },
     select: {
       isActive: true,
+      mustChangePassword: true,
       roles: { select: { areaId: true, role: { select: { code: true } } } },
       customer: {
         select: {

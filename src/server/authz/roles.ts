@@ -10,6 +10,8 @@ export type CustomerPortalAccess = {
   seesBags: boolean;
   requestsWork: boolean;
   comments: boolean;
+  // POR QUÉ: opcional para no repetirlo en las pruebas de permisos; ausente = no debe cambiarla.
+  mustChangePassword?: boolean;
 };
 
 export type SessionUser = {

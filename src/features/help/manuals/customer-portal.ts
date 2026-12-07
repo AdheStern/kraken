@@ -17,5 +17,14 @@ export const CUSTOMER_PORTAL_MANUAL: Manual = {
       ],
       link: { href: "/cliente/tickets", label: "Abrir tus tickets" },
     },
+    {
+      heading: "Tu contraseña",
+      steps: [
+        "La primera vez que entras, y cada vez que DIMA te da una contraseña nueva, Kraken te pide cambiarla antes de seguir.",
+        "La cuenta es de tu empresa: cuando alguien que la conocía deja de atender a DIMA, cámbiala con el ícono de la llave junto a tu nombre. Las sesiones abiertas en otros equipos se cierran.",
+        "Si la olvidas, pide a DIMA una nueva.",
+      ],
+      link: { href: "/cuenta/contrasena", label: "Cambiar contraseña" },
+    },
   ],
 };

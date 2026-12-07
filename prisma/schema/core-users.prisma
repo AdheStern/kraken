@@ -8,6 +8,8 @@ model UserProfile {
   isActive   Boolean  @default(true) @map("activo")
   // Empresa de una cuenta del portal de clientes (rol CLIENTE); null en el personal de DIMA (§2.11).
   customerId String?  @map("cliente_id") @db.Uuid
+  // Cuenta del portal con una contraseña que fijó el administrador: debe cambiarla al entrar (§2.11).
+  mustChangePassword Boolean @default(false) @map("debe_cambiar_contrasena")
   createdAt  DateTime @default(now()) @map("creado_en") @db.Timestamptz
   updatedAt  DateTime @updatedAt @map("actualizado_en") @db.Timestamptz
 

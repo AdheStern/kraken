@@ -86,7 +86,7 @@ export function NewCustomerAccountForm({
         onChange={setEmail}
       />
       <LabeledInput
-        label="Contraseña (12 o más caracteres)"
+        label="Contraseña inicial (12 o más caracteres; la cambia al entrar)"
         required
         type="password"
         autoComplete="new-password"

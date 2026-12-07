@@ -46,7 +46,7 @@ export async function createCustomerAccount(
     },
   });
   await tx.userProfile.create({
-    data: { userId, customerId: customer.id },
+    data: { userId, customerId: customer.id, mustChangePassword: true },
   });
   const role = await tx.role.findUniqueOrThrow({ where: { code: "CLIENTE" } });
   await tx.userRole.create({

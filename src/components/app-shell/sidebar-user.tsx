@@ -1,7 +1,11 @@
 // src/components/app-shell/sidebar-user.tsx
-// Usuario de la sesión al pie del riel: foto de Microsoft (o iniciales), nombre, correo, instalar la app y la salida.
+// Usuario de la sesión al pie del riel: foto de Microsoft (o iniciales), nombre, correo, instalar la app, cambiar la
+// contraseña (solo la cuenta de un cliente, §2.11) y la salida.
 // Va dentro de un <Suspense>.
+import { KeyRound } from "lucide-react";
+import Link from "next/link";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
+import { buttonVariants } from "@/components/ui/button";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { requireUser } from "@/server/session";
 import { PersonAvatar } from "./person-avatar";
@@ -23,6 +27,21 @@ export async function SidebarUser() {
       </div>
       <div className="flex items-center group-data-[collapsible=icon]:hidden">
         <InstallAppButton />
+        {user.customer && (
+          <Link
+            href="/cuenta/contrasena"
+            aria-label="Cambiar contraseña"
+            title="Cambiar contraseña"
+            className={buttonVariants({
+              variant: "ghost",
+              size: "icon-sm",
+              className:
+                "text-current hover:bg-sidebar-accent hover:text-current",
+            })}
+          >
+            <KeyRound aria-hidden="true" />
+          </Link>
+        )}
         <SignOutButton compact />
       </div>
     </div>

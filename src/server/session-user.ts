@@ -13,6 +13,7 @@ type AuthUser = {
 
 export type ProfileFacts = {
   isActive: boolean;
+  mustChangePassword?: boolean;
   roles: { areaId: string | null; role: { code: RoleCode } }[];
   customer: {
     id: string;
@@ -51,6 +52,7 @@ export function toSessionUser(
       seesBags: customer.portalSeesBags,
       requestsWork: customer.portalRequests,
       comments: customer.portalComments,
+      mustChangePassword: profile.mustChangePassword ?? false,
     },
   };
 }

@@ -1,9 +1,11 @@
 // tests/integration/customer-accounts.int.test.ts
 // Cuentas del portal de clientes (AGENTS.md §2.11): alta con contraseña ligada a la empresa y su
-// configuración; edición de la configuración y de la contraseña, que cierra sus sesiones.
+// configuración; edición de la configuración y de la contraseña, que cierra sus sesiones; el cliente cambia la
+// suya al entrar.
 import { randomUUID } from "node:crypto";
 import { verifyPassword } from "better-auth/crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { changeOwnPassword } from "@/server/customer-portal/change-own-password";
 import { createCustomerAccount } from "@/server/customer-portal/create-customer-account";
 import { updateCustomerAccount } from "@/server/customer-portal/update-customer-account";
 import { createTestPrisma } from "./test-db";
@@ -47,6 +49,7 @@ describe("createCustomerAccount", () => {
       include: { roles: { include: { role: true } }, customer: true },
     });
     expect(profile.customerId).toBe(customer.id);
+    expect(profile.mustChangePassword).toBe(true);
     expect(profile.roles.map((r) => r.role.code)).toEqual(["CLIENTE"]);
     expect(profile.customer).toMatchObject({
       portalSeesBags: true,
@@ -110,6 +113,9 @@ describe("updateCustomerAccount", () => {
       portalComments: false,
     });
     expect(await db.session.count({ where: { userId } })).toBe(0);
+    expect(
+      await db.userProfile.findUniqueOrThrow({ where: { userId } }),
+    ).toMatchObject({ mustChangePassword: true });
   });
 
   it("no toca a un usuario interno", async () => {
@@ -128,5 +134,66 @@ describe("updateCustomerAccount", () => {
       }),
     );
     expect(result).toBeNull();
+  });
+});
+
+describe("changeOwnPassword", () => {
+  async function session(userId: string) {
+    return db.session.create({
+      data: {
+        id: randomUUID(),
+        userId,
+        token: randomUUID(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+      },
+    });
+  }
+
+  it("con la actual correcta guarda la nueva, cierra las otras sesiones y quita la obligación", async () => {
+    const { userId } = await newAccount();
+    const current = await session(userId);
+    await session(userId);
+    const result = await db.$transaction((tx) =>
+      changeOwnPassword(tx, {
+        userId,
+        sessionId: current.id,
+        currentPassword: "contraseña-segura-1",
+        newPassword: "la-nueva-de-la-empresa",
+      }),
+    );
+    expect(result).toBe("CAMBIADA");
+    const account = await db.account.findFirstOrThrow({
+      where: { userId, providerId: "credential" },
+    });
+    expect(
+      await verifyPassword({
+        hash: account.password ?? "",
+        password: "la-nueva-de-la-empresa",
+      }),
+    ).toBe(true);
+    const sessions = await db.session.findMany({ where: { userId } });
+    expect(sessions.map((s) => s.id)).toEqual([current.id]);
+    expect(
+      await db.userProfile.findUniqueOrThrow({ where: { userId } }),
+    ).toMatchObject({ mustChangePassword: false });
+  });
+
+  it("con la actual incorrecta no cambia nada", async () => {
+    const { userId } = await newAccount();
+    const current = await session(userId);
+    await session(userId);
+    const result = await db.$transaction((tx) =>
+      changeOwnPassword(tx, {
+        userId,
+        sessionId: current.id,
+        currentPassword: "no-es-esta-contraseña",
+        newPassword: "la-nueva-de-la-empresa",
+      }),
+    );
+    expect(result).toBe("ACTUAL_INCORRECTA");
+    expect(await db.session.count({ where: { userId } })).toBe(2);
+    expect(
+      await db.userProfile.findUniqueOrThrow({ where: { userId } }),
+    ).toMatchObject({ mustChangePassword: true });
   });
 });

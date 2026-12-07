@@ -58,6 +58,16 @@ describe("§2.11 sesión de una cuenta de cliente", () => {
     expect(toSessionUser(authUser, profile({ isActive: false }))).toBeNull();
   });
 
+  it("lleva la obligación de cambiar la contraseña que fijó el administrador", () => {
+    expect(
+      toSessionUser(authUser, profile({ mustChangePassword: true }))?.customer
+        ?.mustChangePassword,
+    ).toBe(true);
+    expect(
+      toSessionUser(authUser, profile())?.customer?.mustChangePassword,
+    ).toBe(false);
+  });
+
   it("no pide tickets internos ni usa la documentación", () => {
     const user = toSessionUser(authUser, profile());
     if (!user) throw new Error("sin sesión");

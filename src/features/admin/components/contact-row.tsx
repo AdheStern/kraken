@@ -50,11 +50,12 @@ export function ContactRow({
     <li className="grid gap-1 px-4 py-2.5">
       <div
         className={cn(
-          "flex items-center gap-2 text-sm",
+          "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm",
           !c.isActive && "text-muted-foreground",
         )}
       >
-        <div className="min-w-0 flex-1">
+        {/* POR QUÉ: con basis-64 las acciones bajan a su propia línea en un teléfono en vez de empujar la fila. */}
+        <div className="min-w-0 flex-1 basis-64">
           <p className="truncate font-medium">
             <Link
               href={`/clientes/contactos/${c.personId}`}
@@ -65,7 +66,9 @@ export function ContactRow({
             </Link>
           </p>
           {details && (
-            <p className="truncate text-muted-foreground">{details}</p>
+            <p className="break-words text-muted-foreground sm:truncate">
+              {details}
+            </p>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {c.areaCodes.map((code) => (

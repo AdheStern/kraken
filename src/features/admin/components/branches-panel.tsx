@@ -28,7 +28,7 @@ export function BranchesPanel({
 }: Props) {
   const { isPending, error, run } = useAdminAction();
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {canManage && (
         <div className="flex justify-end">
           <BranchSheet

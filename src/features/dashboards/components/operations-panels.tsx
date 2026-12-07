@@ -17,7 +17,7 @@ const STATUS_LABELS: Record<string, string> = {
 export function OperationsPanels({ board }: { board: OperationsDashboard }) {
   const open = board.openTickets.reduce((acc, t) => acc + t.count, 0);
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
       <Panel title={`Tickets abiertos · ${open}`}>
         <dl className="flex flex-col gap-1.5 text-sm">
           {board.openTickets.map((t) => (

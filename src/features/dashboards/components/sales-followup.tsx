@@ -23,7 +23,7 @@ type Props = {
 
 export function SalesFollowup({ pipeline, approvals, renewals }: Props) {
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
       <Panel title="Pipeline">
         <dl className="flex flex-col gap-2 text-sm">
           {pipeline.map((stage) => (

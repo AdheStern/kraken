@@ -26,7 +26,9 @@ export function ContactsPanel(props: Props) {
   const active = contacts.filter((c) => c.isActive);
   const former = contacts.filter((c) => !c.isActive);
   return (
-    <div className="grid gap-3">
+    // TRAMPA: sin grid-cols-1 (minmax(0,1fr)) la columna toma el ancho completo de los textos truncados y la tarjeta
+    // se sale de la pantalla.
+    <div className="grid grid-cols-1 gap-3">
       <div className="flex flex-wrap justify-end gap-2">
         {canManage && (
           <a
@@ -62,7 +64,10 @@ export function ContactsPanel(props: Props) {
         <List {...props} contacts={active} />
       )}
       {former.length > 0 && (
-        <section className="grid gap-2" aria-labelledby="contactos-anteriores">
+        <section
+          className="grid grid-cols-1 gap-2"
+          aria-labelledby="contactos-anteriores"
+        >
           <h3
             id="contactos-anteriores"
             className="text-xs font-medium text-muted-foreground uppercase"

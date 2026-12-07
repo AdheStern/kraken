@@ -60,7 +60,7 @@ export function DocPhaseRow({ phase, position, isLast }: Props) {
       ) : (
         <div
           className={cn(
-            "flex items-center gap-2 text-sm",
+            "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm",
             !phase.isActive && "text-muted-foreground",
           )}
         >
@@ -69,7 +69,7 @@ export function DocPhaseRow({ phase, position, isLast }: Props) {
               {position}.
             </span>
           )}
-          <span className="min-w-0 flex-1 truncate">{phase.name}</span>
+          <span className="min-w-0 flex-1 basis-40 truncate">{phase.name}</span>
           <span className="text-xs tabular-nums text-muted-foreground">
             {phase.documentCount === 1
               ? "1 documento"

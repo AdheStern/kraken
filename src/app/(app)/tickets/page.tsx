@@ -150,7 +150,7 @@ async function TicketsResults({
   const query = toQueryString(params);
   return (
     <>
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         {tickets.length > 0 || list.mode === "lista" ? (
           <TicketFilters
             customers={customers}
@@ -161,7 +161,7 @@ async function TicketsResults({
         ) : (
           <span />
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 lg:ml-auto">
           {list.mode === "lista" && <TicketExportLink query={query} />}
           <TicketViewToggle
             mode={list.mode}

@@ -10,7 +10,7 @@ export function DocPhasePanel({ phases }: { phases: DocPhaseItem[] }) {
   const active = phases.filter((p) => p.isActive);
   const inactive = phases.filter((p) => !p.isActive);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <NewDocPhase />
       {active.length === 0 ? (
         <KrakenEmpty compact title="Todavía no hay fases de documentación.">

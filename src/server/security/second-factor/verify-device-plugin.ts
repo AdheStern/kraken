@@ -1,14 +1,26 @@
 // src/server/security/second-factor/verify-device-plugin.ts
 // Paso del código en el inicio de sesión con contraseña: acepta el código de cualquiera de los dispositivos de la
 // cuenta (AGENTS.md ADR-05). Usa el desafío que deja el plugin twoFactor (cookie firmada «two_factor») y su mismo
-// bloqueo de cuenta; los códigos de respaldo siguen por /two-factor/verify-backup-code.
+// bloqueo de cuenta; los códigos de respaldo siguen por /two-factor/verify-backup-code. Con «confiar en este
+// navegador», una cuenta del portal recibe la cookie que el plugin twoFactor acepta en vez del código.
 import type { BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthEndpoint } from "better-auth/api";
+import {
+  APIError,
+  createAuthEndpoint,
+  createAuthMiddleware,
+} from "better-auth/api";
 import { expireCookie, setSessionCookie } from "better-auth/cookies";
 import { z } from "zod";
+import { auditTrustedSignIn } from "@/server/audit/audit-sign-in";
 import { prisma } from "@/server/db";
-import { VERIFY_DEVICE_PATH } from "../two-factor-policy";
+import { canTrustBrowser, VERIFY_DEVICE_PATH } from "../two-factor-policy";
 import { verifyDeviceCode } from "./device-codes";
+import {
+  createTrustedBrowser,
+  revokeTrustedBrowsers,
+  TRUST_DEVICE_COOKIE,
+  TRUST_DEVICE_SECONDS,
+} from "./trusted-browsers";
 
 // REGLA: los mismos topes del plugin twoFactor: 5 códigos por desafío y 10 fallidos seguidos bloquean 15 min.
 const ATTEMPTS_PER_CHALLENGE = 5;
@@ -24,7 +36,13 @@ export const verifyDevicePlugin = {
   endpoints: {
     verifyDevice: createAuthEndpoint(
       VERIFY_DEVICE_PATH,
-      { method: "POST", body: z.object({ code: z.string().max(12) }) },
+      {
+        method: "POST",
+        body: z.object({
+          code: z.string().max(12),
+          trustDevice: z.boolean().optional(),
+        }),
+      },
       async (ctx) => {
         const cookie = ctx.context.createAuthCookie("two_factor");
         const challenge = await ctx.getSignedCookie(
@@ -96,11 +114,57 @@ export const verifyDevicePlugin = {
         const session = await ctx.context.internalAdapter.createSession(userId);
         await setSessionCookie(ctx, { session, user });
         expireCookie(ctx, cookie);
+        if (ctx.body.trustDevice && (await isPortalAccount(userId))) {
+          const trust = ctx.context.createAuthCookie(TRUST_DEVICE_COOKIE, {
+            maxAge: TRUST_DEVICE_SECONDS,
+          });
+          const value = await createTrustedBrowser(prisma, {
+            userId,
+            secret: ctx.context.secret,
+            now,
+          });
+          await ctx.setSignedCookie(
+            trust.name,
+            value,
+            ctx.context.secret,
+            trust.attributes,
+          );
+        }
         return ctx.json({ ok: true });
       },
     ),
   },
+  hooks: {
+    after: [
+      {
+        matcher: (ctx) => ctx.path === "/sign-in/email",
+        // POR QUÉ: corre tras el hook del plugin twoFactor; si la sesión de la contraseña sigue en pie con el
+        // segundo factor activo, fue un navegador de confianza, y ese es el inicio de sesión que se audita.
+        handler: createAuthMiddleware(async (ctx) => {
+          const opened = ctx.context.newSession;
+          if (!opened?.user.twoFactorEnabled) return;
+          // REGLA: la cuenta de emergencia nunca entra sin código, aunque llegue con una cookie de confianza.
+          if (!(await isPortalAccount(opened.user.id))) {
+            await revokeTrustedBrowsers(prisma, opened.user.id);
+            await ctx.context.internalAdapter.deleteSession(
+              opened.session.token,
+            );
+            throw fail("UNAUTHORIZED", "INVALID_TWO_FACTOR_COOKIE");
+          }
+          await auditTrustedSignIn(opened.session);
+        }),
+      },
+    ],
+  },
 } satisfies BetterAuthPlugin;
+
+async function isPortalAccount(userId: string): Promise<boolean> {
+  const roles = await prisma.userRole.findMany({
+    where: { userId },
+    select: { role: { select: { code: true } } },
+  });
+  return canTrustBrowser(roles.map((r) => r.role.code));
+}
 
 async function recordFailure(twoFactorId: string, now: Date): Promise<void> {
   const row = await prisma.twoFactor.update({

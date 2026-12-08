@@ -1,6 +1,7 @@
 // src/app/(app)/cuenta/seguridad/page.tsx
 // «Mi seguridad»: la cuenta con contraseña (portal o emergencia) ve, agrega y quita los dispositivos de su
-// segundo factor, hasta 5 (AGENTS.md ADR-05). Fuera de /cliente para que la redirección del portal no la alcance.
+// segundo factor, hasta 5, y la del portal, sus navegadores de confianza (AGENTS.md ADR-05). Fuera de /cliente
+// para que la redirección del portal no la alcance.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -8,8 +9,13 @@ import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OwnDevicesList } from "@/features/auth/components/own-devices-list";
 import { SecondFactorSetup } from "@/features/auth/components/second-factor-setup";
+import { TrustedBrowsersCard } from "@/features/auth/components/trusted-browsers-card";
+import { countOwnTrustedBrowsers } from "@/features/auth/queries/count-trusted-browsers";
 import { listOwnDevices } from "@/features/auth/queries/list-own-devices";
-import { MAX_TWO_FACTOR_DEVICES } from "@/server/security/two-factor-policy";
+import {
+  MAX_TWO_FACTOR_DEVICES,
+  TRUST_DEVICE_DAYS,
+} from "@/server/security/two-factor-policy";
 import { managesOwnSecondFactor, requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Mi seguridad" };
@@ -29,6 +35,8 @@ async function Content() {
   if (!(await managesOwnSecondFactor())) notFound();
   const devices = await listOwnDevices(user.id);
   const isFull = devices.length >= MAX_TWO_FACTOR_DEVICES;
+  // REGLA: solo las cuentas del portal confían en un navegador; la de emergencia pide siempre el código.
+  const trusted = user.customer ? await countOwnTrustedBrowsers(user.id) : null;
   return (
     <>
       <ModuleHeading
@@ -60,6 +68,9 @@ async function Content() {
           />
         )}
       </section>
+      {trusted !== null && (
+        <TrustedBrowsersCard count={trusted} days={TRUST_DEVICE_DAYS} />
+      )}
     </>
   );
 }

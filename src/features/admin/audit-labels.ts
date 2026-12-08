@@ -74,6 +74,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   RESTABLECER_DOBLE_FACTOR: "restableció el segundo factor de",
   AGREGAR_DISPOSITIVO: "agregó un dispositivo del segundo factor a",
   QUITAR_DISPOSITIVO: "quitó un dispositivo del segundo factor de",
+  OLVIDAR_NAVEGADORES: "dejó de confiar en los navegadores de",
 };
 
 export function auditEntityLabel(entity: string): string {

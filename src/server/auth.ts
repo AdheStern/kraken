@@ -19,11 +19,13 @@ import {
 import { trustedProxiesFromEnv } from "@/server/client-ip";
 import { prisma } from "@/server/db";
 import { syncEntraRolesFromAccount } from "@/server/entra/sync-entra-roles";
+import { TRUST_DEVICE_SECONDS } from "@/server/security/second-factor/trusted-browsers";
 import { verifyDevicePlugin } from "@/server/security/second-factor/verify-device-plugin";
 import { isSignInLocked } from "@/server/security/sign-in-lockout";
 import {
   isSecondFactorStep,
   TWO_FACTOR_ISSUER,
+  VERIFY_DEVICE_PATH,
 } from "@/server/security/two-factor-policy";
 
 export const auth = betterAuth({
@@ -108,8 +110,13 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      // REGLA: el código se pide en cada inicio de sesión; ningún equipo queda como «de confianza» (ADR-05).
-      if (isSecondFactorStep(ctx.path) && ctx.body?.trustDevice)
+      // REGLA: solo el paso del código de un dispositivo (y solo para una cuenta del portal) deja un navegador de
+      // confianza; un código de respaldo, que se usa al perder el teléfono, nunca (ADR-05).
+      if (
+        isSecondFactorStep(ctx.path) &&
+        ctx.path !== VERIFY_DEVICE_PATH &&
+        ctx.body?.trustDevice
+      )
         throw APIError.from("BAD_REQUEST", {
           code: "TRUST_DEVICE_DISABLED",
           message: "Trusted devices are disabled",
@@ -191,7 +198,10 @@ export const auth = betterAuth({
   plugins: [
     // POR QUÉ: el bloqueo por cuenta del plugin (10 códigos fallidos, 15 min) y el límite de 5 intentos por
     // desafío quedan con sus valores por defecto; un desafío dura 10 min.
-    twoFactor({ issuer: TWO_FACTOR_ISSUER }),
+    twoFactor({
+      issuer: TWO_FACTOR_ISSUER,
+      trustDeviceMaxAge: TRUST_DEVICE_SECONDS,
+    }),
     verifyDevicePlugin,
     nextCookies(),
   ],

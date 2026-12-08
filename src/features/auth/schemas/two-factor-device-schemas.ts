@@ -32,3 +32,9 @@ export const removeOwnDeviceSchema = z.object({
 });
 
 export type RemoveOwnDeviceInput = z.input<typeof removeOwnDeviceSchema>;
+
+export const forgetBrowsersSchema = z.object({
+  password: z.string().min(1, "Escribe tu contraseña."),
+});
+
+export type ForgetBrowsersInput = z.input<typeof forgetBrowsersSchema>;

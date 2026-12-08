@@ -1,15 +1,20 @@
 // src/features/auth/components/second-factor-form.tsx
-// Segundo paso del acceso con contraseña: el código de la app autenticadora o uno de respaldo (AGENTS.md ADR-05).
+// Segundo paso del acceso con contraseña: el código de la app autenticadora o uno de respaldo, con la opción de
+// confiar en el navegador por 30 días (solo cuentas del portal; AGENTS.md ADR-05).
 // POR QUÉ: va por /api/auth, como la contraseña, para que apliquen el límite de intentos y el bloqueo de la cuenta.
 "use client";
 
 import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
-import { VERIFY_DEVICE_PATH } from "@/server/security/two-factor-policy";
+import {
+  TRUST_DEVICE_DAYS,
+  VERIFY_DEVICE_PATH,
+} from "@/server/security/two-factor-policy";
 import { toSecondFactorMessage } from "../sign-in-errors";
 import { AuthErrorAlert } from "./auth-error-alert";
 
@@ -17,6 +22,7 @@ type Props = { callbackURL: string; onRestart: () => void };
 
 export function SecondFactorForm({ callbackURL, onRestart }: Props) {
   const [usesBackup, setUsesBackup] = useState(false);
+  const [trustDevice, setTrustDevice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -35,7 +41,7 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
       ? await authClient.twoFactor.verifyBackupCode({ code })
       : await authClient.$fetch(VERIFY_DEVICE_PATH, {
           method: "POST",
-          body: { code },
+          body: { code, trustDevice },
         });
     if (failure) {
       setIsPending(false);
@@ -69,6 +75,22 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
             : "Ábrelo en tu app autenticadora (Microsoft Authenticator, Google Authenticator u otra)."}
         </p>
       </div>
+      {!usesBackup && (
+        <Label className="flex items-start gap-2 text-sm font-normal">
+          <Checkbox
+            checked={trustDevice}
+            onCheckedChange={(checked) => setTrustDevice(checked === true)}
+            className="mt-0.5"
+          />
+          <span>
+            No pedir el código en este navegador por {TRUST_DEVICE_DAYS} días
+            <span className="block text-muted-foreground">
+              Solo en un equipo que no compartes. La contraseña se sigue
+              pidiendo. No aplica a la cuenta de emergencia.
+            </span>
+          </span>
+        </Label>
+      )}
       <Button
         type="submit"
         variant="secondary"

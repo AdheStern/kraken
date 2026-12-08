@@ -2,7 +2,7 @@
 // Dispositivos del segundo factor contra la base (AGENTS.md ADR-05): alta con su primer código, códigos de
 // respaldo solo con el primero, tope de 5, código de un solo uso por dispositivo y baja del último solo al
 // restablecer.
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -15,6 +15,10 @@ import {
   startDeviceEnrollment,
 } from "@/server/security/second-factor/device-enrollment";
 import { toTotpStep, totpCode } from "@/server/security/second-factor/totp";
+import {
+  countTrustedBrowsers,
+  createTrustedBrowser,
+} from "@/server/security/second-factor/trusted-browsers";
 import { createTestPrisma } from "./test-db";
 
 const db = createTestPrisma();
@@ -134,5 +138,33 @@ describe("dispositivos del segundo factor", () => {
     await db.$transaction((tx) => clearSecondFactor(tx, userId));
     expect(await db.twoFactorDevice.count({ where: { userId } })).toBe(0);
     expect(await db.session.count({ where: { userId } })).toBe(0);
+  });
+});
+
+describe("navegadores de confianza", () => {
+  it("la firma es la que valida Better Auth y se revocan al quitar un dispositivo o restablecer", async () => {
+    const userId = await newUser();
+    await addDevice(userId, "Ana");
+    const luis = await addDevice(userId, "Luis");
+    const value = await createTrustedBrowser(db, {
+      userId,
+      secret: KEY,
+      now: new Date(),
+    });
+    const [token, identifier] = value.split("!");
+    expect(identifier).toMatch(/^trust-device-/);
+    expect(token).toBe(
+      createHmac("sha256", KEY)
+        .update(`${userId}!${identifier}`)
+        .digest("base64url"),
+    );
+    expect(await countTrustedBrowsers(db, userId, new Date())).toBe(1);
+    await db.$transaction((tx) =>
+      removeDevice(tx, { userId, deviceId: luis.deviceId, allowLast: false }),
+    );
+    expect(await countTrustedBrowsers(db, userId, new Date())).toBe(0);
+    await createTrustedBrowser(db, { userId, secret: KEY, now: new Date() });
+    await db.$transaction((tx) => clearSecondFactor(tx, userId));
+    expect(await countTrustedBrowsers(db, userId, new Date())).toBe(0);
   });
 });

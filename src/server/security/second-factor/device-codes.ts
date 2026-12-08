@@ -6,6 +6,7 @@ import type { Tx } from "@/server/db";
 import type { SecretKey } from "./device-enrollment";
 import { lockAccount } from "./lock-account";
 import { matchTotpStep } from "./totp";
+import { revokeTrustedBrowsers } from "./trusted-browsers";
 
 type Db = Pick<Tx, "twoFactorDevice">;
 
@@ -61,13 +62,16 @@ export async function removeDevice(
   if (isLast && !allowLast) return "ULTIMO";
   if (isLast) await clearSecondFactor(tx, userId);
   else await tx.twoFactorDevice.delete({ where: { id: deviceId } });
+  // POR QUÉ: quien usaba ese teléfono pudo dejar un navegador de confianza; todos vuelven a pedir el código.
+  await revokeTrustedBrowsers(tx, userId);
   return "OK";
 }
 
-// Borra dispositivos, códigos de respaldo y sesiones: al volver a entrar registra un segundo factor nuevo.
+// Borra dispositivos, códigos de respaldo, navegadores de confianza y sesiones: al volver a entrar registra un segundo factor nuevo.
 export async function clearSecondFactor(tx: Tx, userId: string): Promise<void> {
   await tx.twoFactorDevice.deleteMany({ where: { userId } });
   await tx.twoFactor.deleteMany({ where: { userId } });
+  await revokeTrustedBrowsers(tx, userId);
   await tx.user.update({
     where: { id: userId },
     data: { twoFactorEnabled: false },

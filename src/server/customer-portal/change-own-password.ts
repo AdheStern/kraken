@@ -1,8 +1,9 @@
 // src/server/customer-portal/change-own-password.ts
 // El cliente cambia la contraseña de su cuenta del portal (AGENTS.md §2.11): verifica la actual, guarda la nueva,
-// cierra sus otras sesiones y quita la obligación de cambiarla, en la transacción de la action.
+// cierra sus otras sesiones, olvida sus navegadores de confianza y quita la obligación de cambiarla, en la transacción de la action.
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
+import { revokeTrustedBrowsers } from "@/server/security/second-factor/trusted-browsers";
 
 export type OwnPasswordChange = {
   userId: string;
@@ -39,6 +40,7 @@ export async function changeOwnPassword(
   await tx.session.deleteMany({
     where: { userId: change.userId, id: { not: change.sessionId } },
   });
+  await revokeTrustedBrowsers(tx, change.userId);
   await tx.userProfile.update({
     where: { userId: change.userId },
     data: { mustChangePassword: false },

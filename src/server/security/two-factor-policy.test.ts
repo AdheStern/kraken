@@ -2,6 +2,7 @@
 // Quién debe registrar su segundo factor y cómo se audita cada paso del acceso (AGENTS.md ADR-05, §2.11).
 import { describe, expect, it } from "vitest";
 import {
+  canTrustBrowser,
   isSecondFactorStep,
   requiresSecondFactorSetup,
   toSignInMethod,
@@ -62,5 +63,13 @@ describe("pasos del acceso", () => {
     );
     expect(toSignInMethod("/callback/:id")).toBe("ENTRA");
     expect(toSignInMethod(undefined)).toBe("ENTRA");
+  });
+});
+
+describe("canTrustBrowser", () => {
+  it("solo la cuenta del portal confía en un navegador; la de emergencia pide siempre el código", () => {
+    expect(canTrustBrowser(["CLIENTE"])).toBe(true);
+    expect(canTrustBrowser(["ADMIN_SISTEMA"])).toBe(false);
+    expect(canTrustBrowser([])).toBe(false);
   });
 });

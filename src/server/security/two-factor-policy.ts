@@ -10,6 +10,13 @@ export const MAX_TWO_FACTOR_DEVICES = 5;
 
 export const VERIFY_DEVICE_PATH = "/two-factor/verify-device";
 
+// REGLA: una cuenta del portal puede marcar un navegador como de confianza: ahí no se pide el código por 30 días,
+// la contraseña sí (decisión 2026-12-08). La de emergencia lo pide siempre.
+export const TRUST_DEVICE_DAYS = 30;
+
+// Método del inicio de sesión con contraseña en un navegador de confianza (sin código).
+export const TRUSTED_SIGN_IN_METHOD = "CONTRASENA_CONFIANZA";
+
 const SECOND_FACTOR_STEPS: Record<string, string> = {
   [VERIFY_DEVICE_PATH]: "CONTRASENA_TOTP",
   "/two-factor/verify-backup-code": "CONTRASENA_RESPALDO",
@@ -31,6 +38,10 @@ export function requiresSecondFactorSetup(facts: SecondFactorFacts): boolean {
     !facts.twoFactorEnabled &&
     facts.roleCodes.some((code) => PASSWORD_ROLES.includes(code))
   );
+}
+
+export function canTrustBrowser(roleCodes: readonly RoleCode[]): boolean {
+  return roleCodes.includes("CLIENTE");
 }
 
 export function isSecondFactorStep(path: string | undefined): boolean {

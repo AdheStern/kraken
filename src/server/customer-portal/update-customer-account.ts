@@ -4,6 +4,7 @@
 import { hashPassword } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
 import { clearSecondFactor } from "@/server/security/second-factor/device-codes";
+import { revokeTrustedBrowsers } from "@/server/security/second-factor/trusted-browsers";
 import { setPortalAccess } from "./create-customer-account";
 
 export type CustomerAccountChange = {
@@ -35,6 +36,7 @@ export async function updateCustomerAccount(
     });
     // POR QUÉ: con la contraseña nueva, quien tenía la anterior deja de entrar al instante.
     await tx.session.deleteMany({ where: { userId: change.userId } });
+    await revokeTrustedBrowsers(tx, change.userId);
     // REGLA: la contraseña que fija el administrador la cambia el cliente al entrar (§2.11).
     await tx.userProfile.update({
       where: { userId: change.userId },

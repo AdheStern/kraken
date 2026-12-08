@@ -4,7 +4,10 @@
 // Lo llaman los hooks de Better Auth en src/server/auth.ts.
 import { recordAudit } from "@/server/audit/record-audit";
 import { prisma, type Tx } from "@/server/db";
-import { toSignInMethod } from "@/server/security/two-factor-policy";
+import {
+  TRUSTED_SIGN_IN_METHOD,
+  toSignInMethod,
+} from "@/server/security/two-factor-policy";
 
 const MAX_EMAIL_LENGTH = 254;
 
@@ -32,6 +35,20 @@ export async function auditSignIn(
       method: toSignInMethod(ctx?.path),
       sessionId: session.id,
     },
+  });
+}
+
+// Inicio de sesión con contraseña en un navegador de confianza: el segundo factor no se pidió (ADR-05).
+export async function auditTrustedSignIn(
+  session: SessionRecord,
+  db: Db = prisma,
+): Promise<void> {
+  await recordAudit(db, {
+    actorId: session.userId,
+    entity: "auth.user",
+    entityId: session.userId,
+    action: "INICIAR_SESION",
+    after: { method: TRUSTED_SIGN_IN_METHOD, sessionId: session.id },
   });
 }
 

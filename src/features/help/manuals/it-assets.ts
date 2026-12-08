@@ -30,7 +30,7 @@ export const IT_ASSETS_MANUAL: Manual = {
     {
       heading: "Registrar una laptop o desktop con el script",
       steps: [
-        "En el equipo, abre en el navegador la dirección de Kraken seguida de /scripts/registrar-equipo.ps1 (kraken.dima.com.bo/scripts/registrar-equipo.ps1): se descarga sin iniciar sesión. También está en Nuevo activo → «Descargar script», para llevarlo en una memoria USB. Ejecútalo con clic derecho → «Ejecutar con PowerShell» o con: powershell -ExecutionPolicy Bypass -File .\registrar-equipo.ps1",
+        "En el equipo, abre en el navegador la dirección de Kraken seguida de /scripts/registrar-equipo.cmd (kraken.dima.com.bo/scripts/registrar-equipo.cmd): se descarga sin iniciar sesión. También está en Nuevo activo → «Descargar script», para llevarlo en una memoria USB. Ábrelo con doble clic; si Windows muestra «Windows protegió su PC», elige «Más información» → «Ejecutar de todas formas»",
         "Acepta el aviso de administrador: así lee también el serial de la batería y si el disco está cifrado. No necesita internet ni dominio.",
         "Se abre una ventana con un QR. Desde tu celular o tu PC con Kraken abierto: Nuevo activo → «Leer QR» y apunta la cámara. Si no hay cámara, «Copiar datos» en la ventana y «Pegar datos» en Kraken.",
         "Revisa lo llenado: el cargador no se detecta, y las marcas que no están en el catálogo quedan marcadas para elegirlas a mano. Si el serial ya está registrado, Kraken te lleva a su ficha en vez de duplicarlo.",

@@ -22,7 +22,8 @@ import { cn } from "@/lib/utils";
 import type { DeviceScanState } from "../device-scan/use-device-scan";
 
 // POR QUÉ: se descarga sin iniciar sesión (lo deja pasar src/proxy.ts): el equipo que se registra no tiene sesión.
-const SCRIPT_PATH = "/scripts/registrar-equipo.ps1";
+// El .cmd lleva el .ps1 adentro y arranca con doble clic aunque la política de PowerShell no lo permita.
+const SCRIPT_PATH = "/scripts/registrar-equipo.cmd";
 
 type Feedback = { ok: boolean; message: string };
 type Props = { state: DeviceScanState; onRead: (text: string) => Feedback };

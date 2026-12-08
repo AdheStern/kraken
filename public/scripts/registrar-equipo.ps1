@@ -3,7 +3,7 @@
 # (procesador, memorias, discos, batería, tarjeta de video) y los muestra en un QR para darlo de alta en Kraken
 # (Activos > Nuevo activo > Leer QR). No se conecta a la red ni lleva credenciales.
 #
-# Uso: clic derecho > «Ejecutar con PowerShell», o en una consola:
+# Uso: doble clic en registrar-equipo.cmd (lo arma Kraken con este script adentro), o en una consola:
 #   powershell -ExecutionPolicy Bypass -File .\registrar-equipo.ps1
 # -SoloDatos imprime el texto del QR (el mismo de «Copiar datos») y termina.
 # TRAMPA: se guarda en UTF-8 con BOM; sin él, Windows PowerShell 5.1 lo lee como ANSI y rompe las tildes.

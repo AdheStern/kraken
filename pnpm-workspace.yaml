@@ -14,7 +14,8 @@ allowBuilds:
 # en su mayor (2026-12-02).
 # Riesgo aceptado, sin forzar la mayor: deepmerge-ts 7 (solo mezcla la configuración de Prisma), uuid 8 de exceljs
 # (usa v4; el aviso es de v3/v5/v6), y glob 10 y minimatch 9/10 de testcontainers y del CLI de shadcn (solo en
-# desarrollo, sobre rutas propias; la corrección está en otra mayor).
+# desarrollo, sobre rutas propias; la corrección está en otra mayor), y unzipper 0.10 de exceljs (GHSA-2756-j7rr-9464,
+# 2026-12-08: solo lo usa su lector de .xlsx en streaming, que Kraken no usa; la plantilla se lee con JSZip).
 overrides:
   cross-spawn: ">=7.1.2 <8"
   effect: ">=3.22.1 <4"
@@ -32,3 +33,4 @@ auditConfig:
     - GHSA-g3hv-75wg-m249
     - GHSA-3g3m-2fjr-6pw4
     - GHSA-c859-jr93-m5j4
+    - GHSA-2756-j7rr-9464

@@ -1,10 +1,11 @@
 // src/app/api/tickets/attachments/[id]/route.ts
 // Descarga de un adjunto de ticket con authz: solo si el ticket es visible para el usuario, también para la cuenta
-// de un cliente en los de su empresa (AGENTS.md §7, §2.9, §2.11).
+// de un cliente en los de su empresa, o si ve la solicitud de la que nació el adjunto (AGENTS.md §7, §2.6, §2.9, §2.11).
 import { NextResponse } from "next/server";
 import { recordAccess } from "@/server/audit/record-access";
 import { scopeCustomerTicketQuery } from "@/server/authz/scope-customer-ticket-query";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
+import { scopeTicketRequestQuery } from "@/server/authz/scope-ticket-request-query";
 import { prisma } from "@/server/db";
 import { attachmentDisposition } from "@/server/files/attachment-disposition";
 import { safeContentType } from "@/server/files/safe-content-type";
@@ -23,7 +24,14 @@ export async function GET(
   const attachment = await prisma.ticketAttachment.findFirst({
     where: {
       id,
-      ticket: { OR: [scopeTicketQuery(user), scopeCustomerTicketQuery(user)] },
+      OR: [
+        {
+          ticket: {
+            OR: [scopeTicketQuery(user), scopeCustomerTicketQuery(user)],
+          },
+        },
+        { request: scopeTicketRequestQuery(user) },
+      ],
     },
     select: { fileName: true, mimeType: true, storagePath: true },
   });

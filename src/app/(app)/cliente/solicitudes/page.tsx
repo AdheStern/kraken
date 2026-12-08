@@ -11,6 +11,7 @@ import { TicketRequestDialog } from "@/features/tickets/components/ticket-reques
 import { listMyTicketRequests } from "@/features/tickets/queries/list-my-ticket-requests";
 import { listRequestAreas } from "@/features/tickets/queries/list-request-areas";
 import { canCustomerRequestWork } from "@/server/authz/ticket-request-permissions";
+import { selectFileStore } from "@/server/files/select-file-store";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Pedir trabajo" };
@@ -37,7 +38,12 @@ export default function CustomerRequestsPage() {
 async function NewRequestAction() {
   const user = await requireUser();
   if (!canCustomerRequestWork(user)) return null;
-  return <TicketRequestDialog areas={await listRequestAreas()} />;
+  return (
+    <TicketRequestDialog
+      areas={await listRequestAreas()}
+      filesEnabled={selectFileStore() !== null}
+    />
+  );
 }
 
 async function Requests() {

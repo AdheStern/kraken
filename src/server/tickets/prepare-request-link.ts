@@ -51,6 +51,11 @@ export async function prepareRequestLink(
         handledAt: now,
       },
     });
+    // REGLA: los adjuntos de la solicitud pasan a ser del ticket; el archivo no se mueve (§2.6).
+    await tx.ticketAttachment.updateMany({
+      where: { requestId: request.id },
+      data: { ticketId: ticket.id },
+    });
     if (request.requesterId === user.id) return;
     await notify(tx, {
       event: "SOLICITUD_ESTADO",

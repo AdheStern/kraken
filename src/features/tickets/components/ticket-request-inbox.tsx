@@ -6,6 +6,7 @@ import type { TicketFormOptions } from "../queries/get-ticket-form-options";
 import type { PendingTicketRequestView } from "../queries/list-pending-ticket-requests";
 import { DiscardTicketRequestDialog } from "./discard-ticket-request-dialog";
 import { NewTicketDialog } from "./new-ticket-dialog";
+import { RequestAttachmentLinks } from "./request-attachment-links";
 import { formatDateTime } from "./ticket-dates";
 
 type Props = {
@@ -61,6 +62,7 @@ export function TicketRequestInbox({ requests, options }: Props) {
           <p className="line-clamp-4 whitespace-pre-wrap break-words text-[13px]">
             {r.description}
           </p>
+          <RequestAttachmentLinks attachments={r.attachments} />
         </li>
       ))}
     </ul>

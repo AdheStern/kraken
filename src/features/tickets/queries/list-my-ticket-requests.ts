@@ -9,6 +9,9 @@ import type { SessionUser } from "@/server/authz/roles";
 import { scopeTicketRequestQuery } from "@/server/authz/scope-ticket-request-query";
 import { prisma } from "@/server/db";
 
+// Adjunto de una solicitud; al crearse el ticket pasa a ser suyo (§2.6).
+export type RequestAttachmentView = { id: string; fileName: string };
+
 export type MyTicketRequestView = {
   id: string;
   number: number;
@@ -18,6 +21,7 @@ export type MyTicketRequestView = {
   discardReason: string | null;
   createdAt: string;
   handledAt: string | null;
+  attachments: RequestAttachmentView[];
   ticket: {
     number: number;
     status: TicketStatus;
@@ -41,6 +45,10 @@ export async function listMyTicketRequests(
       createdAt: true,
       handledAt: true,
       area: { select: { code: true } },
+      attachments: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, fileName: true },
+      },
       ticket: {
         select: {
           number: true,

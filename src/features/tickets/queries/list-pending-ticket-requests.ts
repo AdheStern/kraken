@@ -5,6 +5,7 @@ import type { SessionUser } from "@/server/authz/roles";
 import { scopeTicketRequestQuery } from "@/server/authz/scope-ticket-request-query";
 import { canHandleTicketRequest } from "@/server/authz/ticket-request-permissions";
 import { prisma } from "@/server/db";
+import type { RequestAttachmentView } from "./list-my-ticket-requests";
 
 export type PendingTicketRequestView = {
   id: string;
@@ -18,6 +19,7 @@ export type PendingTicketRequestView = {
   requesterCityId: string | null;
   // Pedida desde el portal de clientes: el ticket debe ser de esta empresa (§2.11).
   customer: { id: string; name: string } | null;
+  attachments: RequestAttachmentView[];
   createdAt: string;
 };
 
@@ -39,6 +41,10 @@ export async function listPendingTicketRequests(
         select: { cityId: true, user: { select: { name: true } } },
       },
       customer: { select: { id: true, name: true } },
+      attachments: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, fileName: true },
+      },
     },
   });
   return rows

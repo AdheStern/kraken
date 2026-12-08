@@ -202,7 +202,9 @@ model Comment {
 
 model TicketAttachment {
   id           String   @id @default(uuid(7)) @db.Uuid
-  ticketId     String   @map("ticket_id") @db.Uuid
+  // POR QUÉ: un adjunto de una solicitud nace sin ticket y lo recibe al crearse el ticket (AGENTS.md §2.6).
+  ticketId     String?  @map("ticket_id") @db.Uuid
+  requestId    String?  @map("solicitud_id") @db.Uuid
   fileName     String   @map("nombre_archivo")
   storagePath  String   @map("ruta")
   sha256       String   @map("hash_sha256")
@@ -211,10 +213,12 @@ model TicketAttachment {
   uploadedById String   @map("subido_por_id")
   createdAt    DateTime @default(now()) @map("creado_en") @db.Timestamptz
 
-  ticket     Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  uploadedBy UserProfile @relation(fields: [uploadedById], references: [userId])
+  ticket     Ticket?        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  request    TicketRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  uploadedBy UserProfile    @relation(fields: [uploadedById], references: [userId])
 
   @@index([ticketId])
+  @@index([requestId])
   @@map("adjunto")
   @@schema("tickets")
 }

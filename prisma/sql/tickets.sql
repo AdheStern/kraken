@@ -29,3 +29,7 @@ CREATE TRIGGER evento_estado_inmutable BEFORE UPDATE OR DELETE ON tickets.evento
 ALTER TABLE tickets.solicitud
   ADD CONSTRAINT solicitud_atendida_ck CHECK ((estado = 'ATENDIDA') = (ticket_id IS NOT NULL)),
   ADD CONSTRAINT solicitud_descartada_ck CHECK (estado <> 'DESCARTADA' OR motivo_descarte IS NOT NULL);
+
+-- REGLA: un adjunto es de un ticket, de una solicitud o de ambas cuando el ticket nació de ella (AGENTS.md §2.6).
+ALTER TABLE tickets.adjunto
+  ADD CONSTRAINT adjunto_duenio_ck CHECK (ticket_id IS NOT NULL OR solicitud_id IS NOT NULL);

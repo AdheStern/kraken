@@ -5,6 +5,7 @@ import { KrakenEmpty } from "@/components/brand/kraken-empty";
 import { Badge } from "@/components/ui/badge";
 import type { MyTicketRequestView } from "../queries/list-my-ticket-requests";
 import { STATUS_LABELS } from "../ticket-labels";
+import { RequestAttachmentLinks } from "./request-attachment-links";
 import { formatDateTime } from "./ticket-dates";
 import { WithdrawTicketRequestDialog } from "./withdraw-ticket-request-dialog";
 
@@ -38,6 +39,7 @@ export function MyTicketRequests({
               {r.areaCode} · pedida el {formatDateTime(r.createdAt)}
             </p>
             <RequestDetail request={r} />
+            <RequestAttachmentLinks attachments={r.attachments} />
           </div>
           <div className="flex items-center gap-1">
             {r.status === "PENDIENTE" && (

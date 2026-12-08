@@ -27,8 +27,11 @@ export async function deleteTicketAttachmentRecord(
       ticket: { select: { status: true } },
     },
   });
-  if (!attachment) return actionError("NOT_FOUND", "El adjunto ya no existe.");
-  const access = await loadTicketAccess(tx, attachment.ticketId);
+  // POR QUÉ: un adjunto de una solicitud que aún no es ticket no se quita desde aquí (§2.6).
+  if (!attachment?.ticketId || !attachment.ticket)
+    return actionError("NOT_FOUND", "El adjunto ya no existe.");
+  const { ticketId, ticket } = attachment;
+  const access = await loadTicketAccess(tx, ticketId);
   // REGLA: quien lo subió lo quita mientras siga trabajando en el ticket; quien lo cierra, siempre (§2.6).
   const allowed =
     access !== null &&
@@ -39,7 +42,7 @@ export async function deleteTicketAttachmentRecord(
       "FORBIDDEN",
       "Solo quien lo subió o quien cierra el ticket quita un adjunto.",
     );
-  if (attachment.ticket.status === "CERRADO")
+  if (ticket.status === "CERRADO")
     return actionError(
       "INVALID_STATE",
       "El ticket está cerrado; sus adjuntos se conservan.",
@@ -48,6 +51,6 @@ export async function deleteTicketAttachmentRecord(
   return actionOk({
     storagePath: attachment.storagePath,
     fileName: attachment.fileName,
-    ticketId: attachment.ticketId,
+    ticketId,
   });
 }

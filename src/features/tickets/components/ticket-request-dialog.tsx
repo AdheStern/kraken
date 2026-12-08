@@ -1,18 +1,14 @@
 // src/features/tickets/components/ticket-request-dialog.tsx
-// Diálogo para pedir un ticket: asunto, descripción y el área que debe atenderlo (AGENTS.md §2.6 «Solicitudes de
-// ticket»).
+// Diálogo para pedir un ticket: área, asunto, descripción y adjuntos, que se suben al enviarla y pasan al ticket que
+// nazca de ella (AGENTS.md §2.6 «Solicitudes de ticket», ADR-16).
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
-import { Controller, useForm, useFormState } from "react-hook-form";
-import {
-  CatalogCombobox,
-  type CatalogOption,
-} from "@/components/forms/catalog-combobox";
-import { FormField } from "@/components/forms/form-field";
+import { useForm, useFormState } from "react-hook-form";
+import type { CatalogOption } from "@/components/forms/catalog-combobox";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,13 +19,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { createTicketRequest } from "../actions/create-ticket-request";
+import { uploadTicketRequestAttachment } from "../actions/upload-ticket-request-attachment";
 import {
   type CreateTicketRequestInput,
   createTicketRequestSchema,
 } from "../schemas/ticket-request-schemas";
+import { hasOversizedFiles, NewTicketFiles } from "./new-ticket-files";
+import { TicketRequestFields } from "./ticket-request-fields";
+import { uploadEach } from "./upload-each";
 
 const DEFAULTS: CreateTicketRequestInput = {
   areaId: "",
@@ -37,26 +35,44 @@ const DEFAULTS: CreateTicketRequestInput = {
   description: "",
 };
 
-export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
+type Props = { areas: CatalogOption[]; filesEnabled: boolean };
+
+export function TicketRequestDialog({ areas, filesEnabled }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const form = useForm<CreateTicketRequestInput>({
     resolver: zodResolver(createTicketRequestSchema),
     defaultValues: DEFAULTS,
   });
-  const { errors, isSubmitting } = useFormState({ control: form.control });
+  const { isSubmitting } = useFormState({ control: form.control });
   // TRAMPA: con Cache Components la página no se desmonta al navegar (<Activity>); sin esto, al volver el
   // diálogo sigue abierto.
   useLayoutEffect(() => () => setOpen(false), []);
 
   async function onSubmit(values: CreateTicketRequestInput) {
     setServerError(null);
+    if (hasOversizedFiles(files))
+      return setServerError("Quita los archivos de más de 20 MB.");
     const result = await createTicketRequest(values);
     if (!result.ok) return setServerError(result.error.message);
+    const { requestId, number } = result.data;
+    const failed = await uploadEach(files, (file) => {
+      const data = new FormData();
+      data.set("requestId", requestId);
+      data.set("file", file);
+      return uploadTicketRequestAttachment(data);
+    });
     form.reset(DEFAULTS);
+    setFiles([]);
     setOpen(false);
     router.refresh();
+    // POR QUÉ: la solicitud ya existe; reenviarla la duplicaría. Se avisa y el archivo va en el ticket.
+    if (failed.length > 0)
+      window.alert(
+        `La solicitud #${number} se envió, pero no se subieron: ${failed.join(", ")}. Envíalos al encargado cuando tomen el ticket.`,
+      );
   }
 
   return (
@@ -76,54 +92,10 @@ export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
         <form
           id="new-ticket-request"
           onSubmit={form.handleSubmit(onSubmit)}
-          className="grid gap-4"
+          className="grid max-h-[65dvh] gap-4 overflow-y-auto px-0.5"
         >
-          <FormField
-            label="Área"
-            required
-            htmlFor="request-area"
-            error={errors.areaId?.message}
-          >
-            <Controller
-              control={form.control}
-              name="areaId"
-              render={({ field }) => (
-                <CatalogCombobox
-                  id="request-area"
-                  options={areas}
-                  value={field.value || null}
-                  onChange={(id) => field.onChange(id ?? "")}
-                  invalid={!!errors.areaId}
-                  placeholder="DIMANET, DIMAHELP…"
-                />
-              )}
-            />
-          </FormField>
-          <FormField
-            label="Asunto"
-            required
-            htmlFor="request-title"
-            error={errors.title?.message}
-          >
-            <Input
-              id="request-title"
-              placeholder="No puedo conectarme a la VPN"
-              {...form.register("title")}
-            />
-          </FormField>
-          <FormField
-            label="Describe tu problema"
-            required
-            htmlFor="request-description"
-            error={errors.description?.message}
-          >
-            <Textarea
-              id="request-description"
-              rows={6}
-              placeholder="Qué pasa, desde cuándo, a quién afecta y qué ya intentaste."
-              {...form.register("description")}
-            />
-          </FormField>
+          <TicketRequestFields form={form} areas={areas} />
+          {filesEnabled && <NewTicketFiles files={files} onChange={setFiles} />}
         </form>
         {serverError && (
           <p
@@ -142,7 +114,11 @@ export function TicketRequestDialog({ areas }: { areas: CatalogOption[] }) {
             {isSubmitting && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}
-            {isSubmitting ? "Enviando…" : "Enviar solicitud"}
+            {isSubmitting
+              ? files.length > 0
+                ? "Enviando y subiendo…"
+                : "Enviando…"
+              : "Enviar solicitud"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -34,6 +34,8 @@ model TicketRequest {
   customer  Customer?    @relation(fields: [customerId], references: [id])
   ticket    Ticket?      @relation(fields: [ticketId], references: [id])
 
+  attachments TicketAttachment[]
+
   @@index([areaId, status])
   @@index([requesterId])
   @@map("solicitud")

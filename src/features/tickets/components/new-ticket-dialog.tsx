@@ -28,6 +28,7 @@ import {
 } from "../schemas/ticket-schemas";
 import { NewTicketFields } from "./new-ticket-fields";
 import { hasOversizedFiles, NewTicketFiles } from "./new-ticket-files";
+import { uploadEach } from "./upload-each";
 
 const DEFAULTS: CreateTicketInput = {
   kind: "SOPORTE",
@@ -82,7 +83,12 @@ export function NewTicketDialog({
     const result = await createTicket(values);
     if (!result.ok) return setServerError(result.error.message);
     const { ticketId } = result.data;
-    const failed = await uploadAll(ticketId, files);
+    const failed = await uploadEach(files, (file) => {
+      const data = new FormData();
+      data.set("ticketId", ticketId);
+      data.set("file", file);
+      return uploadTicketAttachment(data);
+    });
     form.reset(defaults);
     setFiles([]);
     setOpen(false);
@@ -148,17 +154,4 @@ export function NewTicketDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-async function uploadAll(ticketId: string, files: File[]): Promise<string[]> {
-  const failed: string[] = [];
-  // TRAMPA: en serie; varios archivos de 20 MB en paralelo saturan la subida y el límite de la action.
-  for (const file of files) {
-    const form = new FormData();
-    form.set("ticketId", ticketId);
-    form.set("file", file);
-    const result = await uploadTicketAttachment(form);
-    if (!result.ok) failed.push(file.name);
-  }
-  return failed;
 }

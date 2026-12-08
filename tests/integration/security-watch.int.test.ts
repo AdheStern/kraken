@@ -32,7 +32,7 @@ describe("watchSecurityEvents", () => {
           entity: "auth.user",
           entityId: admin.id,
           action: "INICIAR_SESION",
-          after: { method: "CONTRASENA" },
+          after: { method: "CONTRASENA_TOTP" },
           ip: "203.0.113.7",
           createdAt: at("10:03"),
         },

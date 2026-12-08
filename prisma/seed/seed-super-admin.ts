@@ -1,6 +1,7 @@
 // prisma/seed/seed-super-admin.ts
 // Crea o actualiza la cuenta de emergencia del administrador del sistema (email y contraseña)
-// desde SUPERADMIN_EMAIL y SUPERADMIN_PASSWORD. Idempotente: `pnpm db:seed:admin`.
+// desde SUPERADMIN_EMAIL y SUPERADMIN_PASSWORD. Idempotente: `pnpm db:seed:admin`. También restablece su segundo
+// factor y cierra sus sesiones: es la recuperación si se pierde el teléfono (AGENTS.md ADR-05).
 import { prisma } from "@/server/db";
 import { upsertCredentialUser } from "./credential-user";
 import { upsertRoles } from "./roles";
@@ -15,12 +16,19 @@ async function main() {
   }
   await prisma.$transaction(async (tx) => {
     await upsertRoles(tx);
-    await upsertCredentialUser(tx, {
+    const { id: userId } = await upsertCredentialUser(tx, {
       email,
       password,
       name: "Administrador del sistema",
       role: "ADMIN_SISTEMA",
     });
+    // REGLA: al volver a entrar registra un segundo factor nuevo; nadie sigue con una sesión anterior.
+    await tx.twoFactor.deleteMany({ where: { userId } });
+    await tx.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabled: false },
+    });
+    await tx.session.deleteMany({ where: { userId } });
   });
   console.log(`Administrador del sistema listo: ${email.trim().toLowerCase()}`);
 }

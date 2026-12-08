@@ -1,11 +1,16 @@
 // src/server/auth.ts
-// Configuración de Better Auth: Entra ID para el personal y email/contraseña solo para la cuenta
-// de emergencia del administrador del sistema (AGENTS.md ADR-05).
+// Configuración de Better Auth: Entra ID para el personal y email/contraseña con segundo factor (TOTP) solo para la
+// cuenta de emergencia del administrador del sistema y las cuentas del portal (AGENTS.md ADR-05, §2.11).
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { auditFailedSignIn, auditSignIn } from "@/server/audit/audit-sign-in";
+import { twoFactor } from "better-auth/plugins";
+import {
+  auditFailedSecondFactor,
+  auditFailedSignIn,
+  auditSignIn,
+} from "@/server/audit/audit-sign-in";
 import {
   canSignInWithPassword,
   ensureUserProfile,
@@ -15,6 +20,10 @@ import { trustedProxiesFromEnv } from "@/server/client-ip";
 import { prisma } from "@/server/db";
 import { syncEntraRolesFromAccount } from "@/server/entra/sync-entra-roles";
 import { isSignInLocked } from "@/server/security/sign-in-lockout";
+import {
+  isSecondFactorStep,
+  TWO_FACTOR_ISSUER,
+} from "@/server/security/two-factor-policy";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -62,6 +71,12 @@ export const auth = betterAuth({
     "/update-user",
     "/verify-email",
     "/verify-password",
+    // REGLA: el segundo factor no se apaga ni se reemplaza por HTTP; lo restablece el administrador del sistema.
+    "/two-factor/disable",
+    "/two-factor/generate-backup-codes",
+    "/two-factor/get-totp-uri",
+    "/two-factor/send-otp",
+    "/two-factor/verify-otp",
   ],
   advanced: {
     // TRAMPA: detrás de FortiGate y HAProxy, X-Forwarded-For trae varios saltos; sin proxies de confianza Better
@@ -88,6 +103,12 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // REGLA: el código se pide en cada inicio de sesión; ningún equipo queda como «de confianza» (ADR-05).
+      if (isSecondFactorStep(ctx.path) && ctx.body?.trustDevice)
+        throw APIError.from("BAD_REQUEST", {
+          code: "TRUST_DEVICE_DISABLED",
+          message: "Trusted devices are disabled",
+        });
       if (ctx.path !== "/sign-in/email") return;
       const email: unknown = ctx.body?.email;
       // TRAMPA: mismo error que una contraseña incorrecta para no revelar qué correos existen.
@@ -116,6 +137,21 @@ export const auth = betterAuth({
           ctx.body?.email,
           returned.body?.code ?? "ERROR",
         );
+      if (isSecondFactorStep(ctx.path) && isAPIError(returned)) {
+        // POR QUÉ: el desafío del segundo factor vive en una cookie firmada que apunta a la cuenta.
+        const cookie = ctx.context.createAuthCookie("two_factor");
+        const challenge = await ctx.getSignedCookie(
+          cookie.name,
+          ctx.context.secret,
+        );
+        const pending = challenge
+          ? await ctx.context.internalAdapter.findVerificationValue(challenge)
+          : null;
+        await auditFailedSecondFactor(
+          pending?.value ?? null,
+          returned.body?.code ?? "ERROR",
+        );
+      }
     }),
   },
   databaseHooks: {
@@ -147,5 +183,10 @@ export const auth = betterAuth({
     },
   },
   // TRAMPA: nextCookies debe ser el último plugin para que las cookies lleguen desde Server Actions.
-  plugins: [nextCookies()],
+  plugins: [
+    // POR QUÉ: el bloqueo por cuenta del plugin (10 códigos fallidos, 15 min) y el límite de 5 intentos por
+    // desafío quedan con sus valores por defecto; un desafío dura 10 min.
+    twoFactor({ issuer: TWO_FACTOR_ISSUER }),
+    nextCookies(),
+  ],
 });

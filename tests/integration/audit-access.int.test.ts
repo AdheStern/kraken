@@ -3,7 +3,11 @@
 // normalizado y descarga con su detalle.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditFailedSignIn, auditSignIn } from "@/server/audit/audit-sign-in";
+import {
+  auditFailedSecondFactor,
+  auditFailedSignIn,
+  auditSignIn,
+} from "@/server/audit/audit-sign-in";
 import { recordAccess } from "@/server/audit/record-access";
 import { createTestPrisma } from "./test-db";
 
@@ -22,6 +26,37 @@ describe("rastro de accesos", () => {
     expect(events.map((e) => [e.actorId, e.action, e.after])).toEqual([
       [userId, "INICIAR_SESION", { method: "CONTRASENA", sessionId: "s-1" }],
       [userId, "INICIAR_SESION", { method: "ENTRA", sessionId: "s-2" }],
+    ]);
+  });
+
+  it("con segundo factor, audita al verificar el código y no la sesión que la contraseña abre y se borra", async () => {
+    const userId = randomUUID();
+    await db.user.create({
+      data: {
+        id: userId,
+        name: "Portal",
+        email: `${userId}@cliente.test`,
+        twoFactorEnabled: true,
+      },
+    });
+    await auditSignIn({ id: "s-1", userId }, { path: "/sign-in/email" }, db);
+    await auditSignIn(
+      { id: "s-2", userId },
+      { path: "/two-factor/verify-totp" },
+      db,
+    );
+    await auditFailedSecondFactor(userId, "INVALID_CODE", db);
+    const events = await db.auditEvent.findMany({
+      where: { entity: "auth.user", entityId: userId },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(events.map((e) => [e.actorId, e.action, e.after])).toEqual([
+      [
+        userId,
+        "INICIAR_SESION",
+        { method: "CONTRASENA_TOTP", sessionId: "s-2" },
+      ],
+      [null, "DOBLE_FACTOR_FALLIDO", { reason: "INVALID_CODE" }],
     ]);
   });
 

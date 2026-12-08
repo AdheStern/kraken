@@ -73,7 +73,7 @@ async function emergencySignInsIn(db: PrismaClient, slice: Slice) {
     where: {
       entity: "auth.user",
       action: "INICIAR_SESION",
-      after: { path: ["method"], equals: "CONTRASENA" },
+      after: { path: ["method"], string_starts_with: "CONTRASENA" },
       createdAt: { gte: slice.from, lt: slice.to },
     },
     select: { actorId: true, ip: true },

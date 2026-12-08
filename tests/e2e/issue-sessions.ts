@@ -22,7 +22,12 @@ async function main() {
   mkdirSync("tests/e2e/.auth", { recursive: true });
   try {
     for (const [role, email] of Object.entries(E2E_USERS)) {
-      const user = await db.user.findUniqueOrThrow({ where: { email } });
+      // POR QUÉ: la cuenta con contraseña (admin@) no usa nada sin su segundo factor (ADR-05); la sesión emitida
+      // representa un inicio de sesión que ya lo verificó.
+      const user = await db.user.update({
+        where: { email },
+        data: { twoFactorEnabled: true },
+      });
       const token = randomBytes(24).toString("base64url");
       const expiresAt = new Date(Date.now() + SESSION_MS);
       await db.session.create({

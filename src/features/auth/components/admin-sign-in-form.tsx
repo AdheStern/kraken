@@ -1,5 +1,5 @@
 // src/features/auth/components/admin-sign-in-form.tsx
-// Acceso con correo y contraseña de la cuenta de emergencia del administrador del sistema.
+// Acceso con correo y contraseña (cuenta de emergencia y portal) y, si la cuenta lo tiene, su segundo factor.
 // POR QUÉ: va por /api/auth (no por Server Action) para que aplique el límite de intentos de Better Auth.
 "use client";
 
@@ -15,6 +15,7 @@ import { toAdminSignInMessage } from "../sign-in-errors";
 import { AuthErrorAlert } from "./auth-error-alert";
 import { useKrakenMood } from "./kraken-mood";
 import { PasswordField } from "./password-field";
+import { SecondFactorForm } from "./second-factor-form";
 
 type FieldErrors = { email?: string; password?: string };
 
@@ -24,6 +25,7 @@ export function AdminSignInForm({ callbackURL }: { callbackURL: string }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,17 +43,30 @@ export function AdminSignInForm({ callbackURL }: { callbackURL: string }) {
     setFieldErrors({});
     setFormError(null);
     setIsPending(true);
-    const { error } = await authClient.signIn.email(parsed.data);
+    const { data, error } = await authClient.signIn.email(parsed.data);
     if (error) {
       setIsPending(false);
       setFormError(toAdminSignInMessage(error));
       setMood("error");
       return;
     }
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      setIsPending(false);
+      setNeedsCode(true);
+      setMood("idle");
+      return;
+    }
     // POR QUÉ: navegación completa para que el proxy vea la cookie de sesión recién creada.
     window.location.assign(callbackURL);
   }
 
+  if (needsCode)
+    return (
+      <SecondFactorForm
+        callbackURL={callbackURL}
+        onRestart={() => setNeedsCode(false)}
+      />
+    );
   return (
     <form noValidate onSubmit={onSubmit} className="grid gap-4 pt-4">
       <AuthErrorAlert message={formError} />

@@ -1,28 +1,35 @@
 // src/server/audit/audit-sign-in.ts
-// Deja en audit.evento cada inicio de sesión y cada intento fallido con contraseña (ADR-14; ISO 27001 A.8.15).
+// Deja en audit.evento cada inicio de sesión y cada intento fallido con contraseña o segundo factor (ADR-14;
+// ISO 27001 A.8.15).
 // Lo llaman los hooks de Better Auth en src/server/auth.ts.
 import { recordAudit } from "@/server/audit/record-audit";
 import { prisma, type Tx } from "@/server/db";
+import { toSignInMethod } from "@/server/security/two-factor-policy";
 
 const MAX_EMAIL_LENGTH = 254;
 
 type SessionRecord = { id: string; userId: string };
 type HookContext = { path?: string } | null | undefined;
 type Db = Pick<Tx, "auditEvent">;
+type SignInDb = Pick<Tx, "auditEvent" | "user">;
 
 // REGLA: sin rastro no hay sesión; si el evento no se guarda, el inicio de sesión falla con él.
 export async function auditSignIn(
   session: SessionRecord,
   ctx: HookContext,
-  db: Db = prisma,
+  db: SignInDb = prisma,
 ): Promise<void> {
+  // POR QUÉ: con segundo factor, la sesión que abre la contraseña se borra al instante y se espera el código;
+  // el inicio de sesión real se audita al verificarlo.
+  if (ctx?.path === "/sign-in/email" && (await hasSecondFactor(db, session)))
+    return;
   await recordAudit(db, {
     actorId: session.userId,
     entity: "auth.user",
     entityId: session.userId,
     action: "INICIAR_SESION",
     after: {
-      method: ctx?.path === "/sign-in/email" ? "CONTRASENA" : "ENTRA",
+      method: toSignInMethod(ctx?.path),
       sessionId: session.id,
     },
   });
@@ -46,4 +53,29 @@ export async function auditFailedSignIn(
     action: "INICIO_FALLIDO",
     after: { reason },
   });
+}
+
+export async function auditFailedSecondFactor(
+  userId: string | null,
+  reason: string,
+  db: Db = prisma,
+): Promise<void> {
+  await recordAudit(db, {
+    actorId: null,
+    entity: "auth.user",
+    entityId: userId ?? "(desafío vencido)",
+    action: "DOBLE_FACTOR_FALLIDO",
+    after: { reason },
+  });
+}
+
+async function hasSecondFactor(
+  db: SignInDb,
+  session: SessionRecord,
+): Promise<boolean> {
+  const user = await db.user.findUnique({
+    where: { id: session.userId },
+    select: { twoFactorEnabled: true },
+  });
+  return user?.twoFactorEnabled === true;
 }

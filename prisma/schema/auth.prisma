@@ -3,16 +3,19 @@
 // (AGENTS.md §4). Al regenerar: quitar generator/datasource y reponer @@schema("auth") y `profile`.
 
 model User {
-  id            String       @id
-  name          String
-  email         String
-  emailVerified Boolean      @default(false)
-  image         String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  profile       UserProfile?
+  id               String       @id
+  name             String
+  email            String
+  emailVerified    Boolean      @default(false)
+  image            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  // REGLA: las cuentas con contraseña (portal y emergencia) no entran sin su segundo factor (ADR-05).
+  twoFactorEnabled Boolean?     @default(false)
+  sessions         Session[]
+  accounts         Account[]
+  twoFactors       TwoFactor[]
+  profile          UserProfile?
 
   @@unique([email])
   @@map("user")
@@ -78,5 +81,22 @@ model RateLimit {
   lastRequest BigInt
 
   @@map("rate_limit")
+  @@schema("auth")
+}
+
+// Segundo factor (TOTP) del plugin twoFactor de Better Auth; secreto y códigos de respaldo van cifrados.
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
   @@schema("auth")
 }

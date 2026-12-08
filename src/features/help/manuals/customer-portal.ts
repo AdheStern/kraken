@@ -23,6 +23,8 @@ export const CUSTOMER_PORTAL_MANUAL: Manual = {
         "La primera vez que entras, y cada vez que DIMA te da una contraseña nueva, Kraken te pide cambiarla antes de seguir.",
         "La cuenta es de tu empresa: cuando alguien que la conocía deja de atender a DIMA, cámbiala con el ícono de la llave junto a tu nombre. Las sesiones abiertas en otros equipos se cierran.",
         "Si la olvidas, pide a DIMA una nueva.",
+        "Además de la contraseña, Kraken pide en cada inicio de sesión el código de 6 dígitos de una app autenticadora (Microsoft Authenticator, Google Authenticator u otra). La primera vez escaneas un QR y guardas tus códigos de respaldo.",
+        "Si pierdes el teléfono, entra con uno de los códigos de respaldo (cada uno sirve una vez). Si tampoco los tienes, pide a DIMA que restablezca tu segundo factor.",
       ],
       link: { href: "/cuenta/contrasena", label: "Cambiar contraseña" },
     },

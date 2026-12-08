@@ -30,6 +30,8 @@ export const updateCustomerAccountSchema = z.object({
   userId: z.string().min(1),
   // POR QUÉ: vacío = no cambiar la contraseña.
   password: z.union([z.literal(""), password]),
+  // REGLA: si pierde el teléfono y los códigos de respaldo, el administrador lo restablece (ADR-05).
+  resetSecondFactor: z.boolean(),
   ...portal,
 });
 

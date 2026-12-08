@@ -1,10 +1,13 @@
 // src/features/admin/components/customer-account-panel.tsx
-// Ficha de la cuenta de un cliente: su empresa, qué puede hacer en el portal y cambio de contraseña (§2.11).
+// Ficha de la cuenta de un cliente: su empresa, qué puede hacer en el portal, cambio de contraseña y
+// restablecimiento del segundo factor (§2.11, ADR-05).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { updateCustomerAccount } from "../actions/update-customer-account";
 import type { CustomerAccountView } from "../types";
 import { LabeledInput } from "./labeled-input";
@@ -22,13 +25,17 @@ export function CustomerAccountPanel({
   const [saved, setSaved] = useState(false);
   const [password, setPassword] = useState("");
   const [access, setAccess] = useState<PortalAccess>(account);
+  const [resetSecondFactor, setResetSecondFactor] = useState(false);
 
   async function save() {
     setSaved(false);
     const ok = await run(() =>
-      updateCustomerAccount({ userId, password, ...access }),
+      updateCustomerAccount({ userId, password, resetSecondFactor, ...access }),
     );
-    if (ok) setPassword("");
+    if (ok) {
+      setPassword("");
+      setResetSecondFactor(false);
+    }
     setSaved(ok);
   }
 
@@ -54,6 +61,28 @@ export function CustomerAccountPanel({
         onChange={setPassword}
         className="sm:col-span-2"
       />
+      <div className="grid gap-1 sm:col-span-2">
+        <p className="text-sm">
+          Segundo factor:{" "}
+          <span className="font-medium">
+            {account.hasSecondFactor
+              ? "activo"
+              : "sin registrar (lo registra al entrar)"}
+          </span>
+        </p>
+        {account.hasSecondFactor && (
+          <Label className="flex items-center gap-2 font-normal">
+            <Checkbox
+              checked={resetSecondFactor}
+              onCheckedChange={(checked) =>
+                setResetSecondFactor(checked === true)
+              }
+            />
+            Restablecer el segundo factor (perdió el teléfono y sus códigos de
+            respaldo; lo registra de nuevo al entrar)
+          </Label>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button type="submit" disabled={isPending}>
           {isPending && (
@@ -63,8 +92,8 @@ export function CustomerAccountPanel({
         </Button>
         {saved && !error && (
           <output className="text-sm text-muted-foreground">
-            Guardado. Si cambiaste la contraseña, sus sesiones abiertas se
-            cerraron.
+            Guardado. Si cambiaste la contraseña o restableciste el segundo
+            factor, sus sesiones abiertas se cerraron.
           </output>
         )}
         {error && (

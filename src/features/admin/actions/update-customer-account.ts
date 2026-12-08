@@ -1,5 +1,6 @@
 // src/features/admin/actions/update-customer-account.ts
-// Cambia la contraseña o la configuración del portal de la cuenta de un cliente (AGENTS.md §2.11).
+// Cambia la contraseña, restablece el segundo factor o la configuración del portal de la cuenta de un cliente
+// (AGENTS.md §2.11, ADR-05).
 "use server";
 
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
@@ -21,7 +22,7 @@ export async function updateCustomerAccount(
   const parsed = updateCustomerAccountSchema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);
-  const { password, ...access } = parsed.data;
+  const { password, resetSecondFactor, ...access } = parsed.data;
   try {
     return await runInTransaction(async (tx) => {
       const result = await update(tx, parsed.data);
@@ -33,7 +34,11 @@ export async function updateCustomerAccount(
         entity: "core.usuario_perfil",
         entityId: access.userId,
         action: "EDITAR_CUENTA_CLIENTE",
-        after: { ...access, passwordChanged: password !== "" },
+        after: {
+          ...access,
+          passwordChanged: password !== "",
+          secondFactorReset: resetSecondFactor,
+        },
       });
       return actionOk(null);
     });

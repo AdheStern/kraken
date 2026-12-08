@@ -49,7 +49,7 @@ export const SYSTEM_ADMIN_MANUAL: Manual = {
         "Correo: la cola de avisos, los que fallaron (Reintentar) y Enviarme un correo de prueba.",
         "Auditoría: quién aprobó, ajustó o cambió qué y cuándo, con su IP; también cada inicio de sesión, intento fallido, descarga y exportación.",
         "La cuenta de emergencia con contraseña es solo para cuando Entra ID no responde: cada uso te llega como aviso, igual que 5 contraseñas fallidas en 15 min sobre una cuenta.",
-        "La cuenta de emergencia y las de los clientes piden además el código de una app autenticadora. Si pierdes el teléfono y los códigos de respaldo de la de emergencia, el comando pnpm db:seed:admin en el servidor lo restablece y al entrar registras uno nuevo.",
+        "La cuenta de emergencia y las de los clientes piden además el código de una app autenticadora. Si pierdes el teléfono y los códigos de respaldo de la de emergencia, el comando pnpm db:seed:admin en el servidor lo restablece y al entrar registras uno nuevo. A una cuenta de cliente se lo restableces desde su ficha en Usuarios › Cuentas de clientes.",
       ],
       link: { href: "/admin/auditoria", label: "Ir a Auditoría" },
     },

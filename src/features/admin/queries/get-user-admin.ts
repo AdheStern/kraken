@@ -17,7 +17,14 @@ export async function getUserAdmin(
       isActive: true,
       cityId: true,
       jobTitle: true,
-      user: { select: { name: true, email: true, image: true } },
+      user: {
+        select: {
+          name: true,
+          email: true,
+          image: true,
+          twoFactorEnabled: true,
+        },
+      },
       city: { select: { code: true } },
       roles: { select: USER_ROLE_SELECT, orderBy: { createdAt: "asc" } },
       customer: {
@@ -51,6 +58,7 @@ export async function getUserAdmin(
             seesBags: p.customer.portalSeesBags,
             requestsWork: p.customer.portalRequests,
             comments: p.customer.portalComments,
+            hasSecondFactor: p.user.twoFactorEnabled === true,
           }
         : null,
   };

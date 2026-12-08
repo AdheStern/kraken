@@ -100,6 +100,7 @@ describe("updateCustomerAccount", () => {
       updateCustomerAccount(tx, {
         userId,
         password: "otra-contraseña-larga",
+        resetSecondFactor: false,
         seesBags: false,
         requestsWork: true,
         comments: false,
@@ -128,12 +129,47 @@ describe("updateCustomerAccount", () => {
       updateCustomerAccount(tx, {
         userId,
         password: "",
+        resetSecondFactor: true,
         seesBags: true,
         requestsWork: true,
         comments: true,
       }),
     );
     expect(result).toBeNull();
+  });
+
+  it("restablece el segundo factor: borra el secreto y cierra sus sesiones", async () => {
+    const { userId } = await newAccount();
+    await db.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabled: true },
+    });
+    await db.twoFactor.create({
+      data: { id: randomUUID(), userId, secret: "x", backupCodes: "y" },
+    });
+    await db.session.create({
+      data: {
+        id: randomUUID(),
+        userId,
+        token: randomUUID(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+      },
+    });
+    await db.$transaction((tx) =>
+      updateCustomerAccount(tx, {
+        userId,
+        password: "",
+        resetSecondFactor: true,
+        seesBags: true,
+        requestsWork: true,
+        comments: true,
+      }),
+    );
+    expect(
+      await db.user.findUniqueOrThrow({ where: { id: userId } }),
+    ).toMatchObject({ twoFactorEnabled: false });
+    expect(await db.twoFactor.count({ where: { userId } })).toBe(0);
+    expect(await db.session.count({ where: { userId } })).toBe(0);
   });
 });
 

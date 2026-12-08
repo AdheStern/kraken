@@ -181,6 +181,7 @@ export type CustomerAccountView = {
   seesBags: boolean;
   requestsWork: boolean;
   comments: boolean;
+  hasSecondFactor: boolean;
 };
 
 export type UserAdminDetail = UserRow & {

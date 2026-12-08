@@ -1,5 +1,6 @@
 // src/server/customer-portal/update-customer-account.ts
-// Cambia la contraseña (cierra sus sesiones y obliga a cambiarla al entrar) y la configuración del portal de la cuenta de un cliente (§2.11).
+// Cambia la contraseña (cierra sus sesiones y obliga a cambiarla al entrar), restablece el segundo factor y la
+// configuración del portal de la cuenta de un cliente (§2.11, ADR-05).
 import { hashPassword } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
 import { setPortalAccess } from "./create-customer-account";
@@ -10,6 +11,7 @@ export type CustomerAccountChange = {
   seesBags: boolean;
   requestsWork: boolean;
   comments: boolean;
+  resetSecondFactor: boolean;
 };
 
 export async function updateCustomerAccount(
@@ -37,6 +39,15 @@ export async function updateCustomerAccount(
       where: { userId: change.userId },
       data: { mustChangePassword: true },
     });
+  }
+  if (change.resetSecondFactor) {
+    // REGLA: al volver a entrar registra un segundo factor nuevo; nadie sigue con una sesión anterior.
+    await tx.twoFactor.deleteMany({ where: { userId: change.userId } });
+    await tx.user.update({
+      where: { id: change.userId },
+      data: { twoFactorEnabled: false },
+    });
+    await tx.session.deleteMany({ where: { userId: change.userId } });
   }
   return { customerId: profile.customerId };
 }

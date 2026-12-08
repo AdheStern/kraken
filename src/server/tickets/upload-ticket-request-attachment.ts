@@ -59,6 +59,8 @@ export async function uploadTicketRequestAttachment(
           sizeBytes: data.byteLength,
           mimeType,
           uploadedById: user.id,
+          // POR QUÉ: pasa al ticket al atenderse; el de una solicitud del portal es del cliente (§2.11).
+          isPublic: Boolean(user.customer),
         },
         select: { id: true },
       });

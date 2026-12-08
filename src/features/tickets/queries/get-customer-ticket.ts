@@ -33,7 +33,9 @@ export async function getCustomerTicket(
           author: { select: { user: { select: { name: true } } } },
         },
       },
+      // REGLA: el cliente nunca ve los adjuntos internos (§2.11).
       attachments: {
+        where: { isPublic: true },
         orderBy: { createdAt: "asc" },
         select: { id: true, fileName: true, sizeBytes: true, createdAt: true },
       },

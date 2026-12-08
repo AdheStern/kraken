@@ -7,9 +7,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { SessionUser } from "@/server/authz/roles";
 import { LocalFileStore } from "@/server/files/local-file-store";
 import { addTicketComment } from "@/server/tickets/add-ticket-comment";
 import { deleteTicketAttachmentRecord } from "@/server/tickets/delete-ticket-attachment-record";
+import { setTicketAttachmentVisibility } from "@/server/tickets/set-ticket-attachment-visibility";
 import { uploadTicketAttachment } from "@/server/tickets/upload-ticket-attachment";
 import { createTestPrisma, createUserWithRoles } from "./test-db";
 import { createTicketFixture } from "./ticket-fixtures";
@@ -151,6 +153,56 @@ describe("cuenta de un cliente (§2.11)", () => {
       store,
     );
     expect(disabled.ok ? "OK" : disabled.error.code).toBe("FORBIDDEN");
+  });
+
+  it("lo que sube DIMA nace interno; lo del cliente, público; solo el equipo cambia quién lo ve", async () => {
+    const f = await createTicketFixture(db, []);
+    const user = await customerAccount(true, f.customer.id);
+    const engineer = await createUserWithRoles(db, "Ingeniera", [
+      { code: "INGENIERO", areaId: f.area.id },
+    ]);
+    await db.ticket.update({
+      where: { id: f.ticket.id },
+      data: { ownerId: engineer.id, status: "EN_PROGRESO" },
+    });
+    const staff = await uploadTicketAttachment(
+      engineer,
+      f.ticket.id,
+      file("config interna"),
+      store,
+    );
+    const mine = await uploadTicketAttachment(
+      user,
+      f.ticket.id,
+      file("oc"),
+      store,
+      false,
+    );
+    if (!staff.ok || !mine.ok) throw new Error("no subió");
+    const visibility = async (id: string) =>
+      (await db.ticketAttachment.findUniqueOrThrow({ where: { id } })).isPublic;
+    expect(await visibility(staff.data.attachmentId)).toBe(false);
+    expect(await visibility(mine.data.attachmentId)).toBe(true);
+
+    const change = (who: SessionUser, isPublic: boolean) =>
+      db.$transaction((tx) =>
+        setTicketAttachmentVisibility(tx, who, {
+          attachmentId: staff.data.attachmentId,
+          isPublic,
+        }),
+      );
+    const denied = await change(user, true);
+    expect(denied.ok ? "OK" : denied.error.code).toBe("FORBIDDEN");
+    expect((await change(engineer, true)).ok).toBe(true);
+    expect(await visibility(staff.data.attachmentId)).toBe(true);
+    expect(
+      await db.auditEvent.count({
+        where: {
+          entityId: staff.data.attachmentId,
+          action: "CAMBIAR_VISIBILIDAD",
+        },
+      }),
+    ).toBe(1);
   });
 
   it("su comentario siempre es público", async () => {

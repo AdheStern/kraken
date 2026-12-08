@@ -133,6 +133,7 @@ export function TicketTabs({ detail, bags, time, materials, summary }: Props) {
             detail.permissions.canComment &&
             detail.ticket.status !== "CANCELADO"
           }
+          canShare={detail.permissions.canComment}
           filesEnabled={detail.filesEnabled}
         />
       </TabsContent>

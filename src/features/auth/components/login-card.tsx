@@ -1,9 +1,9 @@
 // src/features/auth/components/login-card.tsx
-// Tarjeta de vidrio del login: Microsoft como acción principal y el acceso de administrador
-// como un despliegue discreto debajo.
+// Tarjeta de vidrio del login: el personal de DIMA entra con Microsoft; los clientes (y la cuenta de emergencia)
+// con correo y contraseña en un despliegue debajo, que se abre solo con ?acceso=cliente.
 "use client";
 
-import { ChevronDown, KeyRound } from "lucide-react";
+import { Building2, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { AdminSignInForm } from "./admin-sign-in-form";
 import { AuthErrorAlert } from "./auth-error-alert";
@@ -12,10 +12,15 @@ import { MicrosoftSignInButton } from "./microsoft-sign-in-button";
 type Props = {
   callbackURL: string;
   initialError: string | null;
+  startWithPassword: boolean;
 };
 
-export function LoginCard({ callbackURL, initialError }: Props) {
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+export function LoginCard({
+  callbackURL,
+  initialError,
+  startWithPassword,
+}: Props) {
+  const [isAdminOpen, setIsAdminOpen] = useState(startWithPassword);
   const [error, setError] = useState(initialError);
 
   return (
@@ -23,11 +28,10 @@ export function LoginCard({ callbackURL, initialError }: Props) {
       <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance">
         Inicia sesión
       </h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        Usa tu cuenta de DIMA en Microsoft 365.
+      <p className="mt-6 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        Personal de DIMA
       </p>
-
-      <div className="mt-6 grid gap-3">
+      <div className="mt-2 grid gap-3">
         <AuthErrorAlert message={error} />
         <MicrosoftSignInButton callbackURL={callbackURL} onError={setError} />
       </div>
@@ -40,8 +44,13 @@ export function LoginCard({ callbackURL, initialError }: Props) {
           aria-controls="admin-access"
           className="flex w-full items-center gap-2 rounded-md py-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <KeyRound className="size-4" aria-hidden="true" />
-          Acceso de administrador
+          <Building2 className="size-4 shrink-0" aria-hidden="true" />
+          <span className="grid text-left">
+            <span className="font-medium text-foreground">
+              ¿Eres cliente de DIMA?
+            </span>
+            <span>Entra con el correo y la contraseña de tu empresa</span>
+          </span>
           <ChevronDown
             className="ml-auto size-4 transition-transform duration-200 ease-out data-[open=true]:rotate-180"
             data-open={isAdminOpen}

@@ -1,42 +1,42 @@
 // src/features/tickets/components/attachments-panel.tsx
-// Adjuntos del ticket: subir (hasta 20 MB), descargar con authz y quitar los propios mientras el ticket esté
-// abierto (AGENTS.md §2.6, §5 "Detalle del ticket", ADR-16).
+// Adjuntos del ticket: subir (hasta 20 MB, internos salvo que se marquen para el cliente), descargar con authz y
+// quitar los propios mientras el ticket esté abierto (AGENTS.md §2.6, §2.11, §5 "Detalle del ticket", ADR-16).
 "use client";
 
-import { Download, LoaderCircle, Paperclip, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { LoaderCircle, Paperclip } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { deleteTicketAttachment } from "../actions/delete-ticket-attachment";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { uploadTicketAttachment } from "../actions/upload-ticket-attachment";
 import type { AttachmentView } from "../types";
-import { formatDateTime } from "./ticket-dates";
+import { AttachmentRow } from "./attachment-row";
 import { useTicketAction } from "./use-ticket-action";
 
 type Props = {
   ticketId: string;
   attachments: AttachmentView[];
   canAttach: boolean;
+  canShare: boolean;
   filesEnabled: boolean;
 };
-
-const sizeText = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 export function AttachmentsPanel({
   ticketId,
   attachments,
   canAttach,
+  canShare,
   filesEnabled,
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const { run, isPending, error } = useTicketAction();
+  const [isPublic, setIsPublic] = useState(false);
 
   async function upload(file: File) {
     const form = new FormData();
     form.set("ticketId", ticketId);
     form.set("file", file);
+    form.set("isPublic", String(isPublic));
     await run(() => uploadTicketAttachment(form));
     if (input.current) input.current.value = "";
   }
@@ -45,9 +45,18 @@ export function AttachmentsPanel({
     <div className="flex flex-col gap-4">
       {canAttach && filesEnabled && (
         <div className="kr-surface flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
-          <p className="text-sm text-muted-foreground">
-            Capturas, configuraciones o actas, hasta 20 MB por archivo.
-          </p>
+          <div className="grid gap-1.5">
+            <p className="text-sm text-muted-foreground">
+              Capturas, configuraciones o actas, hasta 20 MB por archivo.
+            </p>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox
+                checked={isPublic}
+                onCheckedChange={(checked) => setIsPublic(checked === true)}
+              />
+              Visible para el cliente
+            </Label>
+          </div>
           <input
             ref={input}
             type="file"
@@ -87,38 +96,13 @@ export function AttachmentsPanel({
       ) : (
         <ul className="kr-solid divide-y divide-border/60 rounded-xl">
           {attachments.map((a) => (
-            <li
+            <AttachmentRow
               key={a.id}
-              className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{a.fileName}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {sizeText(a.sizeBytes)} · {a.uploadedBy} ·{" "}
-                  {formatDateTime(a.createdAt)}
-                </span>
-              </span>
-              <a
-                href={`/api/tickets/attachments/${a.id}`}
-                className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
-              >
-                <Download className="size-4" aria-hidden="true" />
-                Descargar
-              </a>
-              {a.canDelete && (
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  aria-label={`Quitar ${a.fileName}`}
-                  disabled={isPending}
-                  onClick={() =>
-                    run(() => deleteTicketAttachment({ attachmentId: a.id }))
-                  }
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              )}
-            </li>
+              attachment={a}
+              canShare={canShare}
+              isPending={isPending}
+              run={run}
+            />
           ))}
         </ul>
       )}

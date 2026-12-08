@@ -35,7 +35,7 @@ export const ENGINEER_MANUAL: Manual = {
       heading: "Si eres el encargado",
       steps: [
         "Crea subtareas y asígnalas. En la pestaña Bolsas ordenas qué bolsa se consume primero y ves el consumo proyectado.",
-        "Comenta en el ticket y sube adjuntos de hasta 20 MB. Materiales muestra lo que Almacén despachó al ticket.",
+        "Comenta en el ticket y sube adjuntos de hasta 20 MB: nacen internos; marca «Visible para el cliente» (o «Mostrar al cliente» después) solo lo que su empresa deba ver. Materiales muestra lo que Almacén despachó al ticket.",
         "Marcar resuelto cuando termina el trabajo; el coordinador o el gerente lo cierra.",
         "El semáforo de SLA indica cuánto tiempo queda para responder y resolver.",
       ],

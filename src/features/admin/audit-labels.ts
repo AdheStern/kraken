@@ -69,6 +69,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   EXPORTAR: "exportó",
   INICIAR_SESION: "inició sesión como",
   INICIO_FALLIDO: "falló el inicio de sesión de",
+  CAMBIAR_VISIBILIDAD: "cambió quién ve",
   DOBLE_FACTOR_FALLIDO: "falló el segundo factor de",
   RESTABLECER_DOBLE_FACTOR: "restableció el segundo factor de",
 };

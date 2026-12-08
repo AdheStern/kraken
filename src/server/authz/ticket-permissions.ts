@@ -103,3 +103,12 @@ export function canCommentTicket(
     );
   return canManageTicket(user, ticket) || canLogTime(user, ticket);
 }
+
+// REGLA: decide qué adjuntos ve el cliente quien trabaja o gestiona el ticket; nunca la cuenta del cliente (§2.11).
+export function canShareTicketAttachment(
+  user: SessionUser,
+  ticket: TicketAccess,
+): boolean {
+  if (isCustomerAccount(user)) return false;
+  return canCommentTicket(user, ticket);
+}

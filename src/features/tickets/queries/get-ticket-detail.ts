@@ -114,6 +114,7 @@ export async function getTicketDetail(
       fileName: a.fileName,
       sizeBytes: a.sizeBytes,
       uploadedBy: a.uploadedBy.user.name,
+      isPublic: a.isPublic,
       createdAt: a.createdAt.toISOString(),
       canDelete:
         t.status !== "CERRADO" &&

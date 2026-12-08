@@ -1,5 +1,6 @@
 // src/server/tickets/upload-ticket-attachment.ts
-// Sube un adjunto de un ticket al FileStore y registra su ruta y hash en la base (ADR-16, AGENTS.md §2.6).
+// Sube un adjunto de un ticket al FileStore y registra su ruta, hash y si lo ve el cliente (ADR-16, AGENTS.md §2.6,
+// §2.11).
 // POR QUÉ: la subida va fuera de la transacción; si el registro falla se borra el archivo para no dejar huérfanos.
 import { createHash, randomUUID } from "node:crypto";
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
@@ -21,6 +22,7 @@ export async function uploadTicketAttachment(
   ticketId: string,
   file: File,
   store: FileStore,
+  isPublic = false,
 ): Promise<ActionResult<{ attachmentId: string }>> {
   if (file.size === 0)
     return actionError("VALIDATION", "El archivo está vacío.");
@@ -78,6 +80,8 @@ export async function uploadTicketAttachment(
           sizeBytes: data.byteLength,
           mimeType,
           uploadedById: user.id,
+          // REGLA: lo que sube el cliente siempre lo ve su empresa (§2.11).
+          isPublic: user.customer ? true : isPublic,
         },
         select: { id: true },
       });
@@ -95,6 +99,7 @@ export async function uploadTicketAttachment(
           ticketId,
           fileName,
           sizeBytes: data.byteLength,
+          isPublic: user.customer ? true : isPublic,
           store: store.name,
         },
       });

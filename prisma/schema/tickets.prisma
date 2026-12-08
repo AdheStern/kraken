@@ -211,6 +211,9 @@ model TicketAttachment {
   sizeBytes    Int      @map("tamano_bytes")
   mimeType     String   @map("tipo_mime")
   uploadedById String   @map("subido_por_id")
+  // REGLA: lo que sube DIMA nace interno y el cliente no lo ve hasta marcarlo; lo que sube el cliente es
+  // público (AGENTS.md §2.11).
+  isPublic     Boolean  @default(false) @map("es_publico")
   createdAt    DateTime @default(now()) @map("creado_en") @db.Timestamptz
 
   ticket     Ticket?        @relation(fields: [ticketId], references: [id], onDelete: Cascade)

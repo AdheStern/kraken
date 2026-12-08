@@ -135,6 +135,7 @@ export type AttachmentView = {
   fileName: string;
   sizeBytes: number;
   uploadedBy: string;
+  isPublic: boolean;
   createdAt: string;
   canDelete: boolean;
 };

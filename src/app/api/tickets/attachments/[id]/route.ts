@@ -1,6 +1,7 @@
 // src/app/api/tickets/attachments/[id]/route.ts
 // Descarga de un adjunto de ticket con authz: solo si el ticket es visible para el usuario, también para la cuenta
-// de un cliente en los de su empresa, o si ve la solicitud de la que nació el adjunto (AGENTS.md §7, §2.6, §2.9, §2.11).
+// de un cliente en los de su empresa si el adjunto no es interno, o si ve la solicitud de la que nació el adjunto
+// (AGENTS.md §7, §2.6, §2.9, §2.11).
 import { NextResponse } from "next/server";
 import { recordAccess } from "@/server/audit/record-access";
 import { scopeCustomerTicketQuery } from "@/server/authz/scope-customer-ticket-query";
@@ -25,11 +26,9 @@ export async function GET(
     where: {
       id,
       OR: [
-        {
-          ticket: {
-            OR: [scopeTicketQuery(user), scopeCustomerTicketQuery(user)],
-          },
-        },
+        { ticket: scopeTicketQuery(user) },
+        { isPublic: true, ticket: scopeCustomerTicketQuery(user) },
+        // POR QUÉ: el cliente solo ve sus propias solicitudes, cuyos adjuntos subió él y son públicos.
         { request: scopeTicketRequestQuery(user) },
       ],
     },

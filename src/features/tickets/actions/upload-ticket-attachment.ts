@@ -31,7 +31,13 @@ export async function uploadTicketAttachment(
       "Los adjuntos no están configurados. Pide al administrador que conecte SharePoint.",
     );
   try {
-    return await upload(user, ticketId.data, file, store);
+    return await upload(
+      user,
+      ticketId.data,
+      file,
+      store,
+      form.get("isPublic") === "true",
+    );
   } catch (error) {
     return toActionError(error, "uploadTicketAttachment");
   }

@@ -51,6 +51,7 @@ async function LoginCardLoader({
     <LoginCard
       callbackURL={toSafeCallbackURL(params.callbackURL)}
       initialError={error}
+      startWithPassword={params.acceso === "cliente"}
     />
   );
 }

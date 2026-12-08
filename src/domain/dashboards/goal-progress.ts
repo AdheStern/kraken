@@ -4,7 +4,7 @@ import Decimal from "decimal.js";
 
 export type MonthlyGoal = { month: string; value: Decimal };
 
-// REGLA: las metas son mensuales; la de un trimestre o un año es la suma de sus meses. Sin ninguna meta cargada
+// REGLA: las metas son mensuales; la de un quarter o un año es la suma de sus meses. Sin ninguna meta cargada
 // en el periodo no hay meta (null), no una meta de cero.
 export function goalForMonths(
   goals: readonly MonthlyGoal[],

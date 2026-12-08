@@ -15,8 +15,8 @@ const kpi = {
 };
 
 const board: SalesDashboard = {
-  periodLabel: "T4 2026",
-  previousLabel: "T3 2026",
+  periodLabel: "Q4 2026",
+  previousLabel: "Q3 2026",
   sales: { ...kpi, valueUsd: "1385.68", goalUsd: "2000.00", progressPct: 69 },
   margin: { ...kpi, valueUsd: "733.75", marginPct: "65.72" },
   factor: "2.92",
@@ -65,11 +65,11 @@ describe("exportación del tablero de ventas", () => {
     // TRAMPA: los tipos de ExcelJS no aceptan el Buffer genérico de Node; el golden del CV hace lo mismo.
     await book.xlsx.load(file as unknown as ArrayBuffer);
     expect(book.worksheets.map((s) => s.name)).toEqual([
-      "Resumen T4 2026",
+      "Resumen Q4 2026",
       "Por mes",
       "Desglose area",
     ]);
-    const summary = book.getWorksheet("Resumen T4 2026");
+    const summary = book.getWorksheet("Resumen Q4 2026");
     expect(summary?.getCell("B2").value).toBe(1385.68);
     expect(summary?.getCell("B6").value).toBe(7.5);
     expect(summary?.getCell("B7").value).toBe(2);

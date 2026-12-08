@@ -14,7 +14,7 @@ const ALL = "TODAS";
 
 const KINDS: FilterOption[] = [
   { id: "MES", label: "Mes" },
-  { id: "TRIMESTRE", label: "Trimestre" },
+  { id: "TRIMESTRE", label: "Quarter" },
   { id: "ANIO", label: "Año" },
 ];
 

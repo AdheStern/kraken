@@ -38,7 +38,7 @@ export function EngineerTicketsTable({
       {tickets.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           No tuvo tickets a cargo ni registró tiempo en este periodo. Prueba con
-          otro mes o trimestre.
+          otro mes o quarter.
         </p>
       ) : (
         <div className="overflow-x-auto">

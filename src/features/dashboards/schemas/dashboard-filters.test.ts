@@ -6,11 +6,16 @@ import { parseDashboardFilters, periodToken } from "./dashboard-filters";
 const clock = { now: () => new Date("2026-10-23T15:00:00Z") };
 
 describe("filtros de los tableros", () => {
-  it("lee mes, trimestre y año, y los vuelve a escribir igual", () => {
-    for (const token of ["2026-03", "2026-T2", "2025"]) {
+  it("lee mes, quarter y año, y los vuelve a escribir igual", () => {
+    for (const token of ["2026-03", "2026-Q2", "2025"]) {
       const { period } = parseDashboardFilters({ periodo: token }, clock);
       expect(periodToken(period)).toBe(token);
     }
+  });
+
+  it("un enlace anterior con «T» abre el mismo quarter", () => {
+    const { period } = parseDashboardFilters({ periodo: "2026-T4" }, clock);
+    expect(periodToken(period)).toBe("2026-Q4");
   });
 
   it("sin periodo o con uno inválido usa el mes en curso de La Paz", () => {
@@ -44,8 +49,8 @@ describe("opciones de periodo", () => {
     expect(months[0]).toEqual({ token: "2026-10", label: "octubre 2026" });
     expect(months[11].token).toBe("2025-11");
     expect(periodOptions("TRIMESTRE", clock)[1]).toEqual({
-      token: "2026-T3",
-      label: "T3 2026",
+      token: "2026-Q3",
+      label: "Q3 2026",
     });
     expect(periodOptions("ANIO", clock).map((o) => o.token)).toEqual([
       "2026",

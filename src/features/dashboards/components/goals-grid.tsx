@@ -32,8 +32,8 @@ export function GoalsGrid({ rows, year, indicator }: Props) {
   return (
     <section className="kr-solid flex flex-col gap-2 rounded-xl p-4">
       <p className="text-sm text-muted-foreground">
-        Metas en {UNIT[indicator]} por mes de {year}. Un trimestre o el año
-        suman sus meses; deja la celda vacía para quitar la meta.
+        Metas en {UNIT[indicator]} por mes de {year}. Un quarter o el año suman
+        sus meses; deja la celda vacía para quitar la meta.
       </p>
       <div className="-mx-4 overflow-x-auto px-4">
         <table className="w-full text-sm">

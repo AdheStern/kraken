@@ -1,5 +1,5 @@
 // src/features/dashboards/schemas/dashboard-filters.ts
-// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-T4" o "2026"), área, ciudad y desglose
+// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-Q4" o "2026"), área, ciudad y desglose
 // (AGENTS.md §6). Lo inválido cae al valor por defecto en vez de romper la pantalla.
 import type { Clock } from "@/domain/clock";
 import {
@@ -30,7 +30,8 @@ const DIMENSIONS: readonly SalesDimension[] = [
 ];
 
 const MONTH = /^(\d{4})-(\d{2})$/;
-const QUARTER = /^(\d{4})-T([1-4])$/;
+// POR QUÉ: se acepta la «T» de los enlaces guardados antes de los quarters.
+const QUARTER = /^(\d{4})-[QT]([1-4])$/;
 const YEAR = /^(\d{4})$/;
 
 export function parseDashboardFilters(
@@ -48,7 +49,7 @@ export function parseDashboardFilters(
 
 export function periodToken(ref: PeriodRef): string {
   if (ref.kind === "MES") return monthKey(ref.year, ref.index);
-  if (ref.kind === "TRIMESTRE") return `${ref.year}-T${ref.index}`;
+  if (ref.kind === "TRIMESTRE") return `${ref.year}-Q${ref.index}`;
   return String(ref.year);
 }
 

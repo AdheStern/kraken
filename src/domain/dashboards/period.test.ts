@@ -18,7 +18,7 @@ describe("periodos", () => {
     const period = resolvePeriod({ kind: "TRIMESTRE", year: 2026, index: 4 });
     expect(period.months).toEqual(["2026-10", "2026-11", "2026-12"]);
     expect(period.end.toISOString()).toBe("2027-01-01T04:00:00.000Z");
-    expect(period.label).toBe("T4 2026");
+    expect(period.label).toBe("Q4 2026");
   });
 
   it("el año tiene doce meses", () => {

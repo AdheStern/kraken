@@ -32,7 +32,7 @@ export const GENERAL_MANAGER_MANUAL: Manual = {
       heading: "Metas",
       steps: [
         "En Tableros → Metas defines la meta mensual de la empresa y la de cada área.",
-        "Un trimestre o un año suma sus meses. Dejar una celda vacía quita la meta.",
+        "Un quarter o un año suma sus meses. Dejar una celda vacía quita la meta.",
       ],
       link: { href: "/tableros/metas", label: "Editar metas" },
     },

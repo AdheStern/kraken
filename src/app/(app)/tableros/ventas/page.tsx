@@ -67,7 +67,7 @@ async function SalesBoard({
         </section>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Elige un trimestre o un año para ver la serie mensual contra la meta.
+          Elige un quarter o un año para ver la serie mensual contra la meta.
         </p>
       )}
       <SalesBreakdownTable breakdown={board.breakdown} query={context.query} />

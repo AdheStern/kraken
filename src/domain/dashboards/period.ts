@@ -1,5 +1,5 @@
 // src/domain/dashboards/period.ts
-// Periodos de los tableros (mes, trimestre, año) con sus límites UTC calculados en La Paz y el periodo anterior
+// Periodos de los tableros (mes, quarter, año) con sus límites UTC calculados en La Paz y el periodo anterior
 // para comparar (AGENTS.md §6, regla 5).
 import { fromZonedTime } from "date-fns-tz";
 import { BUSINESS_TIME_ZONE, toBusinessDate } from "../calendar/business-date";
@@ -77,7 +77,7 @@ function monthSpan(ref: PeriodRef): [number, number] {
 
 function labelOf(ref: PeriodRef): string {
   if (ref.kind === "MES") return `${MONTHS[ref.index - 1]} ${ref.year}`;
-  if (ref.kind === "TRIMESTRE") return `T${ref.index} ${ref.year}`;
+  if (ref.kind === "TRIMESTRE") return `Q${ref.index} ${ref.year}`;
   return String(ref.year);
 }
 

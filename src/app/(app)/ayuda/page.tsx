@@ -12,6 +12,7 @@ import { ManualView } from "@/features/help/components/manual-view";
 import { ToursList } from "@/features/help/components/tours-list";
 import { chooseManual } from "@/features/help/manual-registry";
 import { listVisibleTours } from "@/features/help/queries/list-visible-tours";
+import { isCustomerAccount } from "@/server/authz/roles";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Ayuda" };
@@ -26,8 +27,6 @@ export default function HelpPage({ searchParams }: PageProps<"/ayuda">) {
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <HelpContent searchParams={searchParams} />
       </Suspense>
-      <ShortcutsReference />
-      <HelpFaq />
     </main>
   );
 }
@@ -41,10 +40,15 @@ async function HelpContent({
     user.roles.map((role) => role.code),
     requested,
   );
+  // REGLA: el cliente ve solo su manual; las preguntas frecuentes y los atajos cuentan cómo trabaja DIMA por
+  // dentro (§2.11, auditoría de seguridad 2026-12-08).
+  if (isCustomerAccount(user)) return <ManualView choice={choice} />;
   return (
     <>
       <ManualView choice={choice} />
       <ToursList tours={listVisibleTours(user)} />
+      <ShortcutsReference />
+      <HelpFaq />
     </>
   );
 }

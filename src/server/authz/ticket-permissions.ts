@@ -1,7 +1,12 @@
 // src/server/authz/ticket-permissions.ts
 // Permisos sobre tickets (AGENTS.md §2.9): entrar al módulo, crear, gestionar, cerrar y reabrir, y
 // registrar tiempo.
-import { areaIdsWithRole, hasRole, type SessionUser } from "./roles";
+import {
+  areaIdsWithRole,
+  hasRole,
+  isCustomerAccount,
+  type SessionUser,
+} from "./roles";
 
 export type TicketAccess = {
   areaIds: readonly string[];
@@ -57,12 +62,15 @@ export function canManageTicket(
   user: SessionUser,
   ticket: TicketAccess,
 ): boolean {
+  // REGLA: una cuenta del portal nunca gestiona ni registra tiempo, aunque la base la tenga como encargada (§2.11).
+  if (isCustomerAccount(user)) return false;
   return ticket.ownerId === user.id || canCloseTicket(user, ticket);
 }
 
 // REGLA: registran tiempo el ingeniero en sus subtareas y tickets a cargo y el gerente de su área; ni el
 // comercial, ni el GG, ni Administración (§2.9, fila "Tickets: registrar tiempo").
 export function canLogTime(user: SessionUser, ticket: TicketAccess): boolean {
+  if (isCustomerAccount(user)) return false;
   if (ticket.ownerId === user.id || ticket.subtaskAssigneeIds.includes(user.id))
     return true;
   const managed = areaIdsWithRole(user, "GERENTE_AREA");
@@ -75,6 +83,7 @@ export function canLogTimeOn(
   ticket: TicketAccess,
   subtaskAssigneeId: string | null | undefined,
 ): boolean {
+  if (isCustomerAccount(user)) return false;
   if (ticket.ownerId === user.id) return true;
   if (subtaskAssigneeId !== undefined && subtaskAssigneeId === user.id)
     return true;

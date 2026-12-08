@@ -14,6 +14,7 @@ import {
 import { trustedProxiesFromEnv } from "@/server/client-ip";
 import { prisma } from "@/server/db";
 import { syncEntraRolesFromAccount } from "@/server/entra/sync-entra-roles";
+import { isSignInLocked } from "@/server/security/sign-in-lockout";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -34,6 +35,34 @@ export const auth = betterAuth({
   },
   // POR QUÉ: con dos nodos detrás de HAProxy el conteo en memoria se partía; en la base lo comparten.
   rateLimit: { storage: "database" },
+  // REGLA: por HTTP solo quedan abiertos el inicio y el cierre de sesión, el callback de Microsoft y la sesión;
+  // el resto (renombrarse, vincular cuentas, ver tokens o sesiones, cambiar la contraseña sin auditoría) lo
+  // usaría una cuenta del portal para ir más allá de lo suyo (auditoría de seguridad 2026-12-08). Las llamadas
+  // auth.api.* del servidor no pasan por aquí.
+  disabledPaths: [
+    "/account-info",
+    "/change-email",
+    "/change-password",
+    "/delete-user",
+    "/delete-user/callback",
+    "/get-access-token",
+    "/link-social",
+    "/list-accounts",
+    "/list-sessions",
+    "/refresh-token",
+    "/request-password-reset",
+    "/reset-password",
+    "/revoke-other-sessions",
+    "/revoke-session",
+    "/revoke-sessions",
+    "/send-verification-email",
+    "/sign-up/email",
+    "/unlink-account",
+    "/update-session",
+    "/update-user",
+    "/verify-email",
+    "/verify-password",
+  ],
   advanced: {
     // TRAMPA: detrás de FortiGate y HAProxy, X-Forwarded-For trae varios saltos; sin proxies de confianza Better
     // Auth no resuelve la IP y todos comparten un solo cupo de intentos de login.
@@ -67,6 +96,15 @@ export const auth = betterAuth({
         throw APIError.from("UNAUTHORIZED", {
           code: "INVALID_EMAIL_OR_PASSWORD",
           message: "Invalid email or password",
+        });
+      }
+      // REGLA: tras varios intentos fallidos el correo queda bloqueado un rato desde cualquier IP; el intento
+      // bloqueado también se audita, así el bloqueo dura mientras siga el ataque.
+      if (await isSignInLocked(prisma, email, new Date())) {
+        await auditFailedSignIn(email, "BLOQUEO_TEMPORAL");
+        throw APIError.from("TOO_MANY_REQUESTS", {
+          code: "TOO_MANY_ATTEMPTS",
+          message: "Too many attempts",
         });
       }
     }),

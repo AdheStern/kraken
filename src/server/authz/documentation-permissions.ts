@@ -14,7 +14,10 @@ export function canDeleteDocument(
   user: SessionUser,
   document: { uploadedById: string },
 ): boolean {
-  return document.uploadedById === user.id || hasRole(user, "ADMIN_SISTEMA");
+  return (
+    (document.uploadedById === user.id && canUseDocumentation(user)) ||
+    hasRole(user, "ADMIN_SISTEMA")
+  );
 }
 
 // REGLA: las fases son un catálogo de estructura; las gestiona el administrador del sistema (§2.10).

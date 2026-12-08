@@ -19,6 +19,7 @@ import {
 import { trustedProxiesFromEnv } from "@/server/client-ip";
 import { prisma } from "@/server/db";
 import { syncEntraRolesFromAccount } from "@/server/entra/sync-entra-roles";
+import { verifyDevicePlugin } from "@/server/security/second-factor/verify-device-plugin";
 import { isSignInLocked } from "@/server/security/sign-in-lockout";
 import {
   isSecondFactorStep,
@@ -72,6 +73,10 @@ export const auth = betterAuth({
     "/verify-email",
     "/verify-password",
     // REGLA: el segundo factor no se apaga ni se reemplaza por HTTP; lo restablece el administrador del sistema.
+    // POR QUÉ: los dispositivos (hasta 5, cada uno con su clave) se registran y verifican con lo propio de
+    // Kraken; la clave única del plugin no se usa (decisión 2026-12-08).
+    "/two-factor/enable",
+    "/two-factor/verify-totp",
     "/two-factor/disable",
     "/two-factor/generate-backup-codes",
     "/two-factor/get-totp-uri",
@@ -187,6 +192,7 @@ export const auth = betterAuth({
     // POR QUÉ: el bloqueo por cuenta del plugin (10 códigos fallidos, 15 min) y el límite de 5 intentos por
     // desafío quedan con sus valores por defecto; un desafío dura 10 min.
     twoFactor({ issuer: TWO_FACTOR_ISSUER }),
+    verifyDevicePlugin,
     nextCookies(),
   ],
 });

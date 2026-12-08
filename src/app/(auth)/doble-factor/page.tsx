@@ -20,6 +20,7 @@ export default function SecondFactorPage() {
           <p className="text-sm text-muted-foreground">
             Esta cuenta entra con contraseña. Para protegerla, Kraken pedirá
             además un código de tu app autenticadora en cada inicio de sesión.
+            Registra ahora un dispositivo; luego podrás sumar hasta 5.
           </p>
         </header>
         <Suspense fallback={<Skeleton className="h-40 w-full" />}>
@@ -35,5 +36,5 @@ export default function SecondFactorPage() {
 
 async function Gate() {
   if (!(await needsSecondFactorSetup())) redirect("/");
-  return <SecondFactorSetup />;
+  return <SecondFactorSetup needsCurrentCode={false} continueHref="/" />;
 }

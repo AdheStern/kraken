@@ -5,8 +5,13 @@ import type { RoleCode } from "@/generated/prisma/enums";
 
 export const TWO_FACTOR_ISSUER = "Kraken DIMA";
 
+// REGLA: cada cuenta con contraseña registra hasta 5 dispositivos, cada uno con su clave (decisión 2026-12-08).
+export const MAX_TWO_FACTOR_DEVICES = 5;
+
+export const VERIFY_DEVICE_PATH = "/two-factor/verify-device";
+
 const SECOND_FACTOR_STEPS: Record<string, string> = {
-  "/two-factor/verify-totp": "CONTRASENA_TOTP",
+  [VERIFY_DEVICE_PATH]: "CONTRASENA_TOTP",
   "/two-factor/verify-backup-code": "CONTRASENA_RESPALDO",
 };
 

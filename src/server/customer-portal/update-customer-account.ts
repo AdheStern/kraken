@@ -3,6 +3,7 @@
 // configuración del portal de la cuenta de un cliente (§2.11, ADR-05).
 import { hashPassword } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
+import { clearSecondFactor } from "@/server/security/second-factor/device-codes";
 import { setPortalAccess } from "./create-customer-account";
 
 export type CustomerAccountChange = {
@@ -42,12 +43,7 @@ export async function updateCustomerAccount(
   }
   if (change.resetSecondFactor) {
     // REGLA: al volver a entrar registra un segundo factor nuevo; nadie sigue con una sesión anterior.
-    await tx.twoFactor.deleteMany({ where: { userId: change.userId } });
-    await tx.user.update({
-      where: { id: change.userId },
-      data: { twoFactorEnabled: false },
-    });
-    await tx.session.deleteMany({ where: { userId: change.userId } });
+    await clearSecondFactor(tx, change.userId);
   }
   return { customerId: profile.customerId };
 }

@@ -1,6 +1,6 @@
 // src/features/auth/components/second-factor-setup.tsx
-// Registro obligatorio del segundo factor de una cuenta con contraseña: confirma la contraseña y genera el
-// secreto de la app autenticadora (AGENTS.md ADR-05). Va por /api/auth para que aplique su límite de intentos.
+// Alta de un dispositivo del segundo factor: confirma la contraseña (y, si la cuenta ya tiene dispositivos, un
+// código de uno de ellos), le pone nombre y pasa al QR (AGENTS.md ADR-05).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
@@ -8,56 +8,77 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
-import { toSecondFactorMessage } from "../sign-in-errors";
+import { startTwoFactorDevice } from "../actions/start-two-factor-device";
 import { AuthErrorAlert } from "./auth-error-alert";
 import { SecondFactorEnroll } from "./second-factor-enroll";
 
-type Enrollment = { totpURI: string; backupCodes: string[] };
+type Props = { needsCurrentCode: boolean; continueHref: string };
+type Enrollment = { deviceId: string; totpURI: string };
 
-export function SecondFactorSetup() {
+export function SecondFactorSetup({ needsCurrentCode, continueHref }: Props) {
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const password = String(
-      new FormData(event.currentTarget).get("password") ?? "",
-    );
-    if (!password) {
-      setError("Escribe tu contraseña.");
-      return;
-    }
+    const form = new FormData(event.currentTarget);
     setError(null);
     setIsPending(true);
-    const { data, error: failure } = await authClient.twoFactor.enable({
-      password,
+    const result = await startTwoFactorDevice({
+      password: String(form.get("password") ?? ""),
+      name: String(form.get("name") ?? ""),
+      currentCode: String(form.get("currentCode") ?? ""),
     });
     setIsPending(false);
-    if (failure || data?.method !== "totp") {
-      setError(toSecondFactorMessage(failure ?? {}));
+    if (!result.ok) {
+      setError(result.error.message);
       return;
     }
-    setEnrollment({ totpURI: data.totpURI, backupCodes: data.backupCodes });
+    setEnrollment(result.data);
   }
 
-  if (enrollment) return <SecondFactorEnroll {...enrollment} />;
+  if (enrollment)
+    return <SecondFactorEnroll {...enrollment} continueHref={continueHref} />;
   return (
     <form noValidate onSubmit={onSubmit} className="grid gap-4">
       <AuthErrorAlert message={error} />
-      <div className="grid gap-2">
-        <Label htmlFor="setup-password">Confirma tu contraseña</Label>
+      <Field id="setup-name" label="Nombre del dispositivo">
+        <Input
+          id="setup-name"
+          name="name"
+          placeholder="Celular de Ana"
+          maxLength={60}
+          required
+          className="h-10"
+        />
+      </Field>
+      <Field id="setup-password" label="Tu contraseña">
         <Input
           id="setup-password"
           name="password"
           type="password"
           autoComplete="current-password"
-          autoFocus
           required
           className="h-10"
         />
-      </div>
+      </Field>
+      {needsCurrentCode && (
+        <Field
+          id="setup-current-code"
+          label="Código de uno de tus dispositivos actuales"
+        >
+          <Input
+            id="setup-current-code"
+            name="currentCode"
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            maxLength={6}
+            required
+            className="h-10 text-center font-mono tracking-widest"
+          />
+        </Field>
+      )}
       <Button type="submit" disabled={isPending} className="h-10">
         {isPending && (
           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -65,5 +86,22 @@ export function SecondFactorSetup() {
         Continuar
       </Button>
     </form>
+  );
+}
+
+function Field({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
   );
 }

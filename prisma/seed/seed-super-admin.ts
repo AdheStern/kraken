@@ -3,6 +3,7 @@
 // desde SUPERADMIN_EMAIL y SUPERADMIN_PASSWORD. Idempotente: `pnpm db:seed:admin`. También restablece su segundo
 // factor y cierra sus sesiones: es la recuperación si se pierde el teléfono (AGENTS.md ADR-05).
 import { prisma } from "@/server/db";
+import { clearSecondFactor } from "@/server/security/second-factor/device-codes";
 import { upsertCredentialUser } from "./credential-user";
 import { upsertRoles } from "./roles";
 
@@ -23,12 +24,7 @@ async function main() {
       role: "ADMIN_SISTEMA",
     });
     // REGLA: al volver a entrar registra un segundo factor nuevo; nadie sigue con una sesión anterior.
-    await tx.twoFactor.deleteMany({ where: { userId } });
-    await tx.user.update({
-      where: { id: userId },
-      data: { twoFactorEnabled: false },
-    });
-    await tx.session.deleteMany({ where: { userId } });
+    await clearSecondFactor(tx, userId);
   });
   console.log(`Administrador del sistema listo: ${email.trim().toLowerCase()}`);
 }

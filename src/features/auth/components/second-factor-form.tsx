@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { VERIFY_DEVICE_PATH } from "@/server/security/two-factor-policy";
 import { toSecondFactorMessage } from "../sign-in-errors";
 import { AuthErrorAlert } from "./auth-error-alert";
 
@@ -32,7 +33,10 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
     setIsPending(true);
     const { error: failure } = usesBackup
       ? await authClient.twoFactor.verifyBackupCode({ code })
-      : await authClient.twoFactor.verifyTotp({ code });
+      : await authClient.$fetch(VERIFY_DEVICE_PATH, {
+          method: "POST",
+          body: { code },
+        });
     if (failure) {
       setIsPending(false);
       setError(toSecondFactorMessage(failure));

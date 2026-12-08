@@ -3,18 +3,19 @@
 // (AGENTS.md §4). Al regenerar: quitar generator/datasource y reponer @@schema("auth") y `profile`.
 
 model User {
-  id               String       @id
+  id               String            @id
   name             String
   email            String
-  emailVerified    Boolean      @default(false)
+  emailVerified    Boolean           @default(false)
   image            String?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
   // REGLA: las cuentas con contraseña (portal y emergencia) no entran sin su segundo factor (ADR-05).
-  twoFactorEnabled Boolean?     @default(false)
+  twoFactorEnabled Boolean?          @default(false)
   sessions         Session[]
   accounts         Account[]
   twoFactors       TwoFactor[]
+  devices          TwoFactorDevice[]
   profile          UserProfile?
 
   @@unique([email])
@@ -98,5 +99,25 @@ model TwoFactor {
   @@index([secret])
   @@index([userId])
   @@map("two_factor")
+  @@schema("auth")
+}
+
+// Dispositivos del segundo factor (hasta 5 por cuenta), cada uno con su clave TOTP cifrada (AGENTS.md ADR-05).
+// TwoFactor guarda solo los códigos de respaldo y el bloqueo de la cuenta.
+model TwoFactorDevice {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("usuario_id")
+  name         String    @map("nombre")
+  secret       String    @map("secreto")
+  // POR QUÉ: un dispositivo nace pendiente y cuenta recién cuando la app devuelve su primer código.
+  confirmedAt  DateTime? @map("confirmado_en") @db.Timestamptz
+  // REGLA: un código TOTP sirve una sola vez; se rechaza todo paso igual o anterior al último usado.
+  lastUsedStep Int?      @map("ultimo_paso")
+  lastUsedAt   DateTime? @map("ultimo_uso_en") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("creado_en") @db.Timestamptz
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("dispositivo_doble_factor")
   @@schema("auth")
 }

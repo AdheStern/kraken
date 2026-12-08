@@ -1,6 +1,6 @@
 // src/features/auth/components/second-factor-enroll.tsx
-// Muestra el QR y la clave de la app autenticadora con los códigos de respaldo, y activa el segundo factor
-// con el primer código correcto (AGENTS.md ADR-05).
+// Muestra el QR y la clave de un dispositivo nuevo y lo confirma con su primer código; si es el primero de la
+// cuenta, muestra los códigos de respaldo (AGENTS.md ADR-05).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
@@ -8,44 +8,42 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
-import { toSecondFactorMessage } from "../sign-in-errors";
+import { confirmTwoFactorDevice } from "../actions/confirm-two-factor-device";
 import { AuthErrorAlert } from "./auth-error-alert";
+import { BackupCodesView } from "./backup-codes-view";
 import { QrCode } from "./qr-code";
 
-type Props = { totpURI: string; backupCodes: string[] };
+type Props = { deviceId: string; totpURI: string; continueHref: string };
 
-export function SecondFactorEnroll({ totpURI, backupCodes }: Props) {
+export function SecondFactorEnroll({ deviceId, totpURI, continueHref }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
   const secret = new URL(totpURI).searchParams.get("secret") ?? "";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const code = String(new FormData(event.currentTarget).get("code") ?? "")
-      .replace(/\s/g, "")
-      .trim();
-    if (!/^\d{6}$/.test(code)) {
-      setError("Escribe los 6 dígitos que muestra la app.");
-      return;
-    }
+    const code = String(new FormData(event.currentTarget).get("code") ?? "");
     setError(null);
     setIsPending(true);
-    const { error: failure } = await authClient.twoFactor.verifyTotp({ code });
-    if (failure) {
+    const result = await confirmTwoFactorDevice({ deviceId, code });
+    if (!result.ok) {
       setIsPending(false);
-      setError(toSecondFactorMessage(failure));
+      setError(result.error.message);
       return;
     }
-    window.location.assign("/");
+    if (result.data.backupCodes) setBackupCodes(result.data.backupCodes);
+    else window.location.assign(continueHref);
   }
 
+  if (backupCodes)
+    return <BackupCodesView codes={backupCodes} continueHref={continueHref} />;
   return (
     <div className="grid gap-6">
       <section className="grid justify-items-center gap-3 text-center">
         <p className="text-sm">
-          1. Escanea el código con tu app autenticadora (Microsoft
-          Authenticator, Google Authenticator u otra).
+          1. Escanea el código con la app autenticadora del dispositivo
+          (Microsoft Authenticator, Google Authenticator u otra).
         </p>
         <QrCode value={totpURI} label="Código QR de la app autenticadora" />
         <p className="text-sm text-muted-foreground">
@@ -55,30 +53,10 @@ export function SecondFactorEnroll({ totpURI, backupCodes }: Props) {
           {secret}
         </code>
       </section>
-      <section className="grid gap-2">
-        <p className="text-sm">
-          2. Guarda estos códigos de respaldo en un lugar seguro. Cada uno sirve
-          una sola vez si pierdes el teléfono; no se vuelven a mostrar.
-        </p>
-        <ul className="grid grid-cols-2 gap-1 rounded-md bg-muted p-3 font-mono text-sm">
-          {backupCodes.map((code) => (
-            <li key={code}>{code}</li>
-          ))}
-        </ul>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="justify-self-start"
-          onClick={() => navigator.clipboard.writeText(backupCodes.join("\n"))}
-        >
-          Copiar códigos
-        </Button>
-      </section>
       <form noValidate onSubmit={onSubmit} className="grid gap-3">
         <AuthErrorAlert message={error} />
         <Label htmlFor="enroll-code">
-          3. Escribe el código que muestra la app
+          2. Escribe el código que muestra la app
         </Label>
         <Input
           id="enroll-code"
@@ -93,7 +71,7 @@ export function SecondFactorEnroll({ totpURI, backupCodes }: Props) {
           {isPending && (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
           )}
-          Activar y entrar
+          Confirmar dispositivo
         </Button>
       </form>
     </div>

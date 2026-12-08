@@ -46,7 +46,8 @@ describe("requiresSecondFactorSetup", () => {
 
 describe("pasos del acceso", () => {
   it("reconoce los pasos que verifican el segundo factor", () => {
-    expect(isSecondFactorStep("/two-factor/verify-totp")).toBe(true);
+    expect(isSecondFactorStep("/two-factor/verify-device")).toBe(true);
+    expect(isSecondFactorStep("/two-factor/verify-totp")).toBe(false);
     expect(isSecondFactorStep("/two-factor/verify-backup-code")).toBe(true);
     expect(isSecondFactorStep("/two-factor/verify-otp")).toBe(false);
     expect(isSecondFactorStep("/sign-in/email")).toBe(false);
@@ -55,7 +56,7 @@ describe("pasos del acceso", () => {
 
   it("todo acceso con contraseña lleva el prefijo CONTRASENA", () => {
     expect(toSignInMethod("/sign-in/email")).toBe("CONTRASENA");
-    expect(toSignInMethod("/two-factor/verify-totp")).toBe("CONTRASENA_TOTP");
+    expect(toSignInMethod("/two-factor/verify-device")).toBe("CONTRASENA_TOTP");
     expect(toSignInMethod("/two-factor/verify-backup-code")).toBe(
       "CONTRASENA_RESPALDO",
     );

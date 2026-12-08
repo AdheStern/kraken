@@ -42,7 +42,7 @@ describe("rastro de accesos", () => {
     await auditSignIn({ id: "s-1", userId }, { path: "/sign-in/email" }, db);
     await auditSignIn(
       { id: "s-2", userId },
-      { path: "/two-factor/verify-totp" },
+      { path: "/two-factor/verify-device" },
       db,
     );
     await auditFailedSecondFactor(userId, "INVALID_CODE", db);

@@ -38,3 +38,12 @@ export const updateCustomerAccountSchema = z.object({
 export type UpdateCustomerAccountInput = z.input<
   typeof updateCustomerAccountSchema
 >;
+
+export const removeCustomerDeviceSchema = z.object({
+  userId: z.string().min(1),
+  deviceId: z.uuid(),
+});
+
+export type RemoveCustomerDeviceInput = z.input<
+  typeof removeCustomerDeviceSchema
+>;

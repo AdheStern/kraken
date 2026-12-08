@@ -182,6 +182,14 @@ export type CustomerAccountView = {
   requestsWork: boolean;
   comments: boolean;
   hasSecondFactor: boolean;
+  devices: CustomerDeviceView[];
+};
+
+export type CustomerDeviceView = {
+  id: string;
+  name: string;
+  addedOn: string;
+  lastUsed: string | null;
 };
 
 export type UserAdminDetail = UserRow & {

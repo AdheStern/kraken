@@ -1,5 +1,5 @@
 // src/features/auth/schemas/two-factor-device-schemas.ts
-// Alta, confirmación y baja de un dispositivo del segundo factor (AGENTS.md ADR-05).
+// Alta, confirmación y baja propia de un dispositivo del segundo factor (AGENTS.md ADR-05).
 import { z } from "zod";
 
 const code = z
@@ -25,3 +25,10 @@ export type StartDeviceInput = z.input<typeof startDeviceSchema>;
 export const confirmDeviceSchema = z.object({ deviceId: z.uuid(), code });
 
 export type ConfirmDeviceInput = z.input<typeof confirmDeviceSchema>;
+
+export const removeOwnDeviceSchema = z.object({
+  deviceId: z.uuid(),
+  password: z.string().min(1, "Escribe tu contraseña."),
+});
+
+export type RemoveOwnDeviceInput = z.input<typeof removeOwnDeviceSchema>;

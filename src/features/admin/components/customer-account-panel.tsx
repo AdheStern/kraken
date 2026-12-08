@@ -8,8 +8,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { MAX_TWO_FACTOR_DEVICES } from "@/server/security/two-factor-policy";
 import { updateCustomerAccount } from "../actions/update-customer-account";
 import type { CustomerAccountView } from "../types";
+import { CustomerDevices } from "./customer-devices";
 import { LabeledInput } from "./labeled-input";
 import { type PortalAccess, PortalAccessFields } from "./portal-access-fields";
 import { useAdminAction } from "./use-admin-action";
@@ -66,10 +68,13 @@ export function CustomerAccountPanel({
           Segundo factor:{" "}
           <span className="font-medium">
             {account.hasSecondFactor
-              ? "activo"
+              ? `activo en ${account.devices.length} de ${MAX_TWO_FACTOR_DEVICES} dispositivos`
               : "sin registrar (lo registra al entrar)"}
           </span>
         </p>
+        {account.devices.length > 0 && (
+          <CustomerDevices userId={userId} devices={account.devices} />
+        )}
         {account.hasSecondFactor && (
           <Label className="flex items-center gap-2 font-normal">
             <Checkbox
@@ -78,8 +83,8 @@ export function CustomerAccountPanel({
                 setResetSecondFactor(checked === true)
               }
             />
-            Restablecer el segundo factor (perdió el teléfono y sus códigos de
-            respaldo; lo registra de nuevo al entrar)
+            Restablecer el segundo factor (quita todos sus dispositivos y
+            códigos de respaldo; lo registra de nuevo al entrar)
           </Label>
         )}
       </div>

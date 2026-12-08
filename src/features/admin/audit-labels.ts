@@ -72,6 +72,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CAMBIAR_VISIBILIDAD: "cambió quién ve",
   DOBLE_FACTOR_FALLIDO: "falló el segundo factor de",
   RESTABLECER_DOBLE_FACTOR: "restableció el segundo factor de",
+  AGREGAR_DISPOSITIVO: "agregó un dispositivo del segundo factor a",
+  QUITAR_DISPOSITIVO: "quitó un dispositivo del segundo factor de",
 };
 
 export function auditEntityLabel(entity: string): string {

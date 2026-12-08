@@ -5,8 +5,6 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildDeviceScriptLauncher } from "@/server/assets/build-device-script-launcher";
 
-export const dynamic = "force-static";
-
 export async function GET(): Promise<Response> {
   const source = await readFile(
     path.join(process.cwd(), "public", "scripts", "registrar-equipo.ps1"),

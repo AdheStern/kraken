@@ -13,15 +13,19 @@ type NewLesson = {
   phaseId: string;
   title: string;
   markdown: string;
+  ticketId?: string | null;
 };
 
 export function createDocLesson(
   user: SessionUser,
-  { projectId, phaseId, title, markdown }: NewLesson,
+  { projectId, phaseId, title, markdown, ticketId }: NewLesson,
   store: FileStore,
 ): Promise<ActionResult<{ documentId: string; fileName: string }>> {
   const file = new File([toLessonBytes(markdown)], toLessonFileName(title), {
     type: LESSON_MIME_TYPE,
   });
-  return uploadDocument(user, { projectId, phaseId }, file, store, { title });
+  return uploadDocument(user, { projectId, phaseId }, file, store, {
+    title,
+    ticketId,
+  });
 }

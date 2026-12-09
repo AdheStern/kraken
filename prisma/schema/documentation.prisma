@@ -36,6 +36,7 @@ model DocProject {
   createdBy    UserProfile            @relation("DocProjectCreator", fields: [createdById], references: [userId])
   technologies DocProjectTechnology[]
   documents    DocDocument[]
+  tickets      TicketDocProject[]
 
   @@index([customerId])
   @@map("proyecto")
@@ -78,13 +79,17 @@ model DocDocument {
   updatedById  String?         @map("editado_por_id")
   createdAt    DateTime        @default(now()) @map("creado_en") @db.Timestamptz
   updatedAt    DateTime?       @map("editado_en") @db.Timestamptz
+  // POR QUÉ: la lección escrita desde un ticket recuerda de cuál salió (§2.10).
+  ticketId     String?         @map("ticket_id") @db.Uuid
 
   project    DocProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   phase      DocPhase     @relation(fields: [phaseId], references: [id], onDelete: Restrict)
   uploadedBy UserProfile  @relation("DocDocumentUploader", fields: [uploadedById], references: [userId])
   updatedBy  UserProfile? @relation("DocDocumentEditor", fields: [updatedById], references: [userId])
+  ticket     Ticket?      @relation(fields: [ticketId], references: [id], onDelete: Restrict)
 
   @@index([projectId, phaseId])
+  @@index([ticketId])
   @@map("documento")
   @@schema("doc")
 }

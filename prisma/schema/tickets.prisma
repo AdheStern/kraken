@@ -136,6 +136,8 @@ model Ticket {
   invMovements    InvMovement[]
   request         TicketRequest?
   conformities    TicketConformity[]
+  docProjects     TicketDocProject[]
+  docLessons      DocDocument[]
 
   @@index([status])
   @@index([customerId])

@@ -24,7 +24,8 @@ import { log } from "@/server/log";
 
 type Target = { projectId: string; phaseId: string };
 type Uploaded = { documentId: string; fileName: string };
-type Lesson = { title: string };
+// POR QUÉ: la lección escrita desde un ticket guarda de cuál salió (§2.10).
+type Lesson = { title: string; ticketId?: string | null };
 
 const MAX_NAME_ATTEMPTS = 5;
 
@@ -87,7 +88,11 @@ export async function uploadDocument(
       const document = await tx.docDocument.create({
         data: {
           ...target,
-          ...(lesson && { kind: "LECCION" as const, title: lesson.title }),
+          ...(lesson && {
+            kind: "LECCION" as const,
+            title: lesson.title,
+            ticketId: lesson.ticketId ?? null,
+          }),
           fileName: put.fileName,
           storagePath: put.stored.storagePath,
           sha256: createHash("sha256").update(data).digest("hex"),
@@ -105,6 +110,7 @@ export async function uploadDocument(
         after: {
           ...target,
           kind: lesson ? "LECCION" : "ARCHIVO",
+          ...(lesson?.ticketId && { ticketId: lesson.ticketId }),
           fileName: put.fileName,
           sizeBytes: data.byteLength,
           store: store.name,

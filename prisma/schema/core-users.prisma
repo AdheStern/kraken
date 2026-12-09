@@ -59,6 +59,7 @@ model UserProfile {
   docProjectsOwned        DocProject[]             @relation("DocProjectOwner")
   docProjectsCreated      DocProject[]             @relation("DocProjectCreator")
   docDocuments            DocDocument[]            @relation("DocDocumentUploader")
+  ticketDocLinks          TicketDocProject[]
   docDocumentsEdited      DocDocument[]            @relation("DocDocumentEditor")
   ticketRequests          TicketRequest[]          @relation("TicketRequester")
   ticketRequestsHandled   TicketRequest[]          @relation("TicketRequestHandler")

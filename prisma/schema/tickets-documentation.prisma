@@ -1,0 +1,19 @@
+// prisma/schema/tickets-documentation.prisma
+// Enlace de un ticket con los proyectos de documentación de su cliente (AGENTS.md §2.6, §2.10; decisión 2026-12-09).
+
+// POR QUÉ: N–N; quitar el enlace no toca las lecciones escritas desde el ticket, que guardan su ticket_id.
+model TicketDocProject {
+  ticketId   String   @map("ticket_id") @db.Uuid
+  projectId  String   @map("proyecto_id") @db.Uuid
+  linkedById String   @map("enlazado_por_id")
+  linkedAt   DateTime @default(now()) @map("enlazado_en") @db.Timestamptz
+
+  ticket   Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  project  DocProject  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  linkedBy UserProfile @relation(fields: [linkedById], references: [userId])
+
+  @@id([ticketId, projectId])
+  @@index([projectId])
+  @@map("ticket_documentacion")
+  @@schema("tickets")
+}

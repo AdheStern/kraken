@@ -1,6 +1,6 @@
 // src/features/search/queries/search-everything.ts
 // Búsqueda global (Ctrl+K, decisión 2026-11-05): CV, tickets, productos, seriales, proyectos de documentación,
-// clientes, activos y piezas, hasta 5 por grupo. REGLA: cada grupo pasa por su alcance (regla 7) y solo aparece si el rol lo ve.
+// lecciones aprendidas, clientes, activos y piezas, hasta 5 por grupo. REGLA: cada grupo pasa por su alcance (regla 7) y solo aparece si el rol lo ve.
 // POR QUÉ: el CV se busca por número y cliente (razón social o sigla), no por título: el título de un borrador no lo ve Administración.
 
 import { customerHint } from "@/lib/customer-hint";
@@ -19,6 +19,7 @@ import { prisma } from "@/server/db";
 import type { SearchGroup, SearchItem } from "../types";
 import { searchAssets } from "./search-assets";
 import { searchContacts } from "./search-contacts";
+import { searchLessons } from "./search-lessons";
 
 const TAKE = 5;
 
@@ -36,6 +37,7 @@ export async function searchEverything(
   if (canSeeTickets(user)) groups.push(await tickets(user, query, q, false));
   if (canSeeInventory(user)) groups.push(...(await inventory(q)));
   if (canUseDocumentation(user)) groups.push(await docProjects(user, q));
+  if (canUseDocumentation(user)) groups.push(await searchLessons(user, query));
   if (canBrowseContacts(user)) groups.push(await customers(q));
   if (canBrowseContacts(user)) groups.push(await searchContacts(user, query));
   if (canRequestAssets(user)) groups.push(...(await searchAssets(user, query)));

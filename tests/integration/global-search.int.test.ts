@@ -1,6 +1,6 @@
 // tests/integration/global-search.int.test.ts
 // Búsqueda global (decisión 2026-11-05): cada grupo con su alcance; el comercial no encuentra el CV de otro y la
-// cuenta de un cliente solo encuentra tickets de su empresa.
+// cuenta de un cliente solo encuentra tickets de su empresa. Las lecciones aprendidas se encuentran por título.
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { searchEverything } from "@/features/search/queries/search-everything";
 import {
@@ -41,5 +41,42 @@ describe("searchEverything", () => {
         expect.objectContaining({ href: `/clientes/${other.customer.id}` }),
       ]),
     );
+  });
+
+  it("encuentra una lección aprendida por su título y abre su fase", async () => {
+    const f = await createCvFixture(db);
+    const engineer = await createUserWithRoles(db, "Ingeniera", [
+      { code: "INGENIERO" },
+    ]);
+    const project = await db.docProject.create({
+      data: {
+        name: "Data center",
+        customerId: f.customer.id,
+        ownerId: engineer.id,
+        createdById: engineer.id,
+      },
+    });
+    const phase = await db.docPhase.create({
+      data: { name: `Cierre ${f.cv.id}`, order: 1 },
+    });
+    const title = `UPS sin carga ${f.cv.id.slice(0, 8)}`;
+    await db.docDocument.create({
+      data: {
+        projectId: project.id,
+        phaseId: phase.id,
+        kind: "LECCION",
+        title,
+        fileName: "leccion.txt",
+        storagePath: "x",
+        sha256: "0".repeat(64),
+        sizeBytes: 1,
+        mimeType: "text/plain",
+        uploadedById: engineer.id,
+      },
+    });
+    const groups = await searchEverything(engineer, title.slice(4));
+    expect(groups.find((g) => g.label === "Lecciones")?.items).toMatchObject([
+      { label: title, href: `/documentacion/${project.id}?fase=${phase.id}` },
+    ]);
   });
 });

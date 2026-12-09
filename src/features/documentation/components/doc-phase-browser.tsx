@@ -1,10 +1,12 @@
 // src/features/documentation/components/doc-phase-browser.tsx
 // Fases de un proyecto como explorador de carpetas: cada fase es una carpeta con tantas hojas como contenido (hasta
-// tres); la elegida se abre y debajo se ven sus documentos y lecciones (AGENTS.md §2.10).
+// tres); la elegida se abre y debajo se ven sus documentos y lecciones. `?fase=` abre una al llegar (búsqueda global)
+// (AGENTS.md §2.10).
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
 import { MotionConfig, motion } from "motion/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Folder } from "@/components/ui/folder";
 import type { DocPhaseView } from "../types";
@@ -18,7 +20,10 @@ type Props = {
 };
 
 export function DocPhaseBrowser({ projectId, phases, canUpload }: Props) {
-  const [selected, setSelected] = useState(phases[0]?.id);
+  const linked = useSearchParams().get("fase");
+  const [selected, setSelected] = useState(
+    phases.find((p) => p.id === linked)?.id ?? phases[0]?.id,
+  );
   return (
     // REGLA: con reduced motion las carpetas cambian de estado sin moverse (DESIGN.md).
     <MotionConfig reducedMotion="user">

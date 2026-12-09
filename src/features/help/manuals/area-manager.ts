@@ -39,6 +39,14 @@ export const AREA_MANAGER_MANUAL: Manual = {
       link: { href: "/admin/plantillas-ticket", label: "Ver las plantillas" },
     },
     {
+      heading: "Lecciones aprendidas del ticket",
+      steps: [
+        "En la pestaña Documentación del ticket enlazas los proyectos de documentación de su cliente.",
+        "Con el ticket resuelto o cerrado, «Escribir lección aprendida» la guarda en una fase de un proyecto enlazado; la lección recuerda el ticket y el proyecto la muestra con «Desde el ticket #N».",
+        "La ve todo el personal de DIMA: no escribas costos, márgenes ni contraseñas. Las encuentras después con Ctrl+K por su título.",
+      ],
+    },
+    {
       heading: "Bolsas de horas",
       steps: [
         "Bolsas de horas lista primero las que están en riesgo (más del 80% consumido o por vencer).",

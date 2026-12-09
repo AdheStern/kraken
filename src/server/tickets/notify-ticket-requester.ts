@@ -34,10 +34,13 @@ export async function notifyTicketRequester(
     select: {
       number: true,
       requesterId: true,
+      customerId: true,
       ticket: { select: { number: true, title: true } },
     },
   });
   if (!request?.ticket || request.requesterId === actorId) return;
+  // POR QUÉ: a una cuenta del portal la resolución le llega con el pedido de conformidad (notifyCustomerResolved).
+  if (to === "RESUELTO" && request.customerId) return;
   await notify(tx, {
     event: "SOLICITUD_ESTADO",
     userIds: [request.requesterId],

@@ -1,6 +1,7 @@
 // src/features/tickets/components/customer-conformity-card.tsx
-// En el portal, con el ticket resuelto: «¿Quedaste conforme?». Conforme con 1 a 5 estrellas; si no, el motivo,
-// que vuelve a abrir el trabajo (§2.11, decisión 2026-11-05).
+// En el portal, con el ticket resuelto o recién cerrado: «¿Quedaste conforme?». Conforme con 1 a 5 estrellas; si
+// no, el motivo, que vuelve a abrir el trabajo o, si DIMA ya lo cerró, le avisa (§2.11, decisiones 2026-11-05 y
+// 2026-12-09).
 "use client";
 
 import { LoaderCircle, Star } from "lucide-react";
@@ -12,10 +13,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { answerTicketConformity } from "../actions/answer-ticket-conformity";
 import type { ConformityInput } from "../schemas/conformity-schema";
+import { formatCivilDate } from "./ticket-dates";
 
 const STARS = [1, 2, 3, 4, 5];
 
-export function CustomerConformityCard({ ticketId }: { ticketId: string }) {
+type Props = { ticketId: string; deadline: string | null; isClosed: boolean };
+
+export function CustomerConformityCard({
+  ticketId,
+  deadline,
+  isClosed,
+}: Props) {
   const router = useRouter();
   const [rating, setRating] = useState(0);
   const [isUnhappy, setIsUnhappy] = useState(false);
@@ -42,8 +50,13 @@ export function CustomerConformityCard({ ticketId }: { ticketId: string }) {
           ¿Quedaste conforme con la solución?
         </h2>
         <p className="text-sm text-muted-foreground">
-          Tu respuesta llega al encargado. Si algo falta, cuéntanos y seguimos
-          trabajando.
+          {isClosed
+            ? "DIMA ya cerró este ticket. Tu calificación llega al equipo; si algo quedó pendiente, lo revisará."
+            : "Tu respuesta llega al encargado. Si algo falta, cuéntanos y seguimos trabajando."}
+          {deadline &&
+            (isClosed
+              ? ` Puedes calificarlo hasta el ${formatCivilDate(deadline)}.`
+              : ` Responde antes del ${formatCivilDate(deadline)}; después, DIMA podrá cerrarlo.`)}
         </p>
       </div>
       {!isUnhappy ? (
@@ -106,7 +119,7 @@ export function CustomerConformityCard({ ticketId }: { ticketId: string }) {
               {isPending && (
                 <LoaderCircle className="animate-spin" aria-hidden="true" />
               )}
-              Enviar y reabrir
+              {isClosed ? "Enviar a DIMA" : "Enviar y reabrir"}
             </Button>
             <Button variant="ghost" onClick={() => setIsUnhappy(false)}>
               Volver

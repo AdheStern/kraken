@@ -10,3 +10,8 @@ const dateTime = new Intl.DateTimeFormat("es-BO", {
 export function formatDateTime(iso: string | null): string {
   return iso ? dateTime.format(new Date(iso)) : "—";
 }
+
+// Fecha civil "yyyy-MM-dd" (ya en La Paz) como dd/mm/aaaa.
+export function formatCivilDate(civilDate: string): string {
+  return civilDate.split("-").reverse().join("/");
+}

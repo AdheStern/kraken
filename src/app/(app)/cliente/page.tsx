@@ -1,6 +1,6 @@
 // src/app/(app)/cliente/page.tsx
-// Inicio del portal de clientes: tickets abiertos, cerrados en el mes, horas descontadas y los más recientes
-// (AGENTS.md §2.11). Solo para la cuenta de una empresa cliente.
+// Inicio del portal de clientes: los tickets que esperan su conformidad, abiertos, cerrados en el mes, horas
+// descontadas y los más recientes (AGENTS.md §2.11). Solo para la cuenta de una empresa cliente.
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,6 +38,7 @@ async function Home() {
     })),
     systemClock.now(),
   );
+  const awaiting = tickets.filter((t) => t.awaitsAnswer);
   const cards: [string, string][] = [
     ["Tickets abiertos", String(summary.openCount)],
     ["Cerrados este mes", String(summary.closedThisMonth)],
@@ -54,6 +55,18 @@ async function Home() {
         </h1>
         <PageTour id="cliente" />
       </div>
+      {awaiting.length > 0 && (
+        <section aria-labelledby="esperan-respuesta" className="grid gap-2">
+          <h2 id="esperan-respuesta" className="text-sm font-medium">
+            Esperan tu respuesta
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            DIMA resolvió estos tickets. Entra a cada uno y cuéntanos si
+            quedaste conforme.
+          </p>
+          <CustomerTicketList tickets={awaiting} />
+        </section>
+      )}
       <dl className="grid gap-3 sm:grid-cols-3">
         {cards.map(([label, value]) => (
           <div key={label} className="kr-surface rounded-xl p-4">

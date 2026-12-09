@@ -61,7 +61,11 @@ export function CustomerTicketView({
         </p>
       </header>
       {ticket.conformity.canAnswer && (
-        <CustomerConformityCard ticketId={ticket.id} />
+        <CustomerConformityCard
+          ticketId={ticket.id}
+          deadline={ticket.conformity.deadline}
+          isClosed={ticket.conformity.isClosed}
+        />
       )}
       <dl className="kr-surface grid gap-x-6 gap-y-3 rounded-xl p-5 sm:grid-cols-3">
         {facts.map(([label, value]) => (

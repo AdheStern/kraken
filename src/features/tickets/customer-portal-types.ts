@@ -18,6 +18,8 @@ export type CustomerTicketRow = {
   closedAt: string | null;
   // Horas descontadas de sus bolsas, en minutos; 0 mientras no se cierra.
   chargedMinutes: number;
+  // Espera su conformidad: resuelto sin respuesta o cerrado dentro del plazo (§2.11, decisión 2026-12-09).
+  awaitsAnswer: boolean;
 };
 
 export type CustomerTicketDetail = CustomerTicketRow & {
@@ -39,9 +41,12 @@ export type CustomerTicketDetail = CustomerTicketRow & {
   // Comenta y adjunta si su empresa lo permite y hay dónde guardar archivos (§2.11, ADR-16).
   canComment: boolean;
   filesEnabled: boolean;
-  // Respuesta a la última resolución; canAnswer si está resuelto y aún no respondió (§2.11).
+  // Respuesta a la última resolución; canAnswer si su ventana sigue abierta y aún no respondió (§2.11).
+  // deadline: último día "yyyy-MM-dd" del plazo; isClosed: DIMA ya lo cerró y un «no conforme» no lo reabre.
   conformity: {
     canAnswer: boolean;
+    deadline: string | null;
+    isClosed: boolean;
     answer: { isSatisfied: boolean; rating: number | null } | null;
   };
 };

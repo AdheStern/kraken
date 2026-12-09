@@ -3,8 +3,10 @@
 // (AGENTS.md §2.11). Fuera de su empresa devuelve null.
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeCustomerTicketQuery } from "@/server/authz/scope-customer-ticket-query";
+import { systemClock } from "@/server/clock";
 import { prisma } from "@/server/db";
 import { selectFileStore } from "@/server/files/select-file-store";
+import { loadConformityWindow } from "@/server/tickets/load-conformity-window";
 import type { CustomerTicketDetail } from "../customer-portal-types";
 import {
   CUSTOMER_TICKET_SELECT,
@@ -21,6 +23,8 @@ export async function getCustomerTicket(
       ...CUSTOMER_TICKET_SELECT,
       description: true,
       resolvedAt: true,
+      cityId: true,
+      conformity: true,
       slaMeasurements: { select: { kind: true, status: true } },
       // REGLA: el cliente nunca ve los comentarios internos (§2.11).
       comments: {
@@ -48,6 +52,8 @@ export async function getCustomerTicket(
     },
   });
   if (!ticket) return null;
+  const window = await loadConformityWindow(prisma, ticket, systemClock.now());
+  const answer = ticket.statusEvents[0]?.conformity ?? null;
   return {
     ...toCustomerTicketRow(ticket),
     description: ticket.description,
@@ -69,11 +75,10 @@ export async function getCustomerTicket(
       !["CERRADO", "CANCELADO"].includes(ticket.status),
     filesEnabled: selectFileStore() !== null,
     conformity: {
-      canAnswer:
-        ticket.status === "RESUELTO" &&
-        ticket.statusEvents.length > 0 &&
-        !ticket.statusEvents[0].conformity,
-      answer: ticket.statusEvents[0]?.conformity ?? null,
+      canAnswer: window.canAnswer && ticket.statusEvents.length > 0 && !answer,
+      deadline: window.deadline,
+      isClosed: ticket.status === "CERRADO",
+      answer,
     },
   };
 }

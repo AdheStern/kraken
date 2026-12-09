@@ -43,6 +43,11 @@ export function CustomerTicketList({
             <span className="w-28 text-xs text-muted-foreground">
               {STATUS_LABELS[t.status]}
             </span>
+            {t.awaitsAnswer && (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                Espera tu respuesta
+              </span>
+            )}
             <span className="w-full text-xs text-muted-foreground sm:w-auto">
               {t.ownerName ?? "Sin encargado"} · {formatDateTime(t.createdAt)}
               {t.closedAt &&

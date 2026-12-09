@@ -12,7 +12,7 @@ import {
 
 export async function answerTicketConformity(
   input: ConformityInput,
-): Promise<ActionResult<{ status: "RESUELTO" | "EN_PROGRESO" }>> {
+): Promise<ActionResult<{ status: "RESUELTO" | "EN_PROGRESO" | "CERRADO" }>> {
   const parsed = conformitySchema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);

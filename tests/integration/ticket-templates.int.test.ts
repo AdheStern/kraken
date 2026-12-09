@@ -1,14 +1,15 @@
 // tests/integration/ticket-templates.int.test.ts
 // Plantillas de ticket en Administración (AGENTS.md §2.6, §2.9; decisión 2026-12-09): el coordinador gestiona las
 // de su área y no las de otra, el nombre es único por área, la lista de subtareas se reemplaza en orden y todo se
-// audita.
+// audita. Al crear un ticket con una plantilla nacen sus subtareas sin asignar y en orden.
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
+import { createTicket } from "@/features/tickets/actions/create-ticket";
 import { setTicketTemplateActive } from "@/features/tickets/actions/set-ticket-template-active";
 import { upsertTicketTemplate } from "@/features/tickets/actions/upsert-ticket-template";
 import type { TicketTemplateInput } from "@/features/tickets/schemas/ticket-template-schemas";
 import type { SessionUser } from "@/server/authz/roles";
-import { createTestPrisma, createUserWithRoles } from "./test-db";
+import { createCity, createTestPrisma, createUserWithRoles } from "./test-db";
 
 vi.mock("@/server/db", async () => {
   const { createTestPrisma: create } = await import("./test-db");
@@ -117,5 +118,82 @@ describe("upsertTicketTemplate y setTicketTemplateActive", () => {
       ok: false,
       error: { code: "FORBIDDEN" },
     });
+  });
+});
+
+describe("createTicket con plantilla", () => {
+  async function setup() {
+    const net = await createArea("Redes");
+    const soft = await createArea("Software");
+    sessionUser = await createUserWithRoles(db, "Coordinador", [
+      { code: "COORDINADOR_SOPORTE", areaId: net.id },
+      { code: "COORDINADOR_SOPORTE", areaId: soft.id },
+    ]);
+    const created = await upsertTicketTemplate(
+      draft(net.id, {
+        subtasks: [
+          { title: "Relevamiento" },
+          { title: "Configuración" },
+          { title: "Pruebas" },
+        ],
+      }),
+    );
+    if (!created.ok) throw new Error(created.error.message);
+    const city = await createCity(db);
+    const customer = await db.customer.create({
+      data: { name: `Cliente ${code()}` },
+    });
+    const ticket = (areaIds: string[], templateId: string) =>
+      createTicket({
+        kind: "SOPORTE",
+        customerId: customer.id,
+        cityId: city.id,
+        areaIds,
+        projectId: null,
+        bagId: null,
+        priority: "ALTA",
+        slaModality: "H8X5",
+        title: "Firewall del cliente",
+        description: "Instalar el firewall.",
+        ownerId: null,
+        requestId: null,
+        templateId,
+      });
+    return { net, soft, templateId: created.data.id, ticket };
+  }
+
+  it("crea las subtareas sin asignar y en el orden de la plantilla", async () => {
+    const { net, templateId, ticket } = await setup();
+    const result = await ticket([net.id], templateId);
+    if (!result.ok) throw new Error(result.error.message);
+    const subtasks = await db.subtask.findMany({
+      where: { ticketId: result.data.ticketId },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(subtasks.map((s) => s.title)).toEqual([
+      "Relevamiento",
+      "Configuración",
+      "Pruebas",
+    ]);
+    expect(subtasks.every((s) => s.assigneeId === null)).toBe(true);
+    expect(subtasks.every((s) => s.status === "PENDIENTE")).toBe(true);
+  });
+
+  it("rechaza una plantilla de otra área o dada de baja sin crear nada", async () => {
+    const { net, soft, templateId, ticket } = await setup();
+    expect(await ticket([soft.id], templateId)).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION" },
+    });
+    await setTicketTemplateActive({ id: templateId, isActive: false });
+    expect(await ticket([net.id], templateId)).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION" },
+    });
+    expect(
+      await db.ticket.count({
+        where: { areas: { some: { areaId: { in: [net.id, soft.id] } } } },
+      }),
+    ).toBe(0);
   });
 });

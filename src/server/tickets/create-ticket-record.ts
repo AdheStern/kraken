@@ -1,6 +1,7 @@
 // src/server/tickets/create-ticket-record.ts
 // Alta de un ticket con sus áreas, su primer evento de estado y, si se elige, su primera bolsa (de la que toma la
-// modalidad del SLA); con encargado nace ASIGNADO y, si viene de una solicitud, la deja atendida (AGENTS.md §2.6, §2.7).
+// modalidad del SLA) y las subtareas de su plantilla; con encargado nace ASIGNADO y, si viene de una solicitud, la deja
+// atendida (AGENTS.md §2.6, §2.7).
 import { bagIneligibility } from "@/domain/tickets/bag-eligibility";
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import type { SessionUser } from "@/server/authz/roles";
@@ -11,6 +12,10 @@ import { applyStatusChange } from "./apply-status-change";
 import { isTicketEngineer } from "./load-ticket-access";
 import { notifyOwnerAssigned } from "./notify-owner-assigned";
 import { prepareRequestLink } from "./prepare-request-link";
+import {
+  createTemplateSubtasks,
+  loadTemplateSubtasks,
+} from "./ticket-template-subtasks";
 
 type Modality = "H8X5" | "H24X7";
 
@@ -27,6 +32,7 @@ export type NewTicket = {
   description: string;
   ownerId: string | null;
   requestId?: string | null;
+  templateId?: string | null;
 };
 
 export async function createTicketRecord(
@@ -44,6 +50,8 @@ export async function createTicketRecord(
   if (issue) return actionError("VALIDATION", issue);
   const bag = await loadInitialBag(tx, user, input);
   if (typeof bag === "string") return actionError("VALIDATION", bag);
+  const template = await loadTemplateSubtasks(tx, user, input);
+  if (typeof template === "string") return actionError("VALIDATION", template);
   const link = input.requestId
     ? await prepareRequestLink(tx, user, input.requestId, input, now)
     : null;
@@ -74,6 +82,7 @@ export async function createTicketRecord(
     actorId: user.id,
     now,
   });
+  await createTemplateSubtasks(tx, user, ticket.id, template.titles, now);
   if (input.ownerId)
     await assignInitialOwner(tx, user, ticket, input.ownerId, input.title, now);
   if (link) await link.data(ticket);

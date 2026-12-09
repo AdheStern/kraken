@@ -1,6 +1,7 @@
 // src/features/tickets/components/new-ticket-dialog.tsx
 // Diálogo para crear un ticket; al crearlo abre su detalle y el siguiente alta empieza en blanco. Desde una solicitud
-// abre prellenado con ella. Los adjuntos elegidos se suben al crearlo (AGENTS.md §2.6, §5, ADR-16).
+// abre prellenado con ella. Una plantilla lo prellena y crea sus subtareas. Los adjuntos elegidos se suben al crearlo
+// (AGENTS.md §2.6, §5, ADR-16).
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,6 +29,7 @@ import {
 } from "../schemas/ticket-schemas";
 import { NewTicketFields } from "./new-ticket-fields";
 import { hasOversizedFiles, NewTicketFiles } from "./new-ticket-files";
+import { NewTicketTemplateField } from "./new-ticket-template-field";
 import { uploadEach } from "./upload-each";
 
 const DEFAULTS: CreateTicketInput = {
@@ -43,6 +45,7 @@ const DEFAULTS: CreateTicketInput = {
   description: "",
   ownerId: null,
   requestId: null,
+  templateId: null,
 };
 
 type Props = {
@@ -126,6 +129,9 @@ export function NewTicketDialog({
           onSubmit={form.handleSubmit(onSubmit)}
           className="grid max-h-[65dvh] gap-4 overflow-x-hidden overflow-y-auto px-0.5 sm:grid-cols-2"
         >
+          {options.templates.length > 0 && (
+            <NewTicketTemplateField form={form} templates={options.templates} />
+          )}
           <NewTicketFields form={form} options={options} />
           {options.filesEnabled && (
             <NewTicketFiles files={files} onChange={setFiles} />

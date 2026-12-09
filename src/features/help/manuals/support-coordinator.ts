@@ -18,6 +18,15 @@ export const SUPPORT_COORDINATOR_MANUAL: Manual = {
       link: { href: "/tickets", label: "Ir a Tickets" },
     },
     {
+      heading: "Plantillas de ticket",
+      steps: [
+        "Para los trabajos que se repiten, Administración → Plantillas de ticket guarda una por área: nombre, título y prioridad sugeridos, una descripción guía y sus subtareas en orden.",
+        "Al crear un ticket, elige la plantilla: suma su área, fija la prioridad, llena el título y la descripción si están vacíos y crea sus subtareas sin asignar.",
+        "Editar o dar de baja una plantilla no cambia los tickets ya creados.",
+      ],
+      link: { href: "/admin/plantillas-ticket", label: "Ver las plantillas" },
+    },
+    {
       heading: "Solicitudes de tu área",
       steps: [
         "Cuando alguien pide un ticket a tu área te llega un aviso y Tickets muestra cuántas solicitudes esperan.",

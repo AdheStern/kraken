@@ -26,6 +26,8 @@ export const createTicketSchema = z.object({
   ownerId: userId.nullable(),
   // POR QUÉ: el ticket que nace de una solicitud la deja atendida en la misma transacción (§2.6).
   requestId: z.uuid().nullable(),
+  // POR QUÉ: la plantilla crea sus subtareas sin asignar en la misma transacción del alta (§2.6).
+  templateId: z.uuid().nullish(),
 });
 
 export const assignOwnerSchema = z.object({

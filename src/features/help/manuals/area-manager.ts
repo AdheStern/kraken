@@ -30,6 +30,15 @@ export const AREA_MANAGER_MANUAL: Manual = {
       link: { href: "/tickets", label: "Ir a Tickets" },
     },
     {
+      heading: "Plantillas de ticket",
+      steps: [
+        "Para los trabajos que se repiten, Administración → Plantillas de ticket guarda una por área: nombre, título y prioridad sugeridos, una descripción guía y sus subtareas en orden.",
+        "Al crear un ticket, elige la plantilla: suma su área, fija la prioridad, llena el título y la descripción si están vacíos y crea sus subtareas sin asignar.",
+        "Editar o dar de baja una plantilla no cambia los tickets ya creados.",
+      ],
+      link: { href: "/admin/plantillas-ticket", label: "Ver las plantillas" },
+    },
+    {
       heading: "Bolsas de horas",
       steps: [
         "Bolsas de horas lista primero las que están en riesgo (más del 80% consumido o por vencer).",

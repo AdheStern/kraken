@@ -16,6 +16,7 @@ const options: TicketFormOptions = {
   projects: [],
   engineers: [{ id: "u1", label: "Elena Ingeniera", areaIds: ["a1"] }],
   bags: [],
+  templates: [],
   filesEnabled: false,
 };
 

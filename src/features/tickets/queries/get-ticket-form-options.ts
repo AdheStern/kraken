@@ -1,6 +1,6 @@
 // src/features/tickets/queries/get-ticket-form-options.ts
 // Catálogos del alta de ticket: clientes, ciudades, las áreas que el usuario gestiona, proyectos activos,
-// ingenieros con sus áreas, bolsas activas y si hay dónde guardar adjuntos (AGENTS.md §2.6, §2.9, ADR-16).
+// ingenieros con sus áreas, bolsas activas, plantillas y si hay dónde guardar adjuntos (AGENTS.md §2.6, §2.9, ADR-16).
 
 import { toBagName } from "@/domain/hours/bag-name";
 import { toCvVersionLabel } from "@/domain/sales-control/cv-code";
@@ -14,6 +14,10 @@ import { ticketAreasManagedBy } from "@/server/authz/ticket-permissions";
 import { prisma } from "@/server/db";
 import { selectFileStore } from "@/server/files/select-file-store";
 import { MODALITY_LABELS } from "../ticket-labels";
+import {
+  listTemplateChoices,
+  type TemplateChoice,
+} from "./list-template-choices";
 
 export type TicketOption = {
   id: string;
@@ -31,6 +35,7 @@ export type TicketFormOptions = {
   engineers: (TicketOption & { areaIds: string[] | null })[];
   // POR QUÉ: el formulario filtra por cliente, áreas y proyecto con la misma regla del servidor (bagIneligibility).
   bags: (TicketOption & EligibleBag & { modality: BagModality })[];
+  templates: TemplateChoice[];
   filesEnabled: boolean;
 };
 
@@ -39,7 +44,7 @@ export async function getTicketFormOptions(
 ): Promise<TicketFormOptions> {
   const managed = ticketAreasManagedBy(user);
   const active = { isActive: true };
-  const [customers, cities, areas, projects, engineers, bags] =
+  const [customers, cities, areas, projects, engineers, bags, templates] =
     await Promise.all([
       prisma.customer.findMany({ where: active, orderBy: { name: "asc" } }),
       prisma.city.findMany({ where: active, orderBy: { code: "asc" } }),
@@ -60,6 +65,7 @@ export async function getTicketFormOptions(
         },
       }),
       listActiveBags(user),
+      listTemplateChoices(user),
     ]);
   return {
     customers: customers.map((c) => ({
@@ -76,6 +82,7 @@ export async function getTicketFormOptions(
     })),
     engineers: groupEngineers(engineers),
     bags,
+    templates,
     filesEnabled: selectFileStore() !== null,
   };
 }

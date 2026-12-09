@@ -9,6 +9,7 @@ import { DashboardHeader } from "@/features/dashboards/components/dashboard-head
 import { HoursUsagePanel } from "@/features/dashboards/components/hours-usage-panel";
 import { OperationsKpis } from "@/features/dashboards/components/operations-kpis";
 import { OperationsPanels } from "@/features/dashboards/components/operations-panels";
+import { SlaByCustomerPanel } from "@/features/dashboards/components/sla-by-customer-panel";
 import { TermContractsOpsPanel } from "@/features/dashboards/components/term-contracts-ops-panel";
 import { UtilizationTable } from "@/features/dashboards/components/utilization-table";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
@@ -47,6 +48,7 @@ async function OperationsBoard({
       />
       <OperationsKpis board={board} />
       <OperationsPanels board={board} />
+      <SlaByCustomerPanel rows={board.slaByCustomer} />
       <TermContractsOpsPanel board={board} />
       <HoursUsagePanel usage={board.hoursUsage} />
       <UtilizationTable rows={board.utilization} />

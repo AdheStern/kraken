@@ -120,6 +120,16 @@ describe("tablero operativo", () => {
       firstResponse: { met: 0, missed: 1, pct: 0 },
       resolution: { met: 1, missed: 0, pct: 100 },
     });
+    // REGLA: el mismo SLA, desglosado por cliente (§2.7).
+    expect(board.slaByCustomer).toEqual([
+      {
+        customerId: f.customer.id,
+        customerName: f.customer.name,
+        firstResponse: { met: 0, missed: 1, pct: 0 },
+        resolution: { met: 1, missed: 0, pct: 100 },
+        missed: 1,
+      },
+    ]);
     expect(board.medianResolutionMinutes).toBe(1680);
     expect([board.lateEntriesPct, board.outsideHoursPct]).toEqual([33.3, 69]);
     expect(board.hours.consumedRealMinutes).toBe(145);

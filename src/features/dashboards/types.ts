@@ -5,6 +5,7 @@
 import type { EngineerPerformance as EngineerPerformanceView } from "@/domain/dashboards/engineer-performance";
 import type { UsageRow } from "@/domain/dashboards/hours-usage";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
+import type { SlaCustomerRow } from "@/domain/dashboards/sla-by-customer";
 import type { TermBagsSummary } from "@/domain/dashboards/term-bags";
 import type { BagSummary } from "@/features/hours/types";
 
@@ -133,6 +134,8 @@ export type OperationsDashboard = {
   // Contratos por vigencia activos hoy, con los de más uso primero (§2.4).
   termContracts: { summary: TermBagsSummary; top: BagSummary[] };
   sla: { firstResponse: SlaView; resolution: SlaView };
+  // Cumplimiento por cliente de los resueltos en el periodo, los de más incumplimientos primero (§2.7).
+  slaByCustomer: SlaCustomerRow[];
   openTickets: { status: string; count: number }[];
   medianResolutionMinutes: number | null;
   lateEntriesPct: number | null;

@@ -7,6 +7,7 @@ import type {
   OperationsDashboard,
   SalesDashboard,
 } from "../types";
+import { slaCustomerSheet } from "./sla-customer-sheet";
 import { usageSheet } from "./usage-sheet";
 
 // POR QUÉ: el monto llega como texto exacto; Excel guarda números y el formato de celda muestra 2 decimales.
@@ -157,6 +158,7 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
       })),
     },
     usageSheet(board.hoursUsage),
+    slaCustomerSheet(board.slaByCustomer),
   ];
 }
 

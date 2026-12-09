@@ -1,8 +1,10 @@
 // src/features/dashboards/queries/load-ticket-kpis.ts
 // Indicadores de tickets del periodo: SLA de los resueltos, abiertos por estado, mediana de resolución,
-// registros tardíos, tiempo fuera de horario y satisfacción del cliente (AGENTS.md §2.6, §2.7, §2.11 y §6).
+// registros tardíos, tiempo fuera de horario, satisfacción del cliente y SLA por cliente (AGENTS.md §2.6, §2.7, §2.11
+// y §6).
 // Alcance de scopeTicketQuery.
 import { toBusinessDate } from "@/domain/calendar/business-date";
+import { slaByCustomer } from "@/domain/dashboards/sla-by-customer";
 import {
   customerSatisfaction,
   lateEntriesPct,
@@ -19,6 +21,7 @@ import { type OpsFilters, ticketFilter } from "./load-hours-flow";
 type TicketKpis = Pick<
   OperationsDashboard,
   | "sla"
+  | "slaByCustomer"
   | "openTickets"
   | "medianResolutionMinutes"
   | "lateEntriesPct"
@@ -44,7 +47,13 @@ export async function loadTicketKpis(
     await Promise.all([
       prisma.slaMeasurement.findMany({
         where: { ticket: { AND: [tickets, { resolvedAt: inPeriod }] } },
-        select: { kind: true, status: true },
+        select: {
+          kind: true,
+          status: true,
+          ticket: {
+            select: { customer: { select: { id: true, name: true } } },
+          },
+        },
       }),
       prisma.ticket.groupBy({
         by: ["status"],
@@ -84,6 +93,14 @@ export async function loadTicketKpis(
       firstResponse: of("PRIMERA_RESPUESTA"),
       resolution: of("RESOLUCION"),
     },
+    slaByCustomer: slaByCustomer(
+      measurements.map((m) => ({
+        customerId: m.ticket.customer.id,
+        customerName: m.ticket.customer.name,
+        kind: m.kind,
+        status: m.status,
+      })),
+    ),
     openTickets: OPEN.map((status) => ({
       status,
       count: open.find((g) => g.status === status)?._count._all ?? 0,

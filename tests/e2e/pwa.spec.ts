@@ -64,6 +64,15 @@ test.describe("con sesión", () => {
     await context.grantPermissions(["notifications"]);
     await page.goto("/inicio");
     await page.evaluate(() => navigator.serviceWorker.ready);
+    const support = await page.evaluate(() => ({
+      push: "PushManager" in window && "Notification" in window,
+      permission: "Notification" in window ? Notification.permission : "none",
+    }));
+    // LIMITACIÓN: el Chromium sin interfaz de algunos runners no trae Web Push; ahí no hay nada que ofrecer.
+    test.skip(
+      !support.push,
+      `sin Web Push en este navegador (${support.permission})`,
+    );
     // POR QUÉ: el estado del push se lee al abrir el menú; con el SW ya registrado aparece la opción.
     await page.reload();
     await page.getByRole("button", { name: /^Avisos/ }).click();

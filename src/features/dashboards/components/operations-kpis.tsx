@@ -4,6 +4,7 @@
 import { formatMinutes } from "@/lib/format-minutes";
 import type { OperationsDashboard } from "../types";
 import { KpiTile } from "./kpi-tile";
+import { satisfactionHint } from "./satisfaction-hint";
 
 const pct = (value: number | null) =>
   value === null ? "—" : `${value.toLocaleString("en-US")}%`;
@@ -33,11 +34,7 @@ export function OperationsKpis({ board }: { board: OperationsDashboard }) {
       <KpiTile
         label="Satisfacción del cliente"
         value={pct(board.satisfaction.satisfiedPct)}
-        hint={
-          board.satisfaction.answers === 0
-            ? "Sin respuestas de conformidad en el periodo"
-            : `${board.satisfaction.answers} respuestas · nota media ${board.satisfaction.averageRating ?? "—"} de 5`
-        }
+        hint={satisfactionHint(board.satisfaction)}
       />
       <KpiTile
         label="Bolsas en riesgo hoy"

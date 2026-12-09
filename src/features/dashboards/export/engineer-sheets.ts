@@ -87,6 +87,10 @@ export function engineerDetailSheets(detail: EngineerDetail): SheetSpec[] {
           value: p.satisfaction.satisfiedPct,
         },
         { label: "Nota media (1 a 5)", value: p.satisfaction.averageRating },
+        {
+          label: "Resoluciones sin respuesta del cliente",
+          value: p.satisfaction.unanswered,
+        },
       ],
     },
     {

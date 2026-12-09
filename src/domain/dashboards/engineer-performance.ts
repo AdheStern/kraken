@@ -34,6 +34,8 @@ export type EngineerTicket = {
   slaOutcomes: SlaOutcome[];
   // Respuestas de conformidad del cliente a sus resoluciones (§2.11).
   conformities: { isSatisfied: boolean; rating: number | null; at: Date }[];
+  // Ciclo de conformidad de la resolución actual; SIN_RESPUESTA = el cliente no respondió en el plazo.
+  conformity: string | null;
 };
 
 export type EngineerPerformance = {
@@ -97,6 +99,12 @@ export function summarizeEngineer(input: {
     // REGLA: la conformidad se atribuye al encargado, en el periodo en que el cliente respondió (decisión 2026-11-05).
     satisfaction: customerSatisfaction(
       owned.flatMap((t) => t.conformities.filter((c) => within(c.at, window))),
+      owned.filter(
+        (t) =>
+          t.conformity === "SIN_RESPUESTA" &&
+          t.resolvedAt !== null &&
+          within(t.resolvedAt, window),
+      ).length,
     ),
     medianResolutionMinutes: medianResolutionMinutes(resolved),
     entries: entryQuality(clipped),

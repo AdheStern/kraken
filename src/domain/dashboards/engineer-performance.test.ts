@@ -46,6 +46,7 @@ const ticket = (over: Partial<EngineerTicket>): EngineerTicket => ({
   chargedMinutes: 0,
   slaOutcomes: [],
   conformities: [],
+  conformity: null,
   ...over,
 });
 
@@ -154,11 +155,18 @@ describe("satisfacción del cliente por ingeniero", () => {
           isOwner: false,
           conformities: [answer("2026-10-11T10:00", false, null)],
         }),
+        ticket({
+          id: "t3",
+          resolvedAt: lp("2026-10-12T10:00"),
+          conformity: "SIN_RESPUESTA",
+        }),
       ],
       subtasksCompleted: 0,
     });
     expect(result.satisfaction).toEqual({
       answers: 1,
+      unanswered: 1,
+      responseRatePct: 50,
       satisfiedPct: 100,
       averageRating: 5,
     });

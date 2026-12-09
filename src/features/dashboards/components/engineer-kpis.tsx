@@ -4,6 +4,7 @@
 import { formatMinutes } from "@/lib/format-minutes";
 import type { EngineerDetail } from "../types";
 import { KpiTile } from "./kpi-tile";
+import { satisfactionHint } from "./satisfaction-hint";
 
 const pct = (value: number | null) => (value === null ? "—" : `${value}%`);
 
@@ -57,10 +58,7 @@ export function EngineerKpis({
     {
       label: "Satisfacción del cliente",
       value: pct(p.satisfaction.satisfiedPct),
-      hint:
-        p.satisfaction.answers === 0
-          ? "Sin respuestas de conformidad en el periodo"
-          : `${p.satisfaction.answers} respuestas · nota media ${p.satisfaction.averageRating ?? "—"} de 5 (tickets a su cargo)`,
+      hint: `${satisfactionHint(p.satisfaction)} (tickets a su cargo)`,
     },
     {
       label: "Registros",

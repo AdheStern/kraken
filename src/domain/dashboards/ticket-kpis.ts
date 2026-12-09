@@ -57,15 +57,19 @@ export function outsideHoursShare(
 }
 
 // Satisfacción del cliente con las resoluciones del periodo (§2.11, decisión 2026-11-05): % conforme sobre las
-// respuestas y promedio de las notas de los conformes, con un decimal.
+// respuestas y promedio de las notas de los conformes, con un decimal. Las resoluciones sin respuesta en el plazo
+// no cuentan como conformes: solo bajan la tasa de respuesta (decisión 2026-12-09).
 export function customerSatisfaction(
   answers: readonly { isSatisfied: boolean; rating: number | null }[],
+  unanswered = 0,
 ) {
   const ratings = answers.flatMap((a) =>
     a.isSatisfied && a.rating !== null ? [a.rating] : [],
   );
   return {
     answers: answers.length,
+    unanswered,
+    responseRatePct: sharePct(answers.length, answers.length + unanswered),
     satisfiedPct: sharePct(
       answers.filter((a) => a.isSatisfied).length,
       answers.length,

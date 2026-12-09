@@ -155,14 +155,33 @@ describe("satisfacción del cliente", () => {
         { isSatisfied: true, rating: 4 },
         { isSatisfied: false, rating: null },
       ]),
-    ).toEqual({ answers: 3, satisfiedPct: 66.7, averageRating: 4.5 });
+    ).toEqual({
+      answers: 3,
+      unanswered: 0,
+      responseRatePct: 100,
+      satisfiedPct: 66.7,
+      averageRating: 4.5,
+    });
   });
 
   it("sin respuestas no hay porcentaje ni promedio", () => {
     expect(customerSatisfaction([])).toEqual({
       answers: 0,
+      unanswered: 0,
+      responseRatePct: null,
       satisfiedPct: null,
       averageRating: null,
+    });
+  });
+
+  it("lo que quedó sin respuesta en el plazo baja la tasa de respuesta, no el % conforme (decisión 2026-12-09)", () => {
+    expect(
+      customerSatisfaction([{ isSatisfied: true, rating: 5 }], 3),
+    ).toMatchObject({
+      answers: 1,
+      unanswered: 3,
+      responseRatePct: 25,
+      satisfiedPct: 100,
     });
   });
 });

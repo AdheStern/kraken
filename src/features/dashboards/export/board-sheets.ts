@@ -135,6 +135,10 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
           label: "Nota media (1 a 5)",
           value: board.satisfaction.averageRating,
         },
+        {
+          label: "Resoluciones sin respuesta del cliente",
+          value: board.satisfaction.unanswered,
+        },
       ],
     },
     {

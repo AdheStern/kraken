@@ -40,34 +40,41 @@ export async function loadTicketKpis(
 ): Promise<TicketKpis> {
   const inPeriod = { gte: filters.start, lt: filters.end };
   const tickets = ticketFilter(user, filters);
-  const [measurements, open, resolved, entries, answers] = await Promise.all([
-    prisma.slaMeasurement.findMany({
-      where: { ticket: { AND: [tickets, { resolvedAt: inPeriod }] } },
-      select: { kind: true, status: true },
-    }),
-    prisma.ticket.groupBy({
-      by: ["status"],
-      where: { AND: [tickets, { status: { in: [...OPEN] } }] },
-      _count: { _all: true },
-    }),
-    prisma.ticket.findMany({
-      where: { AND: [tickets, { resolvedAt: inPeriod }] },
-      select: { createdAt: true, resolvedAt: true },
-    }),
-    prisma.timeEntry.findMany({
-      where: { endedAt: { not: null }, startedAt: inPeriod, ticket: tickets },
-      select: {
-        startedAt: true,
-        endedAt: true,
-        isLate: true,
-        ticket: { select: { cityId: true } },
-      },
-    }),
-    prisma.ticketConformity.findMany({
-      where: { createdAt: inPeriod, ticket: tickets },
-      select: { isSatisfied: true, rating: true },
-    }),
-  ]);
+  const [measurements, open, resolved, entries, answers, unanswered] =
+    await Promise.all([
+      prisma.slaMeasurement.findMany({
+        where: { ticket: { AND: [tickets, { resolvedAt: inPeriod }] } },
+        select: { kind: true, status: true },
+      }),
+      prisma.ticket.groupBy({
+        by: ["status"],
+        where: { AND: [tickets, { status: { in: [...OPEN] } }] },
+        _count: { _all: true },
+      }),
+      prisma.ticket.findMany({
+        where: { AND: [tickets, { resolvedAt: inPeriod }] },
+        select: { createdAt: true, resolvedAt: true },
+      }),
+      prisma.timeEntry.findMany({
+        where: { endedAt: { not: null }, startedAt: inPeriod, ticket: tickets },
+        select: {
+          startedAt: true,
+          endedAt: true,
+          isLate: true,
+          ticket: { select: { cityId: true } },
+        },
+      }),
+      prisma.ticketConformity.findMany({
+        where: { createdAt: inPeriod, ticket: tickets },
+        select: { isSatisfied: true, rating: true },
+      }),
+      // REGLA: sin respuesta en el plazo, por la fecha de su resolución (§2.11, decisión 2026-12-09).
+      prisma.ticket.count({
+        where: {
+          AND: [tickets, { conformity: "SIN_RESPUESTA", resolvedAt: inPeriod }],
+        },
+      }),
+    ]);
   const of = (kind: "PRIMERA_RESPUESTA" | "RESOLUCION") =>
     slaCompliance(
       measurements.filter((m) => m.kind === kind).map((m) => m.status),
@@ -90,7 +97,7 @@ export async function loadTicketKpis(
     ),
     lateEntriesPct: lateEntriesPct(entries),
     outsideHoursPct: await outsidePct(entries, filters),
-    satisfaction: customerSatisfaction(answers),
+    satisfaction: customerSatisfaction(answers, unanswered),
   };
 }
 

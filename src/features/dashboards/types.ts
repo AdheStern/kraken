@@ -141,6 +141,8 @@ export type OperationsDashboard = {
   hoursUsage: HoursUsageView;
   satisfaction: {
     answers: number;
+    unanswered: number;
+    responseRatePct: number | null;
     satisfiedPct: number | null;
     averageRating: number | null;
   };

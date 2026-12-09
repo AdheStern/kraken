@@ -155,6 +155,7 @@ async function loadTickets(
       customer: { select: { name: true } },
       subtasks: { select: { assigneeId: true } },
       slaMeasurements: { select: { status: true } },
+      conformity: true,
       conformities: {
         select: { isSatisfied: true, rating: true, createdAt: true },
       },

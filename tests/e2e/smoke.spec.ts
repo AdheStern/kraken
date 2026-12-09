@@ -44,7 +44,7 @@ test("las páginas llevan las cabeceras de seguridad y no delatan el framework",
 test.describe("gerente general", () => {
   test.use({ storageState: storageFor("gg") });
 
-  test("recorre inicio, CV y bolsas, sin la administración", async ({
+  test("recorre inicio, CV y bolsas; de la administración, solo las plantillas", async ({
     page,
   }) => {
     await page.goto("/inicio");
@@ -55,9 +55,14 @@ test.describe("gerente general", () => {
       "Aprobaciones",
     ])
       await expect(nav.getByRole("link", { name: module })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Administración" })).toHaveCount(
-      0,
-    );
+    // REGLA: el GG entra a Administración solo por las plantillas de ticket (§2.6, §5).
+    await page.goto("/admin");
+    await expect(
+      page.getByRole("link", { name: /Plantillas de ticket/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Usuarios y roles/ }),
+    ).toHaveCount(0);
     await page.goto("/cv");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Control de Venta",

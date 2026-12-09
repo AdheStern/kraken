@@ -1,0 +1,37 @@
+// prisma/schema/tickets-templates.prisma
+// Plantillas de ticket (decisión 2026-12-09, AGENTS.md §2.6): prellenan el alta y crean sus subtareas en orden.
+// Las gestionan en Administración el coordinador y el gerente de su área, el GG y el administrador del sistema.
+
+model TicketTemplate {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  areaId      String         @map("area_id") @db.Uuid
+  name        String         @map("nombre")
+  title       String         @map("titulo")
+  description String?        @map("descripcion")
+  priority    TicketPriority @map("prioridad")
+  isActive    Boolean        @default(true) @map("activa")
+  createdById String         @map("creado_por_id")
+  createdAt   DateTime       @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  area      Area                    @relation(fields: [areaId], references: [id])
+  createdBy UserProfile             @relation(fields: [createdById], references: [userId])
+  subtasks  TicketTemplateSubtask[]
+
+  @@index([areaId])
+  @@map("plantilla")
+  @@schema("tickets")
+}
+
+model TicketTemplateSubtask {
+  id         String @id @default(uuid(7)) @db.Uuid
+  templateId String @map("plantilla_id") @db.Uuid
+  order      Int    @map("orden")
+  title      String @map("titulo")
+
+  template TicketTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, order])
+  @@map("plantilla_subtarea")
+  @@schema("tickets")
+}

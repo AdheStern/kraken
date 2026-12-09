@@ -51,6 +51,7 @@ model UserProfile {
   inboxItems              InboxItem[]
   notificationPreferences NotificationPreference[]
   pushSubscriptions       PushSubscription[]
+  ticketTemplates         TicketTemplate[]
   toursSeen               TourSeen[]
   ticketConformities      TicketConformity[]
   customerContacts        CustomerContactUser[]

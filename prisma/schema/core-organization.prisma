@@ -44,6 +44,7 @@ model Area {
   hourBags           HourBagArea[]
   projects           ProjectArea[]
   tickets            TicketArea[]
+  ticketTemplates    TicketTemplate[]
   adjustmentRequests AdjustmentRequest[]
   goals              Goal[]
   ticketRequests     TicketRequest[]

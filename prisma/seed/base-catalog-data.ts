@@ -134,6 +134,12 @@ export const PARAMETERS = [
       "% del SLA consumido en que se avisa al encargado y al coordinador",
   },
   {
+    key: "sla.escalar_pct",
+    value: 100,
+    description:
+      "% del SLA consumido sin cumplirlo en que se escala al gerente de las áreas del ticket [CONFIRMAR]",
+  },
+  {
     key: "tickets.conformidad_plazo_dias",
     value: 3,
     description:

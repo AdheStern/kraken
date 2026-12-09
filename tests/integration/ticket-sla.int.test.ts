@@ -1,6 +1,7 @@
 // tests/integration/ticket-sla.int.test.ts
 // SLA contra la base (AGENTS.md §2.7, §7 sla.evaluate): las mediciones siguen el historial, se pausan con la
-// espera del cliente, se cumplen al resolver y el aviso del 75 % sale una sola vez.
+// espera del cliente, se cumplen al resolver, el aviso del 75 % sale una sola vez y al incumplir se escala una sola
+// vez al gerente del área o, sin él, al GG.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Tx } from "@/server/db";
 import { evaluateSla } from "@/server/sla/evaluate-sla";
@@ -39,6 +40,10 @@ beforeAll(async () => {
 
 async function newTicket() {
   const f = await createCvFixture(db);
+  return { ...(await openTicket(f)), areaId: f.area.id };
+}
+
+async function openTicket(f: Awaited<ReturnType<typeof createCvFixture>>) {
   const coordinator = await createUserWithRoles(db, "Coordinadora", [
     { code: "COORDINADOR_SOPORTE", areaId: f.area.id },
   ]);
@@ -135,5 +140,38 @@ describe("SLA del ticket", () => {
       elapsedMinutes: 100,
       metAt: at(260),
     });
+  });
+
+  const escalations = (userId: string, ticketId: string) =>
+    db.inboxItem.count({
+      where: {
+        userId,
+        eventType: "SLA_ESCALADO",
+        link: `/tickets/${ticketId}`,
+      },
+    });
+
+  it("al incumplir escala una sola vez al gerente del área", async () => {
+    const { ticketId, areaId } = await newTicket();
+    const manager = await createUserWithRoles(db, "Gerente", [
+      { code: "GERENTE_AREA", areaId },
+    ]);
+    await evaluateSla(db, { now: () => at(50) });
+    expect(await escalations(manager.id, ticketId)).toBe(0);
+    await evaluateSla(db, { now: () => at(70) });
+    await evaluateSla(db, { now: () => at(90) });
+    expect(await escalations(manager.id, ticketId)).toBe(1);
+    expect(
+      (await measurements(ticketId)).PRIMERA_RESPUESTA.escalatedAt,
+    ).toEqual(at(70));
+  });
+
+  it("sin gerente del área escala al GG", async () => {
+    const general = await createUserWithRoles(db, "GG", [
+      { code: "GERENTE_GENERAL" },
+    ]);
+    const { ticketId } = await newTicket();
+    await evaluateSla(db, { now: () => at(70) });
+    expect(await escalations(general.id, ticketId)).toBe(1);
   });
 });

@@ -8,6 +8,7 @@ export const PUSH_EVENTS: ReadonlySet<NotificationEvent> = new Set([
   "CV_RECORDATORIO",
   "TICKET_ASIGNADO",
   "SLA_ALERTA",
+  "SLA_ESCALADO",
   "CONTADOR_OLVIDADO",
   "AJUSTE_SOLICITADO",
   "ACTIVO_SOLICITUD",

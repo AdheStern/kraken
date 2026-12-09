@@ -14,6 +14,7 @@ export const PARAMETER_KEYS = [
   "horas.aviso_vencimiento_dias",
   "horas.redondeo_minutos",
   "sla.alerta_pct",
+  "sla.escalar_pct",
   "tickets.conformidad_plazo_dias",
 ] as const;
 
@@ -153,6 +154,18 @@ export const PARAMETER_DEFINITIONS: Record<ParameterKey, ParameterDefinition> =
         .regex(/^\d+$/, "Escribe un % entero.")
         .transform(Number)
         .refine((n) => n >= 1 && n <= 100, "Escribe un % entre 1 y 100."),
+    },
+    "sla.escalar_pct": {
+      label: "Escalamiento del SLA",
+      help: "Al consumir este % del tiempo de primera respuesta o de resolución sin cumplirlo se avisa al gerente de las áreas del ticket (o al GG si no hay). 100 = al incumplir.",
+      unit: "%",
+      placeholder: "100",
+      parse: z
+        .string()
+        .trim()
+        .regex(/^\d+$/, "Escribe un % entero.")
+        .transform(Number)
+        .refine((n) => n >= 1 && n <= 300, "Escribe un % entre 1 y 300."),
     },
     "tickets.conformidad_plazo_dias": {
       label: "Plazo de la conformidad del cliente",

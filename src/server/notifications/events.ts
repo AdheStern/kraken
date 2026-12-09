@@ -43,6 +43,7 @@ export const NOTIFICATION_EVENTS = {
     "El usuario de Intune de un equipo no es su custodio",
   CONTADOR_OLVIDADO: "Un contador lleva más de 10 h corriendo",
   SLA_ALERTA: "Un ticket se acerca a su SLA o lo superó",
+  SLA_ESCALADO: "Un ticket de tu área incumplió su SLA",
   SISTEMA_CORREO_FALLIDO: "Un correo no se pudo enviar",
   SISTEMA_CORREO_PRUEBA: "Correo de prueba",
   SEGURIDAD_INTENTOS_FALLIDOS:

@@ -1,13 +1,15 @@
 // src/server/sla/refresh-ticket-sla.ts
-// Recalcula y guarda las mediciones del SLA de un ticket (caché de computeSla) y avisa una sola vez al cruzar
-// el % configurado (AGENTS.md §2.7 "Alerta al encargado y al coordinador al 75% del SLA").
+// Recalcula y guarda las mediciones del SLA de un ticket (caché de computeSla), avisa una sola vez al cruzar
+// sla.alerta_pct y escala a la gerencia una sola vez al cruzar sla.escalar_pct (AGENTS.md §2.7).
 import { computeSla, type SlaClock } from "@/domain/sla/compute-sla";
 import type { Tx } from "@/server/db";
 import { notify } from "@/server/notifications/notify";
 import { getIntParameter } from "@/server/parameters";
+import { escalateSla } from "./escalate-sla";
 import { loadSlaInput, type SlaContext } from "./load-sla-input";
 
 const DEFAULT_ALERT_PCT = 75;
+const DEFAULT_ESCALATE_PCT = 100;
 const KIND_TEXT = {
   PRIMERA_RESPUESTA: "primera respuesta",
   RESOLUCION: "resolución",
@@ -25,6 +27,11 @@ export async function refreshTicketSla(
     DEFAULT_ALERT_PCT,
     tx,
   );
+  const escalatePct = await getIntParameter(
+    "sla.escalar_pct",
+    DEFAULT_ESCALATE_PCT,
+    tx,
+  );
   for (const clock of computeSla(context.input)) {
     const saved = await tx.slaMeasurement.upsert({
       where: { ticketId_kind: { ticketId, kind: clock.kind } },
@@ -34,10 +41,12 @@ export async function refreshTicketSla(
         ...toColumns(clock, context.policyId),
       },
       update: toColumns(clock, context.policyId),
-      select: { id: true, alertedAt: true },
+      select: { id: true, alertedAt: true, escalatedAt: true },
     });
     if (!clock.metAt && clock.pct >= alertPct && !saved.alertedAt)
       await alert(tx, context, clock, saved.id, now);
+    if (!clock.metAt && clock.pct >= escalatePct && !saved.escalatedAt)
+      await escalateSla(tx, context, clock, saved.id, now);
   }
 }
 

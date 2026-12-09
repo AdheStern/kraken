@@ -43,6 +43,8 @@ model SlaMeasurement {
   dueAt          DateTime? @map("vence_en") @db.Timestamptz
   metAt          DateTime? @map("cumplido_en") @db.Timestamptz
   alertedAt      DateTime? @map("alertado_en") @db.Timestamptz
+  // POR QUÉ: el escalamiento a la gerencia sale una sola vez por medición, como el aviso (§2.7).
+  escalatedAt    DateTime? @map("escalado_en") @db.Timestamptz
   updatedAt      DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz
 
   ticket Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)

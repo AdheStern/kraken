@@ -1,6 +1,6 @@
 // tests/e2e/pwa.spec.ts
 // PWA instalable (decisión 2026-12-07): manifiesto, service worker y página sin conexión llegan sin sesión, y sin
-// red una navegación muestra «Sin conexión» en vez del error del navegador.
+// red una navegación muestra «Sin conexión» en vez del error del navegador. La campana ofrece el push (2026-12-09).
 import { expect, test } from "@playwright/test";
 import { storageFor } from "./users";
 
@@ -55,5 +55,22 @@ test.describe("con sesión", () => {
       page.getByRole("heading", { name: "Sin conexión" }),
     ).toBeVisible();
     await context.setOffline(false);
+  });
+
+  test("la campana ofrece recibir avisos en este dispositivo", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["notifications"]);
+    await page.goto("/inicio");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // POR QUÉ: el estado del push se lee al abrir el menú; con el SW ya registrado aparece la opción.
+    await page.reload();
+    await page.getByRole("button", { name: /^Avisos/ }).click();
+    await expect(
+      page.getByRole("menuitem", {
+        name: "Recibir avisos en este dispositivo",
+      }),
+    ).toBeVisible();
   });
 });

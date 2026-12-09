@@ -1,5 +1,6 @@
 // src/features/admin/actions/set-user-active.ts
-// Da de baja o reactiva a un usuario. La baja corta el acceso al instante: se cierran sus sesiones.
+// Da de baja o reactiva a un usuario. La baja corta el acceso al instante: se cierran sus sesiones y sus
+// dispositivos dejan de recibir push.
 "use server";
 
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
@@ -31,7 +32,10 @@ export async function setUserActive(
   try {
     await runInTransaction(async (tx) => {
       await tx.userProfile.update({ where: { userId }, data: { isActive } });
-      if (!isActive) await tx.session.deleteMany({ where: { userId } });
+      if (!isActive) {
+        await tx.session.deleteMany({ where: { userId } });
+        await tx.pushSubscription.deleteMany({ where: { userId } });
+      }
       await recordAudit(tx, {
         actorId: user.id,
         entity: "core.usuario_perfil",

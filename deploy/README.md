@@ -73,6 +73,21 @@ por Microsoft Graph. Sin estas variables, en producción no se puede subir nada 
 A las personas se les da, si se quiere, **solo lectura** en el sitio: un archivo borrado o movido desde SharePoint
 deja de descargarse en Kraken. Subir y quitar se hace siempre desde Kraken.
 
+## Push de la bandeja (llaves VAPID)
+
+Los avisos que piden una acción llegan también como push al dispositivo que lo activa desde la campana
+(AGENTS.md §5 PWA, job `push.dispatch`). No usa Graph ni ningún registro de app: solo un par de llaves VAPID.
+
+1. Generar un par **por entorno**: `pnpm exec web-push generate-vapid-keys`.
+2. En `/etc/kraken/app.env` de cada nodo, que leen la app y el worker (mismas llaves en todos los nodos del entorno):
+   `VAPID_SUBJECT=mailto:<buzón de servicio>`, `VAPID_PUBLIC_KEY=…`, `VAPID_PRIVATE_KEY=…`; custodiarlas en el Key
+   Vault y reiniciar app y worker.
+3. **Verificar:** en la campana, «Recibir avisos en este dispositivo» → aceptar el permiso → asignarse un ticket
+   desde otra cuenta: en menos de un minuto llega «Te asignaron un ticket o una subtarea».
+
+Cambiar las llaves invalida todas las suscripciones: cada persona debe volver a activarlo. Sin llaves, la campana no
+ofrece el push y el job no envía nada.
+
 ## Puesta en marcha (orden)
 
 **Archivos de cada nodo.** `deploy.sh` copia en cada despliegue los archivos del repositorio a `/opt/kraken/` y

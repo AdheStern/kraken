@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { markInboxRead } from "../actions/mark-inbox-read";
 import type { InboxNotice, InboxSummary } from "../types";
+import { PushToggleItem } from "./push-toggle-item";
 
 // POR QUÉ: zona horaria fija para que el servidor y el navegador rendericen la misma hora.
 const dateTime = new Intl.DateTimeFormat("es-BO", {
@@ -26,7 +27,13 @@ const dateTime = new Intl.DateTimeFormat("es-BO", {
   timeZone: "America/La_Paz",
 });
 
-export function NotificationMenu({ summary }: { summary: InboxSummary }) {
+export function NotificationMenu({
+  summary,
+  pushKey,
+}: {
+  summary: InboxSummary;
+  pushKey: string | null;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { unread, notices } = summary;
@@ -111,6 +118,7 @@ export function NotificationMenu({ summary }: { summary: InboxSummary }) {
             </DropdownMenuItem>
           </>
         )}
+        <PushToggleItem publicKey={pushKey} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -1,9 +1,10 @@
 // public/sw.js
-// Service worker de la PWA (decisión 2026-12-07): guarda solo archivos estáticos con hash y la página sin conexión.
+// Service worker de la PWA (decisión 2026-12-07): guarda solo archivos estáticos con hash y la página sin conexión,
+// y muestra el push de la bandeja (decisión 2026-12-09): una etiqueta genérica que abre su enlace interno.
 // REGLA: nunca guarda HTML, RSC, Server Actions ni /api; con costos y equipos compartidos, nada de la sesión
 // queda en el dispositivo (AGENTS.md §0 regla 12).
 
-const CACHE = "kraken-static-v1";
+const CACHE = "kraken-static-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   OFFLINE_URL,
@@ -49,6 +50,53 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request));
   }
 });
+
+self.addEventListener("push", (event) => {
+  const { title, body, url } = readPushPayload(event);
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: url,
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openInternal(event.notification.data?.url));
+});
+
+function readPushPayload(event) {
+  const fallback = { title: "Kraken", body: "Tienes un aviso nuevo", url: "/" };
+  try {
+    return { ...fallback, ...event.data?.json() };
+  } catch {
+    return fallback;
+  }
+}
+
+// TRAMPA: solo se abren rutas del mismo origen, aunque el servidor ya filtre el enlace.
+async function openInternal(link) {
+  const target = new URL(
+    typeof link === "string" ? link : "/",
+    self.location.origin,
+  );
+  const href =
+    target.origin === self.location.origin ? target.href : self.location.origin;
+  const windows = await self.clients.matchAll({
+    type: "window",
+    includeUncontrolled: true,
+  });
+  const open = windows.find(
+    (client) => new URL(client.url).origin === self.location.origin,
+  );
+  if (!open) return self.clients.openWindow(href);
+  await open.focus();
+  return open.navigate(href).catch(() => self.clients.openWindow(href));
+}
 
 // POR QUÉ: los archivos de /_next/static llevan hash en el nombre; una versión nueva usa otros y nunca envejecen.
 function isStaticAsset(pathname) {

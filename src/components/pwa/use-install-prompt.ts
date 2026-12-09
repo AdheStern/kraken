@@ -44,7 +44,7 @@ function readMode(): InstallMode {
 }
 
 // POR QUÉ: el iPad con iPadOS se presenta como Mac; se distingue por la pantalla táctil.
-function isIos() {
+export function isIos() {
   const { userAgent, maxTouchPoints } = navigator;
   return (
     /iPad|iPhone|iPod/.test(userAgent) ||

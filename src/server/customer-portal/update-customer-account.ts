@@ -1,5 +1,5 @@
 // src/server/customer-portal/update-customer-account.ts
-// Cambia la contraseña (cierra sus sesiones y obliga a cambiarla al entrar), restablece el segundo factor y la
+// Cambia la contraseña (cierra sus sesiones, quita su push y obliga a cambiarla al entrar), restablece el segundo factor y la
 // configuración del portal de la cuenta de un cliente (§2.11, ADR-05).
 import { hashPassword } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
@@ -36,6 +36,7 @@ export async function updateCustomerAccount(
     });
     // POR QUÉ: con la contraseña nueva, quien tenía la anterior deja de entrar al instante.
     await tx.session.deleteMany({ where: { userId: change.userId } });
+    await tx.pushSubscription.deleteMany({ where: { userId: change.userId } });
     await revokeTrustedBrowsers(tx, change.userId);
     // REGLA: la contraseña que fija el administrador la cambia el cliente al entrar (§2.11).
     await tx.userProfile.update({

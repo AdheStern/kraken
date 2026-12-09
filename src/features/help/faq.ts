@@ -5,6 +5,12 @@ import type { FaqEntry } from "./types";
 
 export const FAQ: readonly FaqEntry[] = [
   {
+    id: "avisos-dispositivo",
+    question: "¿Puedo recibir los avisos en el teléfono o la computadora?",
+    answer:
+      "Sí. Abre la campana y elige «Recibir avisos en este dispositivo»; el navegador te pide permiso. Llegan los avisos que piden algo de ti (un CV por aprobar, un ticket asignado, un SLA en riesgo, un contador olvidado…), con un texto genérico que no muestra clientes ni montos. En iPhone o iPad, primero instala Kraken (Compartir → Agregar a inicio). Al cerrar sesión, ese equipo deja de recibirlos.",
+  },
+  {
     id: "horas-de-mas",
     question: "¿Por qué el ticket descontó más horas de las que trabajamos?",
     answer:

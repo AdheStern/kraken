@@ -55,7 +55,14 @@ export default defineConfig({
   webServer: {
     command: "pnpm start -p 3100",
     // POR QUÉ: el build corre en modo producción, donde sin SharePoint ni FILES_ROOT no hay adjuntos (ADR-16).
-    env: { FILES_ROOT: process.env.FILES_ROOT || "test-results/files" },
+    env: {
+      FILES_ROOT: process.env.FILES_ROOT || "test-results/files",
+      // POR QUÉ: llaves VAPID solo de prueba, para que la campana ofrezca el push; no sirven fuera de este build.
+      VAPID_SUBJECT: "mailto:e2e@dima.local",
+      VAPID_PUBLIC_KEY:
+        "BBGS3aGJjoKRPg012usM4gheis8vdhIXsgnc2N98iJoGgP62r9O1O_uf-bmkOU2sjt19s8u1qM_1EZfBbfZ_f8A",
+      VAPID_PRIVATE_KEY: "h8mAeFi18MKdG3LZ3Pix-hfpscwLXgvsRl5oF_3pNmA",
+    },
     url: `${baseURL}/api/health/live`,
     reuseExistingServer: !isCi,
     timeout: 120_000,

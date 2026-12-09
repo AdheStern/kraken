@@ -1,6 +1,6 @@
 // src/features/admin/components/customer-tabs.tsx
-// Pestañas de la ficha del cliente bajo sus datos: contactos y sucursales, con la barra animada de los demás
-// módulos (decisión 2026-11-07). Recibe cada panel ya armado; ?pestana= abre una al llegar.
+// Pestañas de la ficha del cliente bajo sus datos: contactos, sucursales y, a quien lista CV, equipos y licencias,
+// con la barra animada de los demás módulos (decisión 2026-11-07). Recibe cada panel ya armado; ?pestana= abre una.
 "use client";
 
 import { type ReactNode, useState } from "react";
@@ -12,9 +12,16 @@ type Props = {
   branches: ReactNode;
   contacts: ReactNode;
   counts: { branches: number; contacts: number };
+  equipment?: { panel: ReactNode; count: number };
 };
 
-export function CustomerTabs({ initial, branches, contacts, counts }: Props) {
+export function CustomerTabs({
+  initial,
+  branches,
+  contacts,
+  counts,
+  equipment,
+}: Props) {
   const [tab, setTab] = useState(initial);
   return (
     <Tabs
@@ -24,7 +31,7 @@ export function CustomerTabs({ initial, branches, contacts, counts }: Props) {
     >
       <GooeyNav
         mode="tabs"
-        label="Contactos y sucursales del cliente"
+        label="Pestañas del cliente"
         active={tab}
         items={[
           {
@@ -35,10 +42,23 @@ export function CustomerTabs({ initial, branches, contacts, counts }: Props) {
             key: "sucursales",
             label: <Label text="Sucursales" count={counts.branches} />,
           },
+          ...(equipment
+            ? [
+                {
+                  key: "equipos",
+                  label: (
+                    <Label text="Equipos y licencias" count={equipment.count} />
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
       <TabsContent value="contactos">{contacts}</TabsContent>
       <TabsContent value="sucursales">{branches}</TabsContent>
+      {equipment && (
+        <TabsContent value="equipos">{equipment.panel}</TabsContent>
+      )}
     </Tabs>
   );
 }

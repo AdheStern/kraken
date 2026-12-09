@@ -1,6 +1,6 @@
 // src/app/(app)/clientes/[id]/page.tsx
-// Ficha de un cliente: sus datos arriba y, debajo, sus contactos y sucursales en pestañas (decisión 2026-11-07);
-// ?pestana= abre una. Quien no gestiona clientes la ve de solo lectura, agrega contactos y ve los de sus áreas (§2.9).
+// Ficha de un cliente: sus datos arriba y, debajo, sus contactos, sucursales y equipos y licencias en pestañas
+// (decisiones 2026-11-07 y 2026-12-09); ?pestana= abre una. Quien no gestiona clientes la ve de solo lectura, agrega contactos y ve los de sus áreas (§2.9).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -17,12 +17,16 @@ import { CustomerTabs } from "@/features/admin/components/customer-tabs";
 import { getContactFormOptions } from "@/features/admin/queries/get-contact-form-options";
 import { getCustomer } from "@/features/admin/queries/get-customer";
 import { getCustomerFormOptions } from "@/features/admin/queries/get-customer-form-options";
+import { InstalledBasePanel } from "@/features/sales-control/components/installed-base/installed-base-panel";
+import { listCustomerInstalledBase } from "@/features/sales-control/queries/list-customer-installed-base";
 import {
   canBrowseContacts,
   canCreateContacts,
   canManageContacts,
   canManageCustomers,
 } from "@/server/authz/contact-permissions";
+import { canListCvs } from "@/server/authz/cv-permissions";
+import { canSeeInventory } from "@/server/authz/inventory-permissions";
 import type { SessionUser } from "@/server/authz/roles";
 import { requireUser } from "@/server/session";
 
@@ -55,7 +59,7 @@ export default function CustomerPage({
   );
 }
 
-const TABS = ["contactos", "sucursales"];
+const TABS = ["contactos", "sucursales", "equipos"];
 
 async function Customer({
   params,
@@ -68,9 +72,10 @@ async function Customer({
   if (!loaded) notFound();
   const { user, customer } = loaded;
   const can = permissions(user);
-  const [options, contactOptions] = await Promise.all([
+  const [options, contactOptions, equipment] = await Promise.all([
     getCustomerFormOptions(),
     getContactFormOptions(),
+    can.listCvs ? listCustomerInstalledBase(user, customer.id) : null,
   ]);
   return (
     <>
@@ -99,7 +104,9 @@ async function Customer({
       />
       <CustomerTabs
         initial={
-          typeof pestana === "string" && TABS.includes(pestana)
+          typeof pestana === "string" &&
+          TABS.includes(pestana) &&
+          (pestana !== "equipos" || equipment)
             ? pestana
             : "contactos"
         }
@@ -107,6 +114,19 @@ async function Customer({
           branches: customer.branches.length,
           contacts: customer.contacts.length,
         }}
+        equipment={
+          equipment
+            ? {
+                count: equipment.length,
+                panel: (
+                  <InstalledBasePanel
+                    items={equipment}
+                    canTraceSerials={can.traceSerials}
+                  />
+                ),
+              }
+            : undefined
+        }
         branches={
           <BranchesPanel
             customerId={customer.id}
@@ -140,5 +160,7 @@ function permissions(user: SessionUser) {
     manageCustomer: canManageCustomers(user),
     manageContacts: canManageContacts(user),
     shareContacts: canCreateContacts(user),
+    listCvs: canListCvs(user),
+    traceSerials: canSeeInventory(user),
   };
 }

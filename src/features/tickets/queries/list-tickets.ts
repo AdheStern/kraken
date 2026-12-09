@@ -26,6 +26,7 @@ export const TICKET_CARD_SELECT = {
   priority: true,
   projectId: true,
   updatedAt: true,
+  conformity: true,
   customer: { select: { id: true, name: true } },
   areas: { select: { area: { select: { id: true, code: true } } } },
   subtasks: {
@@ -113,6 +114,7 @@ export function toTicketCard(
         }
       : null,
     updatedAt: r.updatedAt.toISOString(),
+    conformity: r.conformity,
     sla: pickCurrentSla(r.slaMeasurements, alertPct),
     transitions: toTicketPermissions(user, access, r.status).transitions,
   };

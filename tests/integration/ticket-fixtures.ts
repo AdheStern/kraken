@@ -189,3 +189,25 @@ async function createLoadedBag(
     );
   return bag;
 }
+
+// Cuenta del portal de la empresa (rol CLIENTE); abre el ciclo de conformidad de sus tickets (§2.11).
+export async function createPortalAccount(
+  db: PrismaClient,
+  customerId: string,
+  isActive = true,
+) {
+  const id = randomUUID();
+  await db.user.create({
+    data: { id, name: "Soporte ACME", email: `${id}@acme.test` },
+  });
+  await db.userProfile.create({ data: { userId: id, customerId, isActive } });
+  const role = await db.role.upsert({
+    where: { code: "CLIENTE" },
+    create: { code: "CLIENTE", name: "Cliente (portal)" },
+    update: {},
+  });
+  await db.userRole.create({
+    data: { userId: id, roleId: role.id, source: "MANUAL" },
+  });
+  return id;
+}

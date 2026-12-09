@@ -3,35 +3,20 @@
 // solo si la empresa tiene una cuenta del portal activa y el ticket no es histórico, y le avisa; el cierre la
 // conserva y volver a EN_PROGRESO la limpia. Tras el cierre el cliente responde dentro del plazo y un «no conforme»
 // no reabre: avisa a quienes cierran.
-import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import type { TicketStatus } from "@/domain/tickets/ticket-state-machine";
 import type { SessionUser } from "@/server/authz/roles";
 import { answerConformityRecord } from "@/server/tickets/answer-conformity-record";
 import { applyStatusChange } from "@/server/tickets/apply-status-change";
 import { createTestPrisma } from "./test-db";
-import { createTicketFixture } from "./ticket-fixtures";
+import { createPortalAccount, createTicketFixture } from "./ticket-fixtures";
 
 const db = createTestPrisma();
 afterAll(() => db.$disconnect());
 const NOW = new Date("2026-12-09T15:00:00Z");
 
-async function portalAccount(customerId: string, isActive = true) {
-  const id = randomUUID();
-  await db.user.create({
-    data: { id, name: "Soporte ACME", email: `${id}@acme.test` },
-  });
-  await db.userProfile.create({ data: { userId: id, customerId, isActive } });
-  const role = await db.role.upsert({
-    where: { code: "CLIENTE" },
-    create: { code: "CLIENTE", name: "Cliente (portal)" },
-    update: {},
-  });
-  await db.userRole.create({
-    data: { userId: id, roleId: role.id, source: "MANUAL" },
-  });
-  return id;
-}
+const portalAccount = (customerId: string, isActive = true) =>
+  createPortalAccount(db, customerId, isActive);
 
 const move = (
   ticketId: string,

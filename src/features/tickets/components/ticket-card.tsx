@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { SlaBadge } from "@/features/sla/components/sla-badge";
 import { cn } from "@/lib/utils";
 import {
+  conformityLabel,
   PRIORITY_CLASSES,
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -44,6 +45,9 @@ export function TicketCard({ ticket, showStatus = false }: Props) {
         {ticket.areaCodes.length > 0 && ` · ${ticket.areaCodes.join(" / ")}`}
       </p>
       {ticket.sla && !showStatus && <SlaBadge sla={ticket.sla} />}
+      <ConformityTag
+        label={conformityLabel(ticket.status, ticket.conformity)}
+      />
       <div className="flex items-center justify-between gap-2 text-xs">
         <span
           className={cn(
@@ -69,5 +73,14 @@ export function TicketCard({ ticket, showStatus = false }: Props) {
         )}
       </div>
     </li>
+  );
+}
+
+export function ConformityTag({ label }: { label: string | null }) {
+  if (!label) return null;
+  return (
+    <span className="w-fit rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+      {label}
+    </span>
   );
 }

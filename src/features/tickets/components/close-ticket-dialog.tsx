@@ -1,6 +1,7 @@
 // src/features/tickets/components/close-ticket-dialog.tsx
 // Cierra un ticket resuelto y muestra lo que se descontó de las bolsas, lo que quedó sin bolsa y el redondeo
-// perdonado (AGENTS.md §2.6 cuantización y descuento al cierre).
+// perdonado (AGENTS.md §2.6 cuantización y descuento al cierre). Si el cliente aún no respondió su conformidad,
+// lo advierte sin bloquear: cerrar es de DIMA (§2.11, decisión 2026-12-09).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
@@ -20,7 +21,9 @@ import type { ClosedTicket } from "@/server/tickets/close-ticket-hours";
 import { closeTicket } from "../actions/close-ticket";
 import { useTicketAction } from "./use-ticket-action";
 
-export function CloseTicketDialog({ ticketId }: { ticketId: string }) {
+type Props = { ticketId: string; awaitsCustomer: boolean };
+
+export function CloseTicketDialog({ ticketId, awaitsCustomer }: Props) {
   const [open, setOpen] = useState(false);
   const [closed, setClosed] = useState<ClosedTicket | null>(null);
   const { run, isPending, error, refresh } = useTicketAction();
@@ -48,6 +51,13 @@ export function CloseTicketDialog({ ticketId }: { ticketId: string }) {
               : "Se descuentan sus horas de las bolsas en el orden de la jerarquía, con el mismo cálculo del consumo proyectado. Si hay que corregir algo, se puede reabrir."}
           </DialogDescription>
         </DialogHeader>
+        {!closed && awaitsCustomer && (
+          <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+            El cliente aún no respondió si quedó conforme y su plazo no venció.
+            Puedes cerrar igual: podrá calificarlo durante el mismo plazo
+            después del cierre.
+          </p>
+        )}
         {closed && (
           <dl className="grid gap-1 text-sm" aria-live="polite">
             <Fact

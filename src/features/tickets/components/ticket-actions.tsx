@@ -46,7 +46,10 @@ export function TicketActions({ ticket, permissions, engineers }: Props) {
             </Button>
           ))}
         {canClose && ticket.status === "RESUELTO" && (
-          <CloseTicketDialog ticketId={ticket.id} />
+          <CloseTicketDialog
+            ticketId={ticket.id}
+            awaitsCustomer={ticket.conformityStatus === "PENDIENTE"}
+          />
         )}
         {canClose && ticket.status === "CERRADO" && (
           <ReopenTicketDialog ticketId={ticket.id} />

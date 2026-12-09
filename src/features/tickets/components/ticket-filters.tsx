@@ -1,6 +1,6 @@
 // src/features/tickets/components/ticket-filters.tsx
 // Filtros de los tickets por número o título («/» lleva al buscador), cliente, área, «solo míos» y, en la vista
-// de lista, estado; viven en la URL.
+// de lista, estado y conformidad del cliente (listos para cerrar, §2.11); viven en la URL.
 "use client";
 
 import { Search } from "lucide-react";
@@ -23,6 +23,11 @@ const MINE_OPTIONS: SelectOption[] = [{ id: "mios", label: "Solo los míos" }];
 const STATUS_OPTIONS: SelectOption[] = Object.entries(STATUS_LABELS).map(
   ([id, label]) => ({ id, label }),
 );
+const CONFORMITY_OPTIONS: SelectOption[] = [
+  { id: "listo", label: "Listos para cerrar" },
+  { id: "pendiente", label: "Esperan conformidad" },
+  { id: "no_conforme", label: "Cliente no conforme" },
+];
 const SEARCH_DELAY_MS = 300;
 
 export function TicketFilters({
@@ -99,6 +104,16 @@ export function TicketFilters({
           options={STATUS_OPTIONS}
           emptyLabel="Todos los estados"
           onValueChange={(v) => update("estado", v)}
+        />
+      )}
+      {canFilterStatus && (
+        <OptionSelect
+          aria-label="Filtrar por conformidad del cliente"
+          className="h-9 sm:w-48"
+          value={params.get("conformidad")}
+          options={CONFORMITY_OPTIONS}
+          emptyLabel="Toda conformidad"
+          onValueChange={(v) => update("conformidad", v)}
         />
       )}
       {canFilterMine && (

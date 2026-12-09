@@ -29,6 +29,8 @@ export const NOTIFICATION_EVENTS = {
   TICKET_ACTIVIDAD_CLIENTE: "Un cliente comentó o adjuntó en su ticket",
   TICKET_CONFORMIDAD: "Un cliente respondió si quedó conforme con su ticket",
   TICKET_RESUELTO_CLIENTE: "Se resolvió un ticket de tu empresa",
+  TICKET_LISTO_PARA_CERRAR:
+    "Tickets resueltos sin respuesta del cliente, listos para cerrar",
   SOLICITUD_NUEVA: "Alguien pidió un ticket a tu área",
   SOLICITUD_DESCARTADA: "Se descartó tu solicitud de ticket",
   SOLICITUD_ESTADO: "Cambió el estado del ticket que pediste",

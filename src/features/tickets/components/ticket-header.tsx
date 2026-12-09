@@ -6,6 +6,7 @@ import { PersonAvatar } from "@/components/app-shell/person-avatar";
 import { Badge } from "@/components/ui/badge";
 import { SlaBadge } from "@/features/sla/components/sla-badge";
 import {
+  conformityLabel,
   KIND_LABELS,
   MODALITY_LABELS,
   PRIORITY_CLASSES,
@@ -40,16 +41,7 @@ export function TicketHeader({ ticket, actions }: Props) {
       ticket.closedAt ? "Cerrado" : "Resuelto",
       formatDateTime(ticket.closedAt ?? ticket.resolvedAt),
     ],
-    ...(ticket.conformity
-      ? [
-          [
-            "Cliente",
-            ticket.conformity.isSatisfied
-              ? `Conforme · ★ ${ticket.conformity.rating} de 5`
-              : "No conforme",
-          ] as [string, ReactNode],
-        ]
-      : []),
+    ...conformityFact(ticket),
   ];
   return (
     <section className="kr-solid flex flex-col gap-4 rounded-xl p-5">
@@ -109,4 +101,15 @@ export function TicketHeader({ ticket, actions }: Props) {
       {actions}
     </section>
   );
+}
+
+// POR QUÉ: la respuesta del cliente o, si aún no hay, en qué punto está el ciclo (§2.11, decisión 2026-12-09).
+function conformityFact(ticket: TicketHeaderData): [string, ReactNode][] {
+  const answer = ticket.conformity;
+  const label = answer
+    ? answer.isSatisfied
+      ? `Conforme · ★ ${answer.rating} de 5`
+      : "No conforme"
+    : conformityLabel(ticket.status, ticket.conformityStatus);
+  return label ? [["Conformidad", label]] : [];
 }

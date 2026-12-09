@@ -5,6 +5,15 @@ import { describe, expect, it } from "vitest";
 import { parseTicketListParams, toTicketListHref } from "./ticket-list-params";
 
 describe("parseTicketListParams", () => {
+  it("lee el filtro de conformidad del cliente y descarta uno desconocido (§2.11)", () => {
+    expect(parseTicketListParams({ conformidad: "listo" }).conformity).toBe(
+      "listo",
+    );
+    expect(
+      parseTicketListParams({ conformidad: "cerrable" }).conformity,
+    ).toBeUndefined();
+  });
+
   it("sin parámetros es el tablero ordenado por número descendente", () => {
     expect(parseTicketListParams({})).toEqual({
       mode: "tablero",

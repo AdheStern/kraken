@@ -1,7 +1,9 @@
 // src/features/tickets/ticket-labels.ts
-// Textos de la interfaz para estados, prioridades, tipos y modalidades de un ticket (AGENTS.md §8).
+// Textos de la interfaz para estados, prioridades, tipos, modalidades y conformidad de un ticket (AGENTS.md §8,
+// §2.11).
 import type {
   BagModality,
+  ConformityStatus,
   SubtaskStatus,
   TicketKind,
   TicketPriority,
@@ -74,3 +76,20 @@ export const BOARD_COLUMNS: {
   { key: "resuelto", title: "Resueltos", statuses: ["RESUELTO"] },
   { key: "terminado", title: "Terminados", statuses: ["CERRADO", "CANCELADO"] },
 ];
+
+// REGLA: «listo para cerrar» = resuelto con el cliente conforme o sin respuesta en el plazo; cerrar sigue siendo
+// de DIMA (§2.11, decisión 2026-12-09).
+export function conformityLabel(
+  status: TicketStatus,
+  conformity: ConformityStatus | null,
+): string | null {
+  if (status === "RESUELTO") {
+    if (conformity === "PENDIENTE") return "Espera conformidad";
+    if (conformity === "CONFORME") return "Listo para cerrar · conforme";
+    if (conformity === "SIN_RESPUESTA")
+      return "Listo para cerrar · sin respuesta";
+  }
+  if (status === "CERRADO" && conformity === "NO_CONFORME")
+    return "Cliente no conforme";
+  return null;
+}

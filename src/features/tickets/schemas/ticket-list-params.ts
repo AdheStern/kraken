@@ -1,6 +1,7 @@
 // src/features/tickets/schemas/ticket-list-params.ts
-// Parámetros de la vista de lista de tickets en la URL (modo, estado, orden, página y filas, además de los
-// filtros del tablero) y cómo construir su enlace; un valor inválido vuelve al de defecto (AGENTS.md §5).
+// Parámetros de la vista de lista de tickets en la URL (modo, estado, conformidad del cliente, orden, página y
+// filas, además de los filtros del tablero) y cómo construir su enlace; un valor inválido vuelve al de defecto
+// (AGENTS.md §5, §2.11).
 import { z } from "zod";
 import { TicketStatus } from "@/generated/prisma/enums";
 
@@ -15,6 +16,15 @@ export const TICKET_SORT_KEYS = [
 export type TicketSortKey = (typeof TICKET_SORT_KEYS)[number];
 export type TicketSort = { key: TicketSortKey; direction: "asc" | "desc" };
 
+// REGLA: «listo» = resuelto con el cliente conforme o sin respuesta en el plazo: listo para que DIMA lo cierre
+// (§2.11, decisión 2026-12-09).
+export const CONFORMITY_FILTERS = [
+  "pendiente",
+  "listo",
+  "no_conforme",
+] as const;
+export type ConformityFilter = (typeof CONFORMITY_FILTERS)[number];
+
 export const TICKET_PAGE_SIZES = [10, 25, 50, 100] as const;
 export const DEFAULT_TICKET_PAGE_SIZE = 25;
 const DEFAULT_SORT: TicketSort = { key: "numero", direction: "desc" };
@@ -28,6 +38,7 @@ const schema = z.object({
   area: text,
   vista: z.enum(["mios"]).optional().catch(undefined),
   estado: z.enum(TicketStatus).optional().catch(undefined),
+  conformidad: z.enum(CONFORMITY_FILTERS).optional().catch(undefined),
   orden: z.enum(TICKET_SORT_KEYS).catch(DEFAULT_SORT.key),
   dir: z.enum(["asc", "desc"]).catch(DEFAULT_SORT.direction),
   pagina: z.coerce.number().int().min(1).catch(1),
@@ -44,6 +55,7 @@ export type TicketListParams = {
   areaCode?: string;
   mine: boolean;
   status?: TicketStatus;
+  conformity?: ConformityFilter;
   sort: TicketSort;
   page: number;
   pageSize: number;
@@ -64,6 +76,7 @@ export function parseTicketListParams(
     areaCode: p.area,
     mine: p.vista === "mios",
     status: p.estado,
+    conformity: p.conformidad,
     sort: { key: p.orden, direction: p.dir },
     page: p.pagina,
     pageSize: p.filas,

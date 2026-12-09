@@ -84,6 +84,7 @@ export async function getTicketDetail(
       conformity:
         t.statusEvents.find((e) => e.toStatus === "RESUELTO")?.conformity ??
         null,
+      conformityStatus: t.conformity,
       sla: t.slaMeasurements.map((m) => toSlaBadge(m, alertPct)),
     },
     permissions,

@@ -9,6 +9,7 @@ import { mailDispatchJob } from "./handlers/mail-dispatch";
 import { renewalsNotifyJob } from "./handlers/renewals-notify";
 import { securityWatchJob } from "./handlers/security-watch";
 import { slaEvaluateJob } from "./handlers/sla-evaluate";
+import { ticketsConformityOverdueJob } from "./handlers/tickets-conformity-overdue";
 import { timersStaleJob } from "./handlers/timers-stale";
 
 export type JobDefinition = {
@@ -29,4 +30,5 @@ export const JOBS: readonly JobDefinition[] = [
   approvalsReminderJob,
   renewalsNotifyJob,
   assetsSyncDevicesJob,
+  ticketsConformityOverdueJob,
 ];

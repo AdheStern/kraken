@@ -9,6 +9,7 @@ import type { SessionUser } from "@/server/authz/roles";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { prisma } from "@/server/db";
 import type {
+  ConformityFilter,
   TicketListParams,
   TicketSort,
 } from "../schemas/ticket-list-params";
@@ -56,6 +57,15 @@ export async function listTicketsPage(
   };
 }
 
+const CONFORMITY_WHERE: Record<ConformityFilter, Prisma.TicketWhereInput> = {
+  pendiente: { status: "RESUELTO", conformity: "PENDIENTE" },
+  listo: {
+    status: "RESUELTO",
+    conformity: { in: ["CONFORME", "SIN_RESPUESTA"] },
+  },
+  no_conforme: { conformity: "NO_CONFORME" },
+};
+
 // POR QUÉ: la exportación a Excel usa los mismos filtros y orden que la lista.
 export function toTicketWhere(
   user: SessionUser,
@@ -69,6 +79,7 @@ export function toTicketWhere(
     status: p.status,
     ...(p.areaCode && { areas: { some: { area: { code: p.areaCode } } } }),
     AND: [
+      p.conformity ? CONFORMITY_WHERE[p.conformity] : {},
       p.mine
         ? {
             OR: [

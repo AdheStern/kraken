@@ -4,6 +4,7 @@ import type { BagSummary } from "@/features/hours/types";
 import type { SlaBadgeData } from "@/features/sla/types";
 import type {
   BagModality,
+  ConformityStatus,
   SubtaskStatus,
   TicketKind,
   TicketPriority,
@@ -25,6 +26,8 @@ export type TicketCard = {
   areaCodes: string[];
   owner: Person | null;
   updatedAt: string;
+  // Conformidad del cliente en la resolución actual (§2.11); null si no aplica.
+  conformity: ConformityStatus | null;
   sla: SlaBadgeData | null;
   // POR QUÉ: las transiciones que el usuario puede hacer desde el tablero; el servidor vuelve a validarlas (§8).
   transitions: WorkStatus[];
@@ -75,6 +78,8 @@ export type TicketHeader = {
   sla: SlaBadgeData[];
   // Respuesta del cliente a la última resolución (§2.11); null si no respondió.
   conformity: { isSatisfied: boolean; rating: number | null } | null;
+  // Estado del ciclo de conformidad (§2.11, decisión 2026-12-09); null si no aplica.
+  conformityStatus: ConformityStatus | null;
 };
 
 export type SubtaskView = {

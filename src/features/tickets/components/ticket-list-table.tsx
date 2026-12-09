@@ -17,10 +17,12 @@ import { SlaBadge } from "@/features/sla/components/sla-badge";
 import type { TicketListPage } from "../queries/list-tickets-page";
 import type { TicketSort } from "../schemas/ticket-list-params";
 import {
+  conformityLabel,
   PRIORITY_CLASSES,
   PRIORITY_LABELS,
   STATUS_LABELS,
 } from "../ticket-labels";
+import { ConformityTag } from "./ticket-card";
 import { TicketListPagination } from "./ticket-list-pagination";
 import { TicketListSortHead } from "./ticket-list-sort-head";
 
@@ -129,7 +131,14 @@ export function TicketListTable({
                     {PRIORITY_LABELS[t.priority]}
                   </Badge>
                 </TableCell>
-                <TableCell>{STATUS_LABELS[t.status]}</TableCell>
+                <TableCell>
+                  <span className="flex flex-col items-start gap-1">
+                    {STATUS_LABELS[t.status]}
+                    <ConformityTag
+                      label={conformityLabel(t.status, t.conformity)}
+                    />
+                  </span>
+                </TableCell>
                 <TableCell className="max-w-44">
                   <span className="flex min-w-0 items-center gap-1.5">
                     {t.owner && (

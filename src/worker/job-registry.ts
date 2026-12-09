@@ -6,6 +6,7 @@ import { bagsCheckThresholdsJob } from "./handlers/bags-check-thresholds";
 import { bagsExpireJob } from "./handlers/bags-expire";
 import { fxFetchOfficialJob } from "./handlers/fx-fetch-official";
 import { mailDispatchJob } from "./handlers/mail-dispatch";
+import { pushDispatchJob } from "./handlers/push-dispatch";
 import { renewalsNotifyJob } from "./handlers/renewals-notify";
 import { securityWatchJob } from "./handlers/security-watch";
 import { slaEvaluateJob } from "./handlers/sla-evaluate";
@@ -31,4 +32,5 @@ export const JOBS: readonly JobDefinition[] = [
   renewalsNotifyJob,
   assetsSyncDevicesJob,
   ticketsConformityOverdueJob,
+  pushDispatchJob,
 ];

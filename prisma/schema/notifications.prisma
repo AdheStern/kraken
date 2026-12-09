@@ -29,18 +29,21 @@ model OutboxMessage {
 }
 
 model InboxItem {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  userId    String    @map("usuario_id")
-  eventType String    @map("tipo_evento")
-  title     String    @map("titulo")
-  body      String?   @map("cuerpo")
-  link      String?   @map("enlace")
-  readAt    DateTime? @map("leida_en") @db.Timestamptz
-  createdAt DateTime  @default(now()) @map("creado_en") @db.Timestamptz
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @map("usuario_id")
+  eventType   String    @map("tipo_evento")
+  title       String    @map("titulo")
+  body        String?   @map("cuerpo")
+  link        String?   @map("enlace")
+  readAt      DateTime? @map("leida_en") @db.Timestamptz
+  // REGLA: true solo si el evento lleva push y el usuario tiene un dispositivo suscrito; push.dispatch la apaga.
+  pushPending Boolean   @default(false) @map("push_pendiente")
+  createdAt   DateTime  @default(now()) @map("creado_en") @db.Timestamptz
 
   user UserProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId, readAt])
+  @@index([createdAt], map: "bandeja_push_pendiente_idx", where: raw("push_pendiente"))
   @@map("bandeja")
   @@schema("notif")
 }
@@ -56,5 +59,23 @@ model NotificationPreference {
 
   @@unique([userId, eventType])
   @@map("preferencia")
+  @@schema("notif")
+}
+
+// Un navegador o app instalada que recibe push (Web Push, VAPID). El endpoint lo da el servicio de push del navegador.
+model PushSubscription {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @map("usuario_id")
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  label      String?   @map("etiqueta")
+  createdAt  DateTime  @default(now()) @map("creado_en") @db.Timestamptz
+  lastSentAt DateTime? @map("ultimo_envio_en") @db.Timestamptz
+
+  user UserProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("suscripcion_push")
   @@schema("notif")
 }

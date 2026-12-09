@@ -1,8 +1,9 @@
 // src/server/notifications/notify.ts
 // Notifica un evento a un grupo de usuarios: bandeja de la app y correo en el outbox, dentro de la
-// transacción de la action (ADR-08). El worker mail.dispatch envía la salida; aquí no se envía nada.
+// transacción de la action (ADR-08). Los workers mail.dispatch y push.dispatch envían; aquí no se envía nada.
 import type { Tx } from "@/server/db";
 import type { NotificationEvent } from "./events";
+import { PUSH_EVENTS } from "./push-events";
 
 type Notice = {
   event: NotificationEvent;
@@ -21,6 +22,7 @@ export async function notify(tx: Tx, notice: Notice): Promise<void> {
     where: { id: { in: userIds }, profile: { isActive: true } },
     select: { id: true, email: true },
   });
+  const pushUserIds = await subscribedUserIds(tx, notice.event, userIds);
   await tx.inboxItem.createMany({
     data: users.map((user) => ({
       userId: user.id,
@@ -28,6 +30,7 @@ export async function notify(tx: Tx, notice: Notice): Promise<void> {
       title: notice.title,
       body: notice.body,
       link: notice.link,
+      pushPending: pushUserIds.has(user.id),
     })),
   });
   await tx.outboxMessage.createMany({
@@ -38,6 +41,21 @@ export async function notify(tx: Tx, notice: Notice): Promise<void> {
       bodyHtml: toEmailHtml(notice),
     })),
   });
+}
+
+// POR QUÉ: solo se marca a quien tiene un dispositivo suscrito; si no, la bandeja acumularía pendientes eternos.
+async function subscribedUserIds(
+  tx: Tx,
+  event: NotificationEvent,
+  userIds: string[],
+): Promise<Set<string>> {
+  if (!PUSH_EVENTS.has(event)) return new Set();
+  const rows = await tx.pushSubscription.findMany({
+    where: { userId: { in: userIds } },
+    select: { userId: true },
+    distinct: ["userId"],
+  });
+  return new Set(rows.map((row) => row.userId));
 }
 
 function toEmailHtml({ title, body, link }: Notice): string {

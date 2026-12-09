@@ -33,7 +33,10 @@ export function SlaByCustomerPanel({ rows }: Props) {
             <tbody className="divide-y divide-border/60">
               {shown.map((row) => (
                 <tr key={row.customerId}>
-                  <td className="max-w-64 truncate py-1.5 pr-3">
+                  <td
+                    className="max-w-64 truncate py-1.5 pr-3"
+                    title={row.customerName}
+                  >
                     {row.customerName}
                   </td>
                   <td className="py-1.5 pr-3 text-right tabular-nums">

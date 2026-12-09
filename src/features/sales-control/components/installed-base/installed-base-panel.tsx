@@ -73,7 +73,7 @@ export function InstalledBasePanel({ items, canTraceSerials }: Props) {
         <OptionSelect
           aria-label="Tecnología"
           size="sm"
-          className="w-48"
+          className="w-56"
           value={technologyId}
           options={technologies}
           emptyLabel="Todas las tecnologías"
@@ -90,7 +90,7 @@ export function InstalledBasePanel({ items, canTraceSerials }: Props) {
         </KrakenEmpty>
       ) : (
         <div className="kr-surface overflow-x-auto rounded-xl">
-          <Table>
+          <Table className="min-w-[44rem]">
             <TableHeader>
               <TableRow>
                 <TableHead>Producto</TableHead>

@@ -50,14 +50,19 @@ export function GooeyNav({
   const isFirst = useRef(true);
 
   // POR QUÉ: en el móvil la barra se desplaza; la pestaña elegida no debe quedar fuera de la vista.
+  // TRAMPA: al llegar (?pestana=) solo se desplaza la barra; scrollIntoView movería también la página.
   useEffect(() => {
-    if (isFirst.current || activeIndex < 0) {
+    const bar = scroller.current;
+    const tab = bar?.querySelector<HTMLElement>("[data-gooey-active]");
+    if (!bar || !tab || activeIndex < 0) return;
+    if (isFirst.current) {
       isFirst.current = false;
+      const overflow =
+        tab.getBoundingClientRect().right - bar.getBoundingClientRect().right;
+      if (overflow > 0) bar.scrollLeft += overflow + 4;
       return;
     }
-    scroller.current
-      ?.querySelector("[data-gooey-active]")
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeIndex]);
 
   const open = (seam: number) =>

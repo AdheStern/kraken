@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
+import { z } from "zod";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageTour } from "@/features/help/components/page-tour";
 import { listTicketMaterials } from "@/features/inventory/queries/list-ticket-materials";
@@ -29,6 +30,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/tickets/[id]">): Promise<Metadata> {
   const { id } = await params;
+  if (!isUuid(id)) return { title: "Ticket" };
   const detail = await loadTicketDetail(await requireUser(), id);
   return {
     title: detail
@@ -62,6 +64,8 @@ export default function TicketPage({
 
 async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   const { id } = await params;
+  // TRAMPA: un id que no es uuid (p. ej. /tickets/nuevo) haría fallar la consulta con un 500 en vez de un 404.
+  if (!isUuid(id)) notFound();
   const user = await requireUser();
   const [detail, bags, time, materials, summary, docs] = await Promise.all([
     loadTicketDetail(user, id),
@@ -116,4 +120,8 @@ async function FailedUploadsNotice({
       la pestaña Adjuntos.
     </p>
   );
+}
+
+function isUuid(id: string): boolean {
+  return z.uuid().safeParse(id).success;
 }

@@ -51,7 +51,9 @@ export function InstalledBaseRow({ item, canTraceSerials }: Props) {
       </TableCell>
       <TableCell className="text-xs tabular-nums text-muted-foreground">
         {item.coverageEnd
-          ? `${item.coverageStart ? formatTypedDate(item.coverageStart) : "…"} – ${formatTypedDate(item.coverageEnd)}`
+          ? item.coverageStart
+            ? `${formatTypedDate(item.coverageStart)} – ${formatTypedDate(item.coverageEnd)}`
+            : `Hasta ${formatTypedDate(item.coverageEnd)}`
           : "—"}
       </TableCell>
       <TableCell>

@@ -77,7 +77,7 @@ export function CustomerConformityCard({
                   aria-hidden="true"
                   className={
                     n <= rating
-                      ? "fill-amber-400 text-amber-400"
+                      ? "fill-warning text-warning"
                       : "text-muted-foreground"
                   }
                 />

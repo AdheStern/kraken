@@ -17,6 +17,7 @@ import { TicketTabs } from "@/features/tickets/components/ticket-tabs";
 import { TicketTimer } from "@/features/tickets/components/ticket-timer";
 import { getTicketBags } from "@/features/tickets/queries/get-ticket-bags";
 import { getTicketDetail } from "@/features/tickets/queries/get-ticket-detail";
+import { getTicketDocs } from "@/features/tickets/queries/get-ticket-docs";
 import { getTicketSummary } from "@/features/tickets/queries/get-ticket-summary";
 import { getTicketTime } from "@/features/tickets/queries/get-ticket-time";
 import { requireUser } from "@/server/session";
@@ -62,14 +63,15 @@ export default function TicketPage({
 async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   const { id } = await params;
   const user = await requireUser();
-  const [detail, bags, time, materials, summary] = await Promise.all([
+  const [detail, bags, time, materials, summary, docs] = await Promise.all([
     loadTicketDetail(user, id),
     getTicketBags(user, id),
     getTicketTime(user, id),
     listTicketMaterials(user, id),
     getTicketSummary(user, id),
+    getTicketDocs(user, id),
   ]);
-  if (!detail || !bags || !time || !materials) notFound();
+  if (!detail || !bags || !time || !materials || !docs) notFound();
   return (
     <>
       <AutoRefresh />
@@ -93,6 +95,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
         time={time}
         materials={materials}
         summary={summary}
+        docs={docs}
       />
     </>
   );

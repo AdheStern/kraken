@@ -53,9 +53,18 @@ export function LessonEditor({
   });
 
   return (
-    <div className="rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-      {!readOnly && editor && <LessonEditorToolbar editor={editor} />}
-      <EditorContent editor={editor} />
+    <div className="grid gap-1.5">
+      <div className="rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+        {!readOnly && editor && <LessonEditorToolbar editor={editor} />}
+        <EditorContent editor={editor} />
+      </div>
+      {/* REGLA: la lección es pública dentro de DIMA (§2.10); costos y márgenes no van aquí (regla 12). */}
+      {!readOnly && (
+        <p className="text-xs text-muted-foreground">
+          La ven todas las personas de DIMA: no escribas costos, márgenes ni
+          contraseñas.
+        </p>
+      )}
     </div>
   );
 }

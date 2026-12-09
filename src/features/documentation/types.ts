@@ -63,6 +63,8 @@ export type DocLessonView = {
   author: string;
   lastEdit: string;
   canDelete: boolean;
+  // POR QUÉ: la lección escrita desde un ticket lo nombra; es enlace solo para quien ve el ticket (§2.10).
+  ticket?: { id: string; number: number; isVisible: boolean } | null;
 };
 
 export type DocPhaseView = {

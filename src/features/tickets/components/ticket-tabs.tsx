@@ -1,6 +1,6 @@
 // src/features/tickets/components/ticket-tabs.tsx
 // Pestañas de trabajo del detalle: resumen (solo cerrado, y abre en él), subtareas, registros de tiempo, bolsas
-// con su jerarquía, materiales, comentarios, adjuntos e historial (AGENTS.md §5 "Detalle del ticket").
+// con su jerarquía, materiales, comentarios, adjuntos, documentación e historial (AGENTS.md §5 "Detalle del ticket").
 "use client";
 
 import { useState } from "react";
@@ -8,10 +8,12 @@ import { useShortcuts } from "@/components/shortcuts/use-shortcuts";
 import { GooeyNav } from "@/components/ui/gooey-nav";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { TicketMaterials } from "@/features/inventory/queries/list-ticket-materials";
+import type { TicketDocs } from "../queries/get-ticket-docs";
 import type { TicketSummary } from "../queries/get-ticket-summary";
 import type { TicketBagsPanel, TicketDetail, TicketTime } from "../types";
 import { AttachmentsPanel } from "./attachments-panel";
 import { CommentsPanel } from "./comments-panel";
+import { TicketDocsPanel } from "./docs/ticket-docs-panel";
 import { HistoryPanel } from "./history-panel";
 import { MaterialsPanel } from "./materials-panel";
 import { SubtasksPanel } from "./subtasks-panel";
@@ -25,9 +27,17 @@ type Props = {
   time: TicketTime;
   materials: TicketMaterials;
   summary: TicketSummary | null;
+  docs: TicketDocs;
 };
 
-export function TicketTabs({ detail, bags, time, materials, summary }: Props) {
+export function TicketTabs({
+  detail,
+  bags,
+  time,
+  materials,
+  summary,
+  docs,
+}: Props) {
   const isFinished =
     detail.ticket.status === "CERRADO" || detail.ticket.status === "CANCELADO";
   const [tab, setTab] = useState(summary ? "resumen" : "subtareas");
@@ -73,6 +83,10 @@ export function TicketTabs({ detail, bags, time, materials, summary }: Props) {
     {
       key: "adjuntos",
       label: <Label text="Adjuntos" count={detail.attachments.length} />,
+    },
+    {
+      key: "documentacion",
+      label: <Label text="Documentación" count={docs.lessons.length} />,
     },
     { key: "historial", label: "Historial" },
   ];
@@ -136,6 +150,9 @@ export function TicketTabs({ detail, bags, time, materials, summary }: Props) {
           canShare={detail.permissions.canComment}
           filesEnabled={detail.filesEnabled}
         />
+      </TabsContent>
+      <TabsContent value="documentacion">
+        <TicketDocsPanel ticketId={detail.ticket.id} docs={docs} />
       </TabsContent>
       <TabsContent value="historial">
         <HistoryPanel history={detail.history} />

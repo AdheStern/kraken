@@ -4,6 +4,7 @@
 "use client";
 
 import { Download, Lightbulb, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { deleteDocument } from "../../actions/delete-document";
 import type { DocLessonView } from "../../types";
@@ -52,6 +53,7 @@ export function DocLessonList({ lessons, isPhaseActive }: Props) {
               />
               <span className="text-xs tabular-nums text-muted-foreground">
                 {lesson.author} · {lesson.lastEdit}
+                {lesson.ticket && <LessonTicket ticket={lesson.ticket} />}
               </span>
             </span>
             <a
@@ -79,5 +81,27 @@ export function DocLessonList({ lessons, isPhaseActive }: Props) {
         ))}
       </ul>
     </div>
+  );
+}
+
+function LessonTicket({
+  ticket,
+}: {
+  ticket: NonNullable<DocLessonView["ticket"]>;
+}) {
+  return (
+    <>
+      {" · Desde el ticket "}
+      {ticket.isVisible ? (
+        <Link
+          href={`/tickets/${ticket.id}`}
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          #{ticket.number}
+        </Link>
+      ) : (
+        `#${ticket.number}`
+      )}
+    </>
   );
 }

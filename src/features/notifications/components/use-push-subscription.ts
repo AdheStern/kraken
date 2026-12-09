@@ -29,7 +29,10 @@ export function usePushSubscription(publicKey: string | null) {
       setState("unsupported");
       return;
     }
-    readInitialState().then(setState);
+    // POR QUÉ: un Chromium sin servicio de push rechaza al leer la suscripción; ahí no hay nada que ofrecer.
+    readInitialState()
+      .then(setState)
+      .catch(() => setState("unsupported"));
   }, [publicKey]);
 
   async function enable() {

@@ -64,22 +64,32 @@ test.describe("con sesión", () => {
     await context.grantPermissions(["notifications"]);
     await page.goto("/inicio");
     await page.evaluate(() => navigator.serviceWorker.ready);
-    const support = await page.evaluate(() => ({
-      push: "PushManager" in window && "Notification" in window,
-      permission: "Notification" in window ? Notification.permission : "none",
-    }));
-    // LIMITACIÓN: el Chromium sin interfaz de algunos runners no trae Web Push; ahí no hay nada que ofrecer.
+    const support = await page.evaluate(async () => {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.pushManager.getSubscription();
+        return Notification.permission;
+      } catch (error) {
+        return String(error);
+      }
+    });
     test.skip(
-      !support.push,
-      `sin Web Push en este navegador (${support.permission})`,
+      !["granted", "denied"].includes(support),
+      `sin Web Push en este navegador: ${support}`,
     );
-    // POR QUÉ: el estado del push se lee al abrir el menú; con el SW ya registrado aparece la opción.
+    // POR QUÉ: la página que registró el SW aún no está controlada; al recargar, la campana lee la suscripción.
     await page.reload();
     await page.getByRole("button", { name: /^Avisos/ }).click();
-    await expect(
-      page.getByRole("menuitem", {
-        name: "Recibir avisos en este dispositivo",
-      }),
-    ).toBeVisible();
+    // TRAMPA: el Chromium sin interfaz de Playwright informa el permiso como bloqueado aunque se conceda; ahí la
+    // campana debe explicar cómo permitirlo. Edge y Chrome ofrecen activarlo.
+    const offer =
+      support === "granted"
+        ? page.getByRole("menuitem", {
+            name: "Recibir avisos en este dispositivo",
+          })
+        : page.getByRole("status").filter({
+            hasText: "El navegador bloqueó los avisos de Kraken",
+          });
+    await expect(offer).toBeVisible();
   });
 });

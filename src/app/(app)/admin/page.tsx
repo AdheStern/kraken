@@ -13,6 +13,7 @@ import {
   canManageSystem,
   canOpenAdmin,
 } from "@/server/authz/admin-permissions";
+import { canManageAnyTicketTemplate } from "@/server/authz/ticket-template-permissions";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Administración" };
@@ -37,6 +38,7 @@ async function AdminSections() {
   const access = {
     system: canManageSystem(user),
     commercial: canManageCommercialCatalogs(user),
+    support: canManageAnyTicketTemplate(user),
   };
   const counts = await getAdminOverview();
   const groups = ADMIN_GROUPS.map((group) => ({

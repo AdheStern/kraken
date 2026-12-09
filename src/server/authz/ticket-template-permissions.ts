@@ -5,7 +5,7 @@ import { hasRole, type SessionUser } from "./roles";
 import { ticketAreasManagedBy } from "./ticket-permissions";
 
 // POR QUÉ: áreas de las plantillas que el usuario gestiona; null = todas (GG y administrador del sistema).
-function templateAreasManagedBy(user: SessionUser): string[] | null {
+export function templateAreasManagedBy(user: SessionUser): string[] | null {
   if (hasRole(user, "ADMIN_SISTEMA")) return null;
   return ticketAreasManagedBy(user);
 }

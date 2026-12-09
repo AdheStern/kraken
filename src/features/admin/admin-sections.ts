@@ -1,7 +1,8 @@
 // src/features/admin/admin-sections.ts
 // Secciones de la administración (AGENTS.md §5) agrupadas, con quién las gestiona (§2.9) y su ruta.
 
-export type AdminAccess = "system" | "commercial";
+// POR QUÉ: "support" son las plantillas de ticket, que gestionan coordinadores y gerentes de área (§2.6).
+export type AdminAccess = "system" | "commercial" | "support";
 
 export type AdminSectionKey =
   | "clientes"
@@ -19,6 +20,7 @@ export type AdminSectionKey =
   | "unidades"
   | "tipos-servicio"
   | "fases-documentacion"
+  | "plantillas-ticket"
   | "usuarios"
   | "grupos-entra"
   | "parametros"
@@ -142,6 +144,13 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         "Las carpetas por fase de cada proyecto de documentación, en su orden.",
         "/admin/fases-documentacion",
         "system",
+      ),
+      section(
+        "plantillas-ticket",
+        "Plantillas de ticket",
+        "Trabajos que se repiten: título, prioridad y subtareas en orden para el alta.",
+        "/admin/plantillas-ticket",
+        "support",
       ),
     ],
   },

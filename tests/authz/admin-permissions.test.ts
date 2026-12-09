@@ -21,6 +21,10 @@ function user(...roles: RoleCode[]): SessionUser {
   };
 }
 
+function withArea(code: RoleCode): SessionUser {
+  return { ...user(), roles: [{ code, areaId: "area-1" }] };
+}
+
 describe("§2.9 Administración", () => {
   it("el administrador del sistema gestiona todo", () => {
     const admin = user("ADMIN_SISTEMA");
@@ -36,15 +40,25 @@ describe("§2.9 Administración", () => {
   });
 
   it.each<RoleCode>([
-    "GERENTE_GENERAL",
     "GERENTE_AREA",
     "COMERCIAL",
     "PREVENTA",
     "INGENIERO",
     "COORDINADOR_SOPORTE",
     "ALMACEN",
-  ])("%s no entra a la administración", (role) => {
+  ])("%s sin área no entra a la administración", (role) => {
     expect(canOpenAdmin(user(role))).toBe(false);
+  });
+
+  it.each<[string, SessionUser]>([
+    ["gerente general", user("GERENTE_GENERAL")],
+    ["coordinador de un área", withArea("COORDINADOR_SOPORTE")],
+    ["gerente de un área", withArea("GERENTE_AREA")],
+  ])("el %s entra solo por las plantillas de ticket (decisión 2026-12-09)", (_who, someone) => {
+    expect(canOpenAdmin(someone)).toBe(true);
+    expect(canManageAdminAccess(someone, "support")).toBe(true);
+    expect(canManageAdminAccess(someone, "system")).toBe(false);
+    expect(canManageAdminAccess(someone, "commercial")).toBe(false);
   });
 
   it("solo el administrador del sistema cambia el cliente de un CV (decisión 2026-11-12)", () => {

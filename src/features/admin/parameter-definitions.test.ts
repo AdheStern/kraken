@@ -56,6 +56,12 @@ describe("parámetros del sistema", () => {
     expect(parse("sla.alerta_pct", "0").success).toBe(false);
     expect(parse("sla.alerta_pct", "101").success).toBe(false);
   });
+
+  it("el plazo de la conformidad son días hábiles enteros entre 1 y 30", () => {
+    expect(parse("tickets.conformidad_plazo_dias", "3").data).toBe(3);
+    expect(parse("tickets.conformidad_plazo_dias", "0").success).toBe(false);
+    expect(parse("tickets.conformidad_plazo_dias", "31").success).toBe(false);
+  });
 });
 
 describe("área de cada rol", () => {

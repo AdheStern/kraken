@@ -1,9 +1,11 @@
 // src/server/tickets/apply-status-change.ts
 // Cambia el estado de un ticket registrando su evento en el historial inmutable, del que se recalcula el
-// SLA (AGENTS.md §2.7, §8), recalcula ese SLA y avisa a quien lo pidió (§2.6). Único punto que escribe ticket.estado.
+// SLA (AGENTS.md §2.7, §8), recalcula ese SLA, abre o cierra el ciclo de conformidad (§2.11) y avisa a quien lo
+// pidió (§2.6). Único punto que escribe ticket.estado.
 import type { TicketStatus } from "@/domain/tickets/ticket-state-machine";
 import type { Tx } from "@/server/db";
 import { refreshTicketSla } from "@/server/sla/refresh-ticket-sla";
+import { conformityOnStatus } from "./conformity-on-status";
 import { notifyTicketRequester } from "./notify-ticket-requester";
 
 type StatusChange = {
@@ -31,6 +33,7 @@ export async function applyStatusChange(
     where: { id: ticketId },
     data: {
       status: to,
+      ...(await conformityOnStatus(tx, ticketId, to)),
       ...(to === "RESUELTO" && { resolvedAt: now }),
       ...(to === "CERRADO" && { closedAt: now }),
       ...(from === "CERRADO" && { closedAt: null }),

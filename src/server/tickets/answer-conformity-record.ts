@@ -56,6 +56,10 @@ export async function answerConformityRecord(
     },
   });
   if (answer.isSatisfied) {
+    await tx.ticket.update({
+      where: { id: ticket.id },
+      data: { conformity: "CONFORME" },
+    });
     await notifyCustomerActivity(tx, user, ticket.id, {
       kind: "CONFORME",
       rating: answer.rating,

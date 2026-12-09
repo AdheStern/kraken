@@ -14,6 +14,7 @@ export const PARAMETER_KEYS = [
   "horas.aviso_vencimiento_dias",
   "horas.redondeo_minutos",
   "sla.alerta_pct",
+  "tickets.conformidad_plazo_dias",
 ] as const;
 
 export type ParameterKey = (typeof PARAMETER_KEYS)[number];
@@ -152,6 +153,18 @@ export const PARAMETER_DEFINITIONS: Record<ParameterKey, ParameterDefinition> =
         .regex(/^\d+$/, "Escribe un % entero.")
         .transform(Number)
         .refine((n) => n >= 1 && n <= 100, "Escribe un % entre 1 y 100."),
+    },
+    "tickets.conformidad_plazo_dias": {
+      label: "Plazo de la conformidad del cliente",
+      help: "Días hábiles que tiene el cliente del portal para decir si quedó conforme. Vencidos, el ticket resuelto queda listo para cerrar y se avisa a quienes cierran; tras el cierre puede calificar durante el mismo plazo.",
+      unit: "días hábiles",
+      placeholder: "3",
+      parse: z
+        .string()
+        .trim()
+        .regex(/^\d+$/, "Escribe un número entero de días.")
+        .transform(Number)
+        .refine((n) => n >= 1 && n <= 30, "Escribe entre 1 y 30 días."),
     },
   };
 

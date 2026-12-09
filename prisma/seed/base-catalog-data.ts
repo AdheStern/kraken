@@ -133,6 +133,12 @@ export const PARAMETERS = [
     description:
       "% del SLA consumido en que se avisa al encargado y al coordinador",
   },
+  {
+    key: "tickets.conformidad_plazo_dias",
+    value: 3,
+    description:
+      "Días hábiles que tiene el cliente del portal para responder su conformidad antes de que el ticket quede listo para cerrar",
+  },
 ];
 
 // REGLA: tiempos de SLA confirmados por DIMA (AGENTS.md §2.7): primera respuesta / resolución en minutos, iguales

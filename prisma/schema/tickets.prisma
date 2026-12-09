@@ -30,6 +30,16 @@ enum TicketPriority {
   @@schema("tickets")
 }
 
+// Estado de la conformidad del cliente en el ciclo de resolución actual (§2.11, decisión 2026-12-09).
+enum ConformityStatus {
+  PENDIENTE
+  CONFORME
+  NO_CONFORME
+  SIN_RESPUESTA
+
+  @@schema("tickets")
+}
+
 enum SubtaskStatus {
   PENDIENTE
   EN_PROGRESO
@@ -103,6 +113,9 @@ model Ticket {
   isHistorical    Boolean        @default(false) @map("es_historico")
   // POR QUÉ: la referencia del sistema anterior hace idempotente la carga: repetirla no duplica el ticket.
   previousRef     String?        @unique @map("ref_anterior")
+  // POR QUÉ: caché de la conformidad del último paso a RESUELTO para filtrar la cola de cierre y reclamar su aviso;
+  // la respuesta vive en tickets.conformidad (inmutable). null = no aplica (sin cuenta de portal o histórico).
+  conformity      ConformityStatus? @map("conformidad")
 
   project         Project?            @relation(fields: [projectId], references: [id])
   customer        Customer            @relation(fields: [customerId], references: [id])
@@ -127,6 +140,7 @@ model Ticket {
   @@index([status])
   @@index([customerId])
   @@index([ownerId])
+  @@index([status, conformity])
   @@map("ticket")
   @@schema("tickets")
 }

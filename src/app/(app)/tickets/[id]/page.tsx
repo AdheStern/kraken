@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageTour } from "@/features/help/components/page-tour";
 import { listTicketMaterials } from "@/features/inventory/queries/list-ticket-materials";
 import { AutoRefresh } from "@/features/tickets/components/auto-refresh";
+import { TicketIncidentBanner } from "@/features/tickets/components/incidents/ticket-incident-banner";
 import { TicketActions } from "@/features/tickets/components/ticket-actions";
 import { TicketHeader } from "@/features/tickets/components/ticket-header";
 import { TicketTabs } from "@/features/tickets/components/ticket-tabs";
@@ -19,6 +20,7 @@ import { TicketTimer } from "@/features/tickets/components/ticket-timer";
 import { getTicketBags } from "@/features/tickets/queries/get-ticket-bags";
 import { getTicketDetail } from "@/features/tickets/queries/get-ticket-detail";
 import { getTicketDocs } from "@/features/tickets/queries/get-ticket-docs";
+import { getTicketIncident } from "@/features/tickets/queries/get-ticket-incident";
 import { getTicketSummary } from "@/features/tickets/queries/get-ticket-summary";
 import { getTicketTime } from "@/features/tickets/queries/get-ticket-time";
 import { listTicketCannedResponses } from "@/features/tickets/queries/list-ticket-canned-responses";
@@ -68,16 +70,25 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   // TRAMPA: un id que no es uuid (p. ej. /tickets/nuevo) haría fallar la consulta con un 500 en vez de un 404.
   if (!isUuid(id)) notFound();
   const user = await requireUser();
-  const [detail, bags, time, materials, summary, docs, cannedResponses] =
-    await Promise.all([
-      loadTicketDetail(user, id),
-      getTicketBags(user, id),
-      getTicketTime(user, id),
-      listTicketMaterials(user, id),
-      getTicketSummary(user, id),
-      getTicketDocs(user, id),
-      listTicketCannedResponses(user, id),
-    ]);
+  const [
+    detail,
+    bags,
+    time,
+    materials,
+    summary,
+    docs,
+    cannedResponses,
+    incident,
+  ] = await Promise.all([
+    loadTicketDetail(user, id),
+    getTicketBags(user, id),
+    getTicketTime(user, id),
+    listTicketMaterials(user, id),
+    getTicketSummary(user, id),
+    getTicketDocs(user, id),
+    listTicketCannedResponses(user, id),
+    getTicketIncident(user, id),
+  ]);
   if (!detail || !bags || !time || !materials || !docs) notFound();
   return (
     <>
@@ -85,6 +96,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
       <div className="-mb-3 flex justify-end">
         <PageTour id="ticket-detalle" />
       </div>
+      {incident && <TicketIncidentBanner incident={incident} />}
       <TicketHeader
         ticket={detail.ticket}
         actions={

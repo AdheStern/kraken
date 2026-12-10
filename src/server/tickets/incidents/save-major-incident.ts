@@ -30,7 +30,7 @@ export async function createMajorIncidentRecord(
     return actionError("FORBIDDEN", FORBIDDEN);
   const issue = await validateReferences(tx, input);
   if (issue) return actionError("VALIDATION", issue);
-  const { areaIds, ...fields } = input;
+  const { areaIds, ...fields } = withoutBlankNotes(input);
   const incident = await tx.majorIncident.create({
     data: {
       ...fields,
@@ -66,7 +66,7 @@ export async function updateMajorIncidentRecord(
       priority: true,
     },
   });
-  const { areaIds, ...fields } = input;
+  const { areaIds, ...fields } = withoutBlankNotes(input);
   await tx.majorIncidentArea.deleteMany({ where: { incidentId } });
   await tx.majorIncident.update({
     where: { id: incidentId },
@@ -93,4 +93,8 @@ async function validateReferences(
     select: { id: true },
   });
   return technology ? null : "La tecnología no existe o está dada de baja.";
+}
+
+function withoutBlankNotes(input: IncidentFields): IncidentFields {
+  return { ...input, internalNotes: input.internalNotes || null };
 }

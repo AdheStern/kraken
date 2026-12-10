@@ -22,8 +22,7 @@ export const majorIncidentSchema = z.object({
     .string()
     .trim()
     .max(4000, "Las notas admiten hasta 4000 caracteres.")
-    .nullable()
-    .transform((notes) => notes || null),
+    .nullable(),
   technologyId: z.uuid().nullable(),
   areaIds: z.array(z.uuid()).min(1, "Elige al menos un área."),
   priority: z.enum(["BAJA", "MEDIA", "ALTA", "CRITICA"]),
@@ -62,8 +61,8 @@ export const resolveMajorIncidentSchema = z.object({
   summary: text("el resumen de la resolución", 4000),
 });
 
-export type MajorIncidentInput = z.input<typeof majorIncidentSchema>;
-export type UpdateMajorIncidentInput = z.input<
+export type MajorIncidentInput = z.infer<typeof majorIncidentSchema>;
+export type UpdateMajorIncidentInput = z.infer<
   typeof updateMajorIncidentSchema
 >;
 export type IncidentTicketLinkInput = z.infer<typeof incidentTicketLinkSchema>;
@@ -74,4 +73,3 @@ export type IncidentUpdateInput = z.infer<typeof incidentUpdateSchema>;
 export type ResolveMajorIncidentInput = z.infer<
   typeof resolveMajorIncidentSchema
 >;
-export type MajorIncidentData = z.output<typeof majorIncidentSchema>;

@@ -46,7 +46,11 @@ async function LoginCardLoader({
 }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
   const error =
-    typeof params.error === "string" ? toOAuthErrorMessage(params.error) : null;
+    typeof params.error === "string"
+      ? toOAuthErrorMessage(params.error)
+      : params.motivo === "inactividad"
+        ? "Cerramos tu sesión por inactividad. Vuelve a entrar."
+        : null;
   return (
     <LoginCard
       callbackURL={toSafeCallbackURL(params.callbackURL)}

@@ -29,6 +29,7 @@ export const CUSTOMER_PORTAL_MANUAL: Manual = {
         "Si varias personas de tu empresa usan la cuenta, cada una registra su propio teléfono: hasta 5, en «Mi seguridad» (el escudo junto a tu nombre), con la contraseña y el código de un teléfono ya registrado. Ahí también quitas el de quien deja de atender a DIMA.",
         "En un equipo que solo usas tú, al escribir el código marca «No pedir el código en este navegador por 30 días»: ahí solo te pedirá la contraseña. Si pierdes ese equipo, entra desde otro y usa «Dejar de confiar en todos» en «Mi seguridad».",
         "Si pierdes el teléfono, entra con otro de los registrados o con uno de los códigos de respaldo (cada uno sirve una vez). Si tampoco los tienes, pide a DIMA que restablezca tu segundo factor.",
+        "Si dejas Kraken sin usar un rato (15 minutos, salvo que DIMA defina otro tiempo), te avisa un minuto antes y cierra la sesión. Con «Seguir conectado» sigues donde estabas.",
       ],
       link: { href: "/cuenta/contrasena", label: "Cambiar contraseña" },
     },

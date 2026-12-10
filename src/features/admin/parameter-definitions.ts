@@ -6,6 +6,7 @@ import Decimal from "decimal.js";
 import { z } from "zod";
 
 export const PARAMETER_KEYS = [
+  "auth.inactividad_min",
   "cv.umbral_gg_usd",
   "cv.aviso_renovacion_dias",
   "cv.precio_final_desvio_max_pct",
@@ -166,6 +167,18 @@ export const PARAMETER_DEFINITIONS: Record<ParameterKey, ParameterDefinition> =
         .regex(/^\d+$/, "Escribe un % entero.")
         .transform(Number)
         .refine((n) => n >= 1 && n <= 300, "Escribe un % entre 1 y 300."),
+    },
+    "auth.inactividad_min": {
+      label: "Cierre de sesión por inactividad",
+      help: "Minutos sin actividad tras los que se cierra la sesión de las cuentas con contraseña (portal de clientes y emergencia), con aviso el último minuto. El personal que entra con Microsoft no se ve afectado.",
+      unit: "min",
+      placeholder: "15",
+      parse: z
+        .string()
+        .trim()
+        .regex(/^\d+$/, "Escribe un número entero de minutos.")
+        .transform(Number)
+        .refine((n) => n >= 2 && n <= 240, "Escribe entre 2 y 240 minutos."),
     },
     "tickets.conformidad_plazo_dias": {
       label: "Plazo de la conformidad del cliente",

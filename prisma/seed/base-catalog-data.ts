@@ -140,6 +140,12 @@ export const PARAMETERS = [
       "% del SLA consumido sin cumplirlo en que se escala al gerente de las áreas del ticket [CONFIRMAR]",
   },
   {
+    key: "auth.inactividad_min",
+    value: 15,
+    description:
+      "Minutos sin actividad tras los que se cierra la sesión de las cuentas con contraseña (portal y emergencia) [CONFIRMAR]",
+  },
+  {
     key: "tickets.conformidad_plazo_dias",
     value: 3,
     description:

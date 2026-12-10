@@ -1,6 +1,7 @@
 // src/app/(app)/layout.tsx
 // Shell de la aplicación autenticada: riel azul DIMA con navegación por rol y usuario, barra con el contador
-// abierto, atajos de teclado, avisos y tema, y el área de trabajo.
+// abierto, atajos de teclado, avisos y tema, el área de trabajo y el cierre por inactividad de las cuentas con
+// contraseña.
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppNav } from "@/components/app-shell/app-nav";
@@ -11,6 +12,7 @@ import { RoleNav } from "@/components/app-shell/role-nav";
 import { SidebarFx } from "@/components/app-shell/sidebar-fx";
 import { SidebarUser } from "@/components/app-shell/sidebar-user";
 import { KrakenMark } from "@/components/brand/kraken-mark";
+import { IdleSignOutGate } from "@/components/security/idle-sign-out-gate";
 import { SearchButton } from "@/components/shortcuts/search-button";
 import { ShortcutsButton } from "@/components/shortcuts/shortcuts-button";
 import { ShortcutsProvider } from "@/components/shortcuts/shortcuts-provider";
@@ -87,6 +89,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
           <div className="flex flex-1 flex-col">{children}</div>
+          <Suspense fallback={null}>
+            <IdleSignOutGate />
+          </Suspense>
         </SidebarInset>
       </SidebarProvider>
     </ShortcutsProvider>

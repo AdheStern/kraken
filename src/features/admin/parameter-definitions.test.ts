@@ -59,6 +59,8 @@ describe("parámetros del sistema", () => {
 
   it("el plazo de la conformidad son días hábiles enteros entre 1 y 30", () => {
     expect(parse("tickets.conformidad_plazo_dias", "3").data).toBe(3);
+    expect(parse("auth.inactividad_min", "15").data).toBe(15);
+    expect(parse("auth.inactividad_min", "1").success).toBe(false);
     expect(parse("tickets.conformidad_plazo_dias", "0").success).toBe(false);
     expect(parse("tickets.conformidad_plazo_dias", "31").success).toBe(false);
   });

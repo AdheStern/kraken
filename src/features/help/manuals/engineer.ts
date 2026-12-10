@@ -56,6 +56,7 @@ export const ENGINEER_MANUAL: Manual = {
       steps: [
         "Tableros → Ingenieros muestra tu tiempo registrado (en y fuera de horario), tu utilización, tus tickets a cargo y trabajados, las horas descontadas de los que tienes a cargo, tu SLA y tus registros tardíos.",
         "Elige el mes, el quarter o el año arriba. Más abajo están tu tiempo por semana y la lista de tus tickets con el tiempo que les dedicaste.",
+        "«Actividad del último año» pinta cada día según tus atenciones, los tickets distintos en que registraste tiempo (más oscuro, más atenciones), y abajo los clientes con más atenciones.",
         "Solo ves tus propias cifras; tu gerente y tu coordinador ven las de su área.",
       ],
       link: { href: "/tableros/ingenieros", label: "Ver mi desempeño" },

@@ -15,6 +15,7 @@ type Props = {
   description: string;
   showCity?: boolean;
   showArea?: boolean;
+  showPeriod?: boolean;
   exportHref?: string;
 };
 
@@ -24,6 +25,7 @@ export function DashboardHeader({
   description,
   showCity,
   showArea = true,
+  showPeriod = true,
   exportHref,
 }: Props) {
   return (
@@ -60,6 +62,7 @@ export function DashboardHeader({
         areas={showArea ? context.options.areas : []}
         cities={context.options.cities}
         showCity={showCity}
+        showPeriod={showPeriod}
       />
     </>
   );

@@ -13,7 +13,7 @@ export const GENERAL_MANAGER_MANUAL: Manual = {
         "Tableros abre Ventas; arriba eliges el periodo, el área y la ciudad.",
         "Cada cifra se compara con el periodo anterior y, si hay meta, muestra el avance.",
         "Exportar a Excel descarga exactamente lo que estás viendo, con los mismos filtros.",
-        "Ingenieros compara el desempeño de cada ingeniero (tiempo, utilización, SLA, tickets) y abre su detalle con sus tickets.",
+        "Ingenieros compara el desempeño de cada ingeniero (tiempo, utilización, SLA, tickets) y abre su detalle con sus tickets y sus atenciones del año; arriba están las atenciones del equipo y «Carga de la semana» es el calendario con los tickets de cada uno por día.",
         "Operación muestra la satisfacción de los clientes y el uso de las horas vendidas por cliente, tecnología o área: «sin bolsa» señala a quién se le cotizó de menos.",
       ],
       link: { href: "/tableros", label: "Abrir los tableros" },

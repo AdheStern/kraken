@@ -25,6 +25,7 @@ type Props = {
   areas: FilterOption[];
   cities: FilterOption[];
   showCity?: boolean;
+  showPeriod?: boolean;
 };
 
 export function DashboardFilterBar({
@@ -34,6 +35,7 @@ export function DashboardFilterBar({
   areas,
   cities,
   showCity = true,
+  showPeriod = true,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -53,22 +55,29 @@ export function DashboardFilterBar({
       className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
       data-pending={isPending || undefined}
     >
-      <FilterSelect
-        label="Tipo de periodo"
-        value={kind}
-        options={KINDS}
-        onChange={(v) =>
-          update("periodo", periods[v as PeriodKind]?.[0]?.token ?? "")
-        }
-        className="sm:w-36"
-      />
-      <FilterSelect
-        label="Periodo"
-        value={period}
-        options={periods[kind].map((p) => ({ id: p.token, label: p.label }))}
-        onChange={(v) => update("periodo", v)}
-        className="sm:w-44"
-      />
+      {showPeriod && (
+        <>
+          <FilterSelect
+            label="Tipo de periodo"
+            value={kind}
+            options={KINDS}
+            onChange={(v) =>
+              update("periodo", periods[v as PeriodKind]?.[0]?.token ?? "")
+            }
+            className="sm:w-36"
+          />
+          <FilterSelect
+            label="Periodo"
+            value={period}
+            options={periods[kind].map((p) => ({
+              id: p.token,
+              label: p.label,
+            }))}
+            onChange={(v) => update("periodo", v)}
+            className="sm:w-44"
+          />
+        </>
+      )}
       {areas.length > 0 && (
         <FilterSelect
           label="Área"

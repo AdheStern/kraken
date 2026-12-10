@@ -1,5 +1,6 @@
 // src/app/(app)/tableros/ingenieros/[userId]/page.tsx
-// Detalle del desempeño de un ingeniero en el periodo: cifras, tiempo por semana y sus tickets (AGENTS.md §6).
+// Detalle del desempeño de un ingeniero en el periodo: cifras, tiempo por semana, actividad (atenciones) del año y sus
+// tickets (AGENTS.md §6).
 // Fuera del alcance del usuario responde 404 (scopeEngineerQuery).
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -7,10 +8,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AttentionActivityCard } from "@/features/dashboards/components/attention-activity-card";
 import { DashboardHeader } from "@/features/dashboards/components/dashboard-header";
 import { EngineerKpis } from "@/features/dashboards/components/engineer-kpis";
 import { EngineerTicketsTable } from "@/features/dashboards/components/engineer-tickets-table";
 import { EngineerWeekChart } from "@/features/dashboards/components/engineer-week-chart";
+import { getEngineerActivity } from "@/features/dashboards/queries/get-engineer-activity";
 import { getEngineerDetail } from "@/features/dashboards/queries/get-engineers-dashboard";
 import { loadDashboardContext } from "@/features/dashboards/queries/load-dashboard-context";
 import {
@@ -51,6 +54,7 @@ async function EngineerBoard({
     context.filters,
   );
   if (!detail) notFound();
+  const activity = await getEngineerActivity(user, detail.userId);
   return (
     <>
       <DashboardHeader
@@ -71,6 +75,13 @@ async function EngineerBoard({
       )}
       <EngineerKpis performance={detail.performance} />
       <EngineerWeekChart weeks={detail.weeks} />
+      {activity && (
+        <AttentionActivityCard
+          title="Actividad del último año"
+          activity={activity}
+          emptyText="aún no tiene atenciones. Cada ticket en que registre tiempo en un día suma una."
+        />
+      )}
       <EngineerTicketsTable tickets={detail.tickets} />
     </>
   );

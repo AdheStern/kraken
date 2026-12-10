@@ -74,6 +74,7 @@ export const SUPPORT_COORDINATOR_MANUAL: Manual = {
         "En espera del cliente el reloj se pausa. Al 75% del plazo te llega un aviso.",
         "Tableros → Operación muestra cumplimiento de SLA, tickets abiertos y utilización de tu área.",
         "Tableros → Ingenieros muestra el desempeño de cada ingeniero de tu área, con su detalle y sus tickets.",
+        "Arriba, «Atenciones del equipo» pinta cada día según cuántos tickets trabajaron tus ingenieros. Su pestaña «Carga de la semana» es un calendario con los tickets que trabajó cada ingeniero cada día, sus horas, sus tickets abiertos a cargo y sus subtareas abiertas; cambia de semana con Anterior y Siguiente.",
       ],
       link: {
         href: "/tableros/operacion",

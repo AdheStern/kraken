@@ -2,6 +2,7 @@
 // Bolsas de un ticket: su jerarquía con saldo y consumo proyectado, las bolsas que puede sumar y su pendiente
 // sin bolsa (AGENTS.md §2.6 "consumo proyectado" con la misma función del cierre, §5 detalle).
 import { allocateTicketHours } from "@/domain/hours/allocate-ticket-hours";
+import { findCoverageDiversions } from "@/domain/hours/coverage-diversions";
 import { bagIneligibility } from "@/domain/tickets/bag-eligibility";
 import { listHourBags } from "@/features/hours/queries/list-hour-bags";
 import type { SessionUser } from "@/server/authz/roles";
@@ -73,6 +74,21 @@ export async function getTicketBags(
       cityWithoutOfficeHours: await findCityWithoutOfficeHours(
         prisma,
         ticket.cityId,
+      ),
+      diversions: findCoverageDiversions(input.intervals, input.bags).flatMap(
+        ({ bagId, ...minutes }) => {
+          const bag = summaries.get(bagId);
+          return bag
+            ? [
+                {
+                  ...minutes,
+                  bagName: bag.name,
+                  startsOn: bag.startsOn,
+                  expiresOn: bag.expiresOn,
+                },
+              ]
+            : [];
+        },
       ),
     },
     pending: ticket.pendingHours.map((p) => ({

@@ -7,15 +7,22 @@ import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { changeTicketStatus } from "../actions/change-ticket-status";
 import { TRANSITION_LABELS } from "../ticket-labels";
-import type { TicketDetail, WorkStatus } from "../types";
+import type { TicketDetail, TicketProjection, WorkStatus } from "../types";
 import { AssignOwnerDialog } from "./assign-owner-dialog";
 import { CloseTicketDialog } from "./close-ticket-dialog";
 import { ReopenTicketDialog } from "./reopen-ticket-dialog";
 import { useTicketAction } from "./use-ticket-action";
 
-type Props = Pick<TicketDetail, "ticket" | "permissions" | "engineers">;
+type Props = Pick<TicketDetail, "ticket" | "permissions" | "engineers"> & {
+  projection: TicketProjection;
+};
 
-export function TicketActions({ ticket, permissions, engineers }: Props) {
+export function TicketActions({
+  ticket,
+  permissions,
+  engineers,
+  projection,
+}: Props) {
   const { run, isPending, error } = useTicketAction();
   const { transitions, canClose } = permissions;
   const isFinished =
@@ -49,6 +56,7 @@ export function TicketActions({ ticket, permissions, engineers }: Props) {
           <CloseTicketDialog
             ticketId={ticket.id}
             awaitsCustomer={ticket.conformityStatus === "PENDIENTE"}
+            projection={projection}
           />
         )}
         {canClose && ticket.status === "CERRADO" && (

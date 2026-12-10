@@ -4,6 +4,7 @@
 import { formatMinutes } from "@/lib/format-minutes";
 import type { TicketBagsPanel } from "../types";
 import { BagHierarchyEditor } from "./bag-hierarchy-editor";
+import { CoverageDiversionsNotice } from "./coverage-diversions-notice";
 import { PendingHoursList } from "./pending-hours-list";
 
 type Props = {
@@ -55,6 +56,7 @@ export function TicketBagsTab({
         )}
         .
       </p>
+      <CoverageDiversionsNotice projection={projection} />
       <BagHierarchyEditor
         key={panel.hierarchy.map((h) => h.bag.id).join()}
         ticketId={ticketId}

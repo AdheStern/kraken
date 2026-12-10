@@ -83,6 +83,7 @@ describe("bolsas del ticket", () => {
       pendingMinutes: 0,
       waivedMinutes: 0,
       cityWithoutOfficeHours: null,
+      diversions: [],
     });
     expect(
       panel?.hierarchy.map((h) => [h.priority, h.projectedMinutes]),
@@ -96,6 +97,29 @@ describe("bolsas del ticket", () => {
       (await db.hourBag.findUniqueOrThrow({ where: { id: f.bags[0].id } }))
         .balanceMinutes,
     ).toBe(180);
+  });
+
+  it("explica el trabajo anterior al inicio de un contrato (VIGENCIA-01, M6)", async () => {
+    const f = await createTicketFixture(db, [
+      {
+        modality: "H8X5",
+        minutes: 0,
+        contract: { startsOn: "2026-10-17", uncapped: true },
+      },
+      { modality: "H8X5", minutes: 600 },
+    ]);
+    await addTimeEntry(db, f.ticket.id, "2026-10-16T17:30", "2026-10-16T18:00");
+    await addTimeEntry(db, f.ticket.id, "2026-10-16T18:15", "2026-10-16T19:30");
+    await addTimeEntry(db, f.ticket.id, "2026-10-17T10:00", "2026-10-17T10:40");
+
+    const panel = await getTicketBags(f.coordinator, f.ticket.id);
+    expect(panel?.projection.diversions).toEqual([
+      expect.objectContaining({
+        beforeStartMinutes: 105,
+        afterEndMinutes: 0,
+        startsOn: "2026-10-17",
+      }),
+    ]);
   });
 });
 

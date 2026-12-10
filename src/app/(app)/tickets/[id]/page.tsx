@@ -89,6 +89,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
             ticket={detail.ticket}
             permissions={detail.permissions}
             engineers={detail.engineers}
+            projection={bags.projection}
           />
         }
       />

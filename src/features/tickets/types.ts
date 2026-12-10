@@ -119,6 +119,16 @@ export type TicketProjection = {
   waivedMinutes: number;
   // POR QUÉ: sin horario de oficina el ticket no se cierra; la pestaña lo advierte antes (§2.5).
   cityWithoutOfficeHours: string | null;
+  diversions: CoverageDiversionView[];
+};
+
+// Trabajo que una bolsa no recibe por su vigencia y pasa a la siguiente o queda sin bolsa (§2.4, M6).
+export type CoverageDiversionView = {
+  bagName: string;
+  beforeStartMinutes: number;
+  startsOn: string | null;
+  afterEndMinutes: number;
+  expiresOn: string | null;
 };
 
 export type PendingView = {

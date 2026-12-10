@@ -238,6 +238,7 @@ model Asset {
   moves         AssetMovement[]     @relation("MovementAsset")
   movesFrom     AssetMovement[]     @relation("MovementFromAsset")
   movesTo       AssetMovement[]     @relation("MovementToAsset")
+  warrantyLog   WarrantyNotice[]
 
   @@index([custodianId])
   @@index([warehouseId])
@@ -508,5 +509,21 @@ model DeviceSync {
   error      String?
 
   @@map("sincronizacion")
+  @@schema("activos")
+}
+
+// Avisos de garantía por vencer enviados a TI (job assets.warranty-notify, AGENTS.md §2.12): uno por activo, umbral y
+// fecha de fin; si la garantía se extiende, la fecha nueva vuelve a avisarse.
+model WarrantyNotice {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  assetId       String   @map("activo_id") @db.Uuid
+  days          Int      @map("dias")
+  warrantyUntil DateTime @map("garantia_hasta") @db.Date
+  sentAt        DateTime @default(now()) @map("enviado_en") @db.Timestamptz
+
+  asset Asset @relation(fields: [assetId], references: [id])
+
+  @@unique([assetId, days, warrantyUntil])
+  @@map("aviso_garantia")
   @@schema("activos")
 }

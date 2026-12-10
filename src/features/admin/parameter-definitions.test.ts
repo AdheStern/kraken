@@ -39,6 +39,13 @@ describe("parámetros del sistema", () => {
     expect(parse("cv.aviso_renovacion_dias", "400").success).toBe(false);
   });
 
+  it("los avisos de garantía son días enteros, sin repetir y de mayor a menor", () => {
+    expect(parse("activos.aviso_garantia_dias", "15 60").data).toEqual([
+      60, 15,
+    ]);
+    expect(parse("activos.aviso_garantia_dias", "-1").success).toBe(false);
+  });
+
   it("el aviso de vencimiento son días enteros entre 1 y 365", () => {
     expect(parse("horas.aviso_vencimiento_dias", "30").data).toBe(30);
     expect(parse("horas.aviso_vencimiento_dias", "0").success).toBe(false);

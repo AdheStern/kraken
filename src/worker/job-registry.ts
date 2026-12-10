@@ -2,6 +2,7 @@
 // Registro de jobs del worker (patrón Registry, AGENTS.md §9): agregar un job no toca el motor que los corre.
 import { approvalsReminderJob } from "./handlers/approvals-reminder";
 import { assetsSyncDevicesJob } from "./handlers/assets-sync-devices";
+import { assetsWarrantyNotifyJob } from "./handlers/assets-warranty-notify";
 import { bagsCheckThresholdsJob } from "./handlers/bags-check-thresholds";
 import { bagsExpireJob } from "./handlers/bags-expire";
 import { fxFetchOfficialJob } from "./handlers/fx-fetch-official";
@@ -31,6 +32,7 @@ export const JOBS: readonly JobDefinition[] = [
   approvalsReminderJob,
   renewalsNotifyJob,
   assetsSyncDevicesJob,
+  assetsWarrantyNotifyJob,
   ticketsConformityOverdueJob,
   pushDispatchJob,
 ];

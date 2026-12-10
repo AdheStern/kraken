@@ -112,6 +112,12 @@ export const PARAMETERS = [
       "Días antes del fin de vigencia de una línea en que se avisa su renovación (lista)",
   },
   {
+    key: "activos.aviso_garantia_dias",
+    value: [60, 15],
+    description:
+      "Días antes del fin de la garantía de un activo en que se avisa a TI (lista)",
+  },
+  {
     key: "horas.alerta_consumo_pct",
     value: [80, 100],
     description: "% de consumo de una bolsa que dispara un aviso (lista)",

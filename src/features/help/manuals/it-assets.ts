@@ -104,6 +104,7 @@ export const IT_ASSETS_MANUAL: Manual = {
       steps: [
         "Ctrl+K encuentra un equipo por etiqueta, serial, modelo o nombre, y una pieza por su serial.",
         "Tableros → Activos muestra el parque de hoy: por estado, tipo, ciudad y antigüedad, y lo que pide atención (fuera de dominio, disco sin cifrar, sin cumplir políticas, sin conectarse en 30 días, garantías, recepciones y solicitudes pendientes) y el origen de cada ficha.",
+        "Cada mañana Kraken te avisa en la bandeja y por correo de los equipos cuya garantía vence en 60 y en 15 días (Administración → Parámetros, «Aviso de garantía»), una vez por equipo y fecha.",
       ],
       link: { href: "/tableros/activos", label: "Tablero de activos" },
     },

@@ -39,6 +39,7 @@ export const NOTIFICATION_EVENTS = {
   ACTIVO_PIEZAS: "Cambiaron las piezas de tu equipo",
   ACTIVO_SOLICITUD: "Una solicitud de activo cambió o espera tu decisión",
   ACTIVO_BAJA: "Una baja de activo espera tu decisión o fue decidida",
+  ACTIVO_GARANTIA: "La garantía de un activo está por vencer",
   ACTIVO_CUSTODIO_DISTINTO:
     "El usuario de Intune de un equipo no es su custodio",
   CONTADOR_OLVIDADO: "Un contador lleva más de 10 h corriendo",

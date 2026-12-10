@@ -6,6 +6,7 @@ import Decimal from "decimal.js";
 import { z } from "zod";
 
 export const PARAMETER_KEYS = [
+  "activos.aviso_garantia_dias",
   "auth.inactividad_min",
   "cv.umbral_gg_usd",
   "cv.aviso_renovacion_dias",
@@ -76,6 +77,13 @@ const dayList = z
 
 export const PARAMETER_DEFINITIONS: Record<ParameterKey, ParameterDefinition> =
   {
+    "activos.aviso_garantia_dias": {
+      label: "Aviso de garantía",
+      help: "Días antes del fin de la garantía de un activo en que se avisa a TI; uno por cada número.",
+      unit: "días",
+      placeholder: "60, 15",
+      parse: dayList,
+    },
     "cv.umbral_gg_usd": {
       label: "Umbral del gerente general",
       help: "Total de venta desde el que el GG también aprueba. Rige para las versiones que se envíen desde ahora; las enviadas conservan el suyo.",

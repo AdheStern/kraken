@@ -27,6 +27,18 @@ export const SUPPORT_COORDINATOR_MANUAL: Manual = {
       link: { href: "/admin/plantillas-ticket", label: "Ver las plantillas" },
     },
     {
+      heading: "Respuestas predefinidas",
+      steps: [
+        "Administración → Respuestas predefinidas guarda por área los textos que se repiten al comentar: nombre, texto y si va al cliente o queda interno por defecto.",
+        "El texto admite {{numero}}, {{titulo}}, {{cliente}}, {{encargado}} y {{estado}}; nunca horas, bolsas ni montos. Una variable fuera de esa lista no deja guardar la respuesta.",
+        "En la pestaña Comentarios del ticket, «Respuesta predefinida» pone el texto ya completado y marca si va al cliente; revísalo y edítalo antes de comentar.",
+      ],
+      link: {
+        href: "/admin/respuestas-predefinidas",
+        label: "Ver las respuestas",
+      },
+    },
+    {
       heading: "Lecciones aprendidas del ticket",
       steps: [
         "En la pestaña Documentación del ticket enlazas los proyectos de documentación de su cliente.",

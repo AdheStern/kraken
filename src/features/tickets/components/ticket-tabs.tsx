@@ -10,6 +10,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { TicketMaterials } from "@/features/inventory/queries/list-ticket-materials";
 import type { TicketDocs } from "../queries/get-ticket-docs";
 import type { TicketSummary } from "../queries/get-ticket-summary";
+import type { CannedResponseOption } from "../queries/list-ticket-canned-responses";
 import type { TicketBagsPanel, TicketDetail, TicketTime } from "../types";
 import { AttachmentsPanel } from "./attachments-panel";
 import { CommentsPanel } from "./comments-panel";
@@ -28,6 +29,7 @@ type Props = {
   materials: TicketMaterials;
   summary: TicketSummary | null;
   docs: TicketDocs;
+  cannedResponses: CannedResponseOption[];
 };
 
 export function TicketTabs({
@@ -37,6 +39,7 @@ export function TicketTabs({
   materials,
   summary,
   docs,
+  cannedResponses,
 }: Props) {
   const isFinished =
     detail.ticket.status === "CERRADO" || detail.ticket.status === "CANCELADO";
@@ -137,6 +140,7 @@ export function TicketTabs({
           ticketId={detail.ticket.id}
           comments={detail.comments}
           canComment={detail.permissions.canComment}
+          cannedResponses={cannedResponses}
         />
       </TabsContent>
       <TabsContent value="adjuntos">

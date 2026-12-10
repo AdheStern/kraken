@@ -1,7 +1,8 @@
 // src/features/admin/admin-sections.ts
 // Secciones de la administración (AGENTS.md §5) agrupadas, con quién las gestiona (§2.9) y su ruta.
 
-// POR QUÉ: "support" son las plantillas de ticket, que gestionan coordinadores y gerentes de área (§2.6).
+// POR QUÉ: "support" son las plantillas de ticket y las respuestas predefinidas, que gestionan coordinadores y
+// gerentes de área (§2.6).
 export type AdminAccess = "system" | "commercial" | "support";
 
 export type AdminSectionKey =
@@ -21,6 +22,7 @@ export type AdminSectionKey =
   | "tipos-servicio"
   | "fases-documentacion"
   | "plantillas-ticket"
+  | "respuestas-predefinidas"
   | "usuarios"
   | "grupos-entra"
   | "parametros"
@@ -150,6 +152,13 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         "Plantillas de ticket",
         "Trabajos que se repiten: título, prioridad y subtareas en orden para el alta.",
         "/admin/plantillas-ticket",
+        "support",
+      ),
+      section(
+        "respuestas-predefinidas",
+        "Respuestas predefinidas",
+        "Textos que se repiten al comentar un ticket, con su número, cliente o encargado.",
+        "/admin/respuestas-predefinidas",
         "support",
       ),
     ],

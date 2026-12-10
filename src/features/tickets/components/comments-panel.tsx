@@ -12,13 +12,25 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { addComment } from "../actions/add-comment";
+import type { CannedResponseOption } from "../queries/list-ticket-canned-responses";
 import type { CommentView } from "../types";
+import { CannedResponsePicker } from "./canned-response-picker";
 import { formatDateTime } from "./ticket-dates";
 import { useTicketAction } from "./use-ticket-action";
 
-type Props = { ticketId: string; comments: CommentView[]; canComment: boolean };
+type Props = {
+  ticketId: string;
+  comments: CommentView[];
+  canComment: boolean;
+  cannedResponses: CannedResponseOption[];
+};
 
-export function CommentsPanel({ ticketId, comments, canComment }: Props) {
+export function CommentsPanel({
+  ticketId,
+  comments,
+  canComment,
+  cannedResponses,
+}: Props) {
   const [body, setBody] = useState("");
   const [isPublic, setIsPublic] = useState(false);
   const { run, isPending, error } = useTicketAction();
@@ -31,6 +43,13 @@ export function CommentsPanel({ ticketId, comments, canComment }: Props) {
     <div className="flex flex-col gap-4">
       {canComment && (
         <div className="kr-surface flex flex-col gap-3 rounded-xl p-4">
+          <CannedResponsePicker
+            options={cannedResponses}
+            onPick={(option) => {
+              setBody(option.text);
+              setIsPublic(option.isPublic);
+            }}
+          />
           <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
             Comentario
             <Textarea

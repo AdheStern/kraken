@@ -21,6 +21,7 @@ import { getTicketDetail } from "@/features/tickets/queries/get-ticket-detail";
 import { getTicketDocs } from "@/features/tickets/queries/get-ticket-docs";
 import { getTicketSummary } from "@/features/tickets/queries/get-ticket-summary";
 import { getTicketTime } from "@/features/tickets/queries/get-ticket-time";
+import { listTicketCannedResponses } from "@/features/tickets/queries/list-ticket-canned-responses";
 import { requireUser } from "@/server/session";
 
 // POR QUÉ: cache() comparte la lectura del detalle entre el título de la pestaña y la página.
@@ -67,14 +68,16 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   // TRAMPA: un id que no es uuid (p. ej. /tickets/nuevo) haría fallar la consulta con un 500 en vez de un 404.
   if (!isUuid(id)) notFound();
   const user = await requireUser();
-  const [detail, bags, time, materials, summary, docs] = await Promise.all([
-    loadTicketDetail(user, id),
-    getTicketBags(user, id),
-    getTicketTime(user, id),
-    listTicketMaterials(user, id),
-    getTicketSummary(user, id),
-    getTicketDocs(user, id),
-  ]);
+  const [detail, bags, time, materials, summary, docs, cannedResponses] =
+    await Promise.all([
+      loadTicketDetail(user, id),
+      getTicketBags(user, id),
+      getTicketTime(user, id),
+      listTicketMaterials(user, id),
+      getTicketSummary(user, id),
+      getTicketDocs(user, id),
+      listTicketCannedResponses(user, id),
+    ]);
   if (!detail || !bags || !time || !materials || !docs) notFound();
   return (
     <>
@@ -101,6 +104,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
         materials={materials}
         summary={summary}
         docs={docs}
+        cannedResponses={cannedResponses}
       />
     </>
   );

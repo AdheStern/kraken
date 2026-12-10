@@ -38,12 +38,12 @@ function weekStarts(window: TimeInterval): string[] {
   return weeks;
 }
 
-function mondayOf(date: string): string {
+export function mondayOf(date: string): string {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
   return addDays(date, -((weekday + 6) % 7));
 }
 
-function addDays(date: string, days: number): string {
+export function addDays(date: string, days: number): string {
   const time = new Date(`${date}T00:00:00Z`).getTime() + days * DAY_MS;
   return new Date(time).toISOString().slice(0, 10);
 }

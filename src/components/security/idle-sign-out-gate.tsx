@@ -5,7 +5,8 @@ import { getIntParameter } from "@/server/parameters";
 import { managesOwnSecondFactor } from "@/server/session";
 import { IdleSignOut } from "./idle-sign-out";
 
-const DEFAULT_MINUTES = 15;
+// POR QUÉ: un plazo holgado evita cerrar la sesión a quien solo hizo una pausa (decisión 2026-12-10).
+const DEFAULT_MINUTES = 60;
 
 export async function IdleSignOutGate() {
   if (!(await managesOwnSecondFactor())) return null;

@@ -21,13 +21,13 @@ test.describe("cuenta con contraseña", () => {
     await page.waitForFunction(() =>
       localStorage.getItem("kraken:ultima-actividad"),
     );
-    await page.clock.fastForward("14:05");
+    await page.clock.fastForward("00:59:05");
     const dialog = page.getByRole("dialog", { name: "¿Sigues ahí?" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Seguir conectado" }).click();
     await expect(dialog).toBeHidden();
 
-    await page.clock.fastForward("15:05");
+    await page.clock.fastForward("01:00:05");
     await page.waitForURL(/\/login\?.*motivo=inactividad/);
     await expect(
       page.getByText("Cerramos tu sesión por inactividad"),
@@ -41,7 +41,7 @@ test.describe("personal con Microsoft", () => {
   test("no se cierra por inactividad", async ({ page }) => {
     await page.clock.install();
     await page.goto("/inicio");
-    await page.clock.fastForward("20:00");
+    await page.clock.fastForward("01:05:00");
     await expect(
       page.getByRole("dialog", { name: "¿Sigues ahí?" }),
     ).toHaveCount(0);

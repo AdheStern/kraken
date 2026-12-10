@@ -141,7 +141,7 @@ export const PARAMETERS = [
   },
   {
     key: "auth.inactividad_min",
-    value: 15,
+    value: 60,
     description:
       "Minutos sin actividad tras los que se cierra la sesión de las cuentas con contraseña (portal y emergencia) [CONFIRMAR]",
   },

@@ -172,7 +172,7 @@ export const PARAMETER_DEFINITIONS: Record<ParameterKey, ParameterDefinition> =
       label: "Cierre de sesión por inactividad",
       help: "Minutos sin actividad tras los que se cierra la sesión de las cuentas con contraseña (portal de clientes y emergencia), con aviso el último minuto. El personal que entra con Microsoft no se ve afectado.",
       unit: "min",
-      placeholder: "15",
+      placeholder: "60",
       parse: z
         .string()
         .trim()

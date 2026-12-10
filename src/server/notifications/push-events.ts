@@ -18,5 +18,6 @@ export const PUSH_EVENTS: ReadonlySet<NotificationEvent> = new Set([
   "TICKET_CONFORMIDAD",
   "TICKET_LISTO_PARA_CERRAR",
   "TICKET_RESUELTO_CLIENTE",
+  "INCIDENTE_MAYOR",
   "SOLICITUD_ESTADO",
 ]);

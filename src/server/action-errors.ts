@@ -14,6 +14,7 @@ import {
   InventoryStateError,
 } from "@/server/inventory/inventory-errors";
 import { logInRequest } from "@/server/request-log";
+import { IncidentRollbackError } from "@/server/tickets/incidents/incident-rollback-error";
 
 // POR QUÉ: los triggers de cv (ADR-11) responden con check_violation y estos textos; se reportan como estado inválido.
 // TRAMPA: anclado a «La versión»; los libros de horas e inventario también dicen «es inmutable».
@@ -44,7 +45,10 @@ export function toActionError<T>(
       "El almacén de archivos no respondió. Intenta de nuevo en unos minutos.",
     );
   }
-  if (error instanceof AssetRuleError) {
+  if (
+    error instanceof AssetRuleError ||
+    error instanceof IncidentRollbackError
+  ) {
     return actionError(error.code, error.message);
   }
   if (error instanceof BagStateError || error instanceof InventoryStateError) {

@@ -1,6 +1,7 @@
 // src/features/tickets/queries/get-ticket-docs.ts
-// Documentación de un ticket: proyectos enlazados, los del cliente que se pueden enlazar, las lecciones escritas
-// desde él y las fases activas donde escribir una (AGENTS.md §2.10; decisión 2026-12-09).
+// Documentación de un ticket: proyectos enlazados (suyos o heredados de su proyecto de tickets), los del cliente que
+// se pueden enlazar, las lecciones escritas desde él y las fases activas donde escribir una (AGENTS.md §2.10;
+// decisiones 2026-12-09 y 2026-12-10).
 import { canDeleteDocument } from "@/server/authz/documentation-permissions";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeDocProjectQuery } from "@/server/authz/scope-doc-project-query";
@@ -11,8 +12,15 @@ import {
 } from "@/server/authz/ticket-doc-permissions";
 import { prisma } from "@/server/db";
 import { selectFileStore } from "@/server/files/select-file-store";
+import { linkedToTicket } from "@/server/tickets/ticket-linked-doc-projects";
 
 type Option = { id: string; label: string };
+
+// POR QUÉ: un enlace heredado del proyecto de tickets se quita desde el proyecto, no desde el ticket.
+export type LinkedDocProject = Option & {
+  isDirect: boolean;
+  fromProject: string | null;
+};
 
 export type TicketLessonView = {
   id: string;
@@ -29,7 +37,7 @@ export type TicketDocs = {
   canLink: boolean;
   canWriteLesson: boolean;
   filesEnabled: boolean;
-  linked: Option[];
+  linked: LinkedDocProject[];
   available: Option[];
   phases: Option[];
   lessons: TicketLessonView[];
@@ -53,11 +61,6 @@ export async function getTicketDocs(
       ownerId: true,
       areas: { select: { areaId: true } },
       subtasks: { select: { assigneeId: true } },
-      docProjects: {
-        where: { project: scopeDocProjectQuery(user) },
-        select: { project: { select: { id: true, name: true } } },
-        orderBy: { linkedAt: "asc" },
-      },
     },
   });
   if (!ticket) return null;
@@ -69,10 +72,7 @@ export async function getTicketDocs(
       s.assigneeId ? [s.assigneeId] : [],
     ),
   };
-  const linked = ticket.docProjects.map(({ project }) => ({
-    id: project.id,
-    label: project.name,
-  }));
+  const linked = await listLinked(user, ticketId);
   const [available, phases, lessons] = await Promise.all([
     prisma.docProject.findMany({
       where: {
@@ -103,6 +103,31 @@ export async function getTicketDocs(
     phases: phases.map((p) => ({ id: p.id, label: p.name })),
     lessons,
   };
+}
+
+async function listLinked(
+  user: SessionUser,
+  ticketId: string,
+): Promise<LinkedDocProject[]> {
+  const rows = await prisma.docProject.findMany({
+    where: { AND: [linkedToTicket(ticketId), scopeDocProjectQuery(user)] },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      tickets: { where: { ticketId }, select: { ticketId: true } },
+      ticketProjects: {
+        where: { project: { tickets: { some: { id: ticketId } } } },
+        select: { project: { select: { name: true } } },
+      },
+    },
+  });
+  return rows.map((p) => ({
+    id: p.id,
+    label: p.name,
+    isDirect: p.tickets.length > 0,
+    fromProject: p.ticketProjects[0]?.project.name ?? null,
+  }));
 }
 
 async function listLessons(

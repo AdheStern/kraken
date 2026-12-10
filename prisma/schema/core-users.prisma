@@ -60,6 +60,7 @@ model UserProfile {
   docProjectsCreated      DocProject[]             @relation("DocProjectCreator")
   docDocuments            DocDocument[]            @relation("DocDocumentUploader")
   ticketDocLinks          TicketDocProject[]
+  projectDocLinks         ProjectDocProject[]
   docDocumentsEdited      DocDocument[]            @relation("DocDocumentEditor")
   ticketRequests          TicketRequest[]          @relation("TicketRequester")
   ticketRequestsHandled   TicketRequest[]          @relation("TicketRequestHandler")

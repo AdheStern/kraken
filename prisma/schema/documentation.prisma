@@ -30,13 +30,14 @@ model DocProject {
   createdAt    DateTime @default(now()) @map("creado_en") @db.Timestamptz
   updatedAt    DateTime @updatedAt @map("actualizado_en") @db.Timestamptz
 
-  customer     Customer               @relation(fields: [customerId], references: [id])
-  contact      CustomerContact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  owner        UserProfile            @relation("DocProjectOwner", fields: [ownerId], references: [userId])
-  createdBy    UserProfile            @relation("DocProjectCreator", fields: [createdById], references: [userId])
-  technologies DocProjectTechnology[]
-  documents    DocDocument[]
-  tickets      TicketDocProject[]
+  customer       Customer               @relation(fields: [customerId], references: [id])
+  contact        CustomerContact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  owner          UserProfile            @relation("DocProjectOwner", fields: [ownerId], references: [userId])
+  createdBy      UserProfile            @relation("DocProjectCreator", fields: [createdById], references: [userId])
+  technologies   DocProjectTechnology[]
+  documents      DocDocument[]
+  tickets        TicketDocProject[]
+  ticketProjects ProjectDocProject[]
 
   @@index([customerId])
   @@map("proyecto")

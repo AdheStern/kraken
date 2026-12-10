@@ -1,6 +1,6 @@
 // src/features/tickets/actions/create-ticket-lesson.ts
-// Escribe una lección aprendida desde un ticket resuelto o cerrado, en una fase de un proyecto enlazado; la lección
-// recuerda su ticket (AGENTS.md §2.10; decisión 2026-12-09).
+// Escribe una lección aprendida desde un ticket resuelto o cerrado, en una fase de un proyecto enlazado al ticket o a
+// su proyecto de tickets; la lección recuerda su ticket (AGENTS.md §2.10; decisiones 2026-12-09 y 2026-12-10).
 "use server";
 
 import { type ActionResult, actionError } from "@/lib/action-result";
@@ -11,6 +11,7 @@ import { createDocLesson } from "@/server/documentation/create-doc-lesson";
 import { selectFileStore } from "@/server/files/select-file-store";
 import { getSessionUser } from "@/server/session";
 import { loadTicketAccess } from "@/server/tickets/load-ticket-access";
+import { linkedToTicket } from "@/server/tickets/ticket-linked-doc-projects";
 import {
   type CreateTicketLessonInput,
   createTicketLessonSchema,
@@ -57,9 +58,9 @@ async function checkTicket(
       where: { id: ticketId },
       select: { status: true },
     }),
-    prisma.ticketDocProject.findUnique({
-      where: { ticketId_projectId: { ticketId, projectId } },
-      select: { ticketId: true },
+    prisma.docProject.findFirst({
+      where: { AND: [{ id: projectId }, linkedToTicket(ticketId)] },
+      select: { id: true },
     }),
   ]);
   if (!access || !ticket)
@@ -72,7 +73,7 @@ async function checkTicket(
   if (!link)
     return actionError(
       "VALIDATION",
-      "Enlaza primero el proyecto de documentación con el ticket.",
+      "Enlaza primero el proyecto de documentación con el ticket o con su proyecto.",
     );
   return null;
 }

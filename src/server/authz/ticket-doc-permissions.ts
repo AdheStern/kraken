@@ -1,9 +1,10 @@
 // src/server/authz/ticket-doc-permissions.ts
-// Quién enlaza un ticket con la documentación y escribe una lección aprendida desde él (AGENTS.md §2.9, §2.10;
-// decisión 2026-12-09).
+// Quién enlaza un ticket o un proyecto de tickets con la documentación y escribe una lección aprendida desde el
+// ticket (AGENTS.md §2.9, §2.10; decisiones 2026-12-09 y 2026-12-10).
 import type { TicketStatus } from "@/generated/prisma/enums";
 import { isCustomerAccount, type SessionUser } from "./roles";
 import {
+  canCreateTicket,
   canLogTime,
   canManageTicket,
   type TicketAccess,
@@ -28,4 +29,13 @@ export function canWriteTicketLesson(
   return (
     LESSON_STATUSES.includes(ticket.status) && canLinkTicketDocs(user, ticket)
   );
+}
+
+// REGLA: enlaza un proyecto de tickets quien lo gestiona (crea tickets en sus áreas); sus tickets heredan el enlace.
+export function canLinkProjectDocs(
+  user: SessionUser,
+  project: { areaIds: readonly string[] },
+): boolean {
+  if (isCustomerAccount(user)) return false;
+  return canCreateTicket(user, project);
 }

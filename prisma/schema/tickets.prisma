@@ -66,11 +66,12 @@ model Project {
   createdById String        @map("creado_por_id")
   createdAt   DateTime      @default(now()) @map("creado_en") @db.Timestamptz
 
-  customer  Customer      @relation(fields: [customerId], references: [id])
-  createdBy UserProfile   @relation(fields: [createdById], references: [userId])
-  areas     ProjectArea[]
-  tickets   Ticket[]
-  hourBags  HourBag[]
+  customer    Customer            @relation(fields: [customerId], references: [id])
+  createdBy   UserProfile         @relation(fields: [createdById], references: [userId])
+  areas       ProjectArea[]
+  tickets     Ticket[]
+  hourBags    HourBag[]
+  docProjects ProjectDocProject[]
 
   @@index([customerId])
   @@map("proyecto")
@@ -91,28 +92,28 @@ model ProjectArea {
 
 // TRAMPA: el horario y los feriados que ponderan el tiempo son los de cityId (ciudad del ticket), no los del ingeniero.
 model Ticket {
-  id              String         @id @default(uuid(7)) @db.Uuid
-  number          Int            @unique @default(autoincrement()) @map("numero")
-  kind            TicketKind     @map("tipo")
-  projectId       String?        @map("proyecto_id") @db.Uuid
-  customerId      String         @map("cliente_id") @db.Uuid
-  cityId          String         @map("ciudad_id") @db.Uuid
-  priority        TicketPriority @map("prioridad")
-  slaModality     BagModality    @map("modalidad_sla")
-  title           String         @map("titulo")
-  description     String         @map("descripcion")
-  status          TicketStatus   @default(NUEVO) @map("estado")
-  ownerId         String?        @map("encargado_id")
-  createdById     String         @map("creado_por_id")
-  createdAt       DateTime       @default(now()) @map("creado_en") @db.Timestamptz
-  updatedAt       DateTime       @updatedAt @map("actualizado_en") @db.Timestamptz
-  firstResponseAt DateTime?      @map("primera_respuesta_en") @db.Timestamptz
-  resolvedAt      DateTime?      @map("resuelto_en") @db.Timestamptz
-  closedAt        DateTime?      @map("cerrado_en") @db.Timestamptz
+  id              String            @id @default(uuid(7)) @db.Uuid
+  number          Int               @unique @default(autoincrement()) @map("numero")
+  kind            TicketKind        @map("tipo")
+  projectId       String?           @map("proyecto_id") @db.Uuid
+  customerId      String            @map("cliente_id") @db.Uuid
+  cityId          String            @map("ciudad_id") @db.Uuid
+  priority        TicketPriority    @map("prioridad")
+  slaModality     BagModality       @map("modalidad_sla")
+  title           String            @map("titulo")
+  description     String            @map("descripcion")
+  status          TicketStatus      @default(NUEVO) @map("estado")
+  ownerId         String?           @map("encargado_id")
+  createdById     String            @map("creado_por_id")
+  createdAt       DateTime          @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt       DateTime          @updatedAt @map("actualizado_en") @db.Timestamptz
+  firstResponseAt DateTime?         @map("primera_respuesta_en") @db.Timestamptz
+  resolvedAt      DateTime?         @map("resuelto_en") @db.Timestamptz
+  closedAt        DateTime?         @map("cerrado_en") @db.Timestamptz
   // POR QUÉ: trabajo previo a Kraken cargado en la migración; no mide SLA ni cuenta como registro tardío (§2.6).
-  isHistorical    Boolean        @default(false) @map("es_historico")
+  isHistorical    Boolean           @default(false) @map("es_historico")
   // POR QUÉ: la referencia del sistema anterior hace idempotente la carga: repetirla no duplica el ticket.
-  previousRef     String?        @unique @map("ref_anterior")
+  previousRef     String?           @unique @map("ref_anterior")
   // POR QUÉ: caché de la conformidad del último paso a RESUELTO para filtrar la cola de cierre y reclamar su aviso;
   // la respuesta vive en tickets.conformidad (inmutable). null = no aplica (sin cuenta de portal o histórico).
   conformity      ConformityStatus? @map("conformidad")

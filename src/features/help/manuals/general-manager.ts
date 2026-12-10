@@ -40,6 +40,7 @@ export const GENERAL_MANAGER_MANUAL: Manual = {
       heading: "Tickets, bolsas e inventario",
       steps: [
         "Puedes crear, cerrar y reabrir cualquier ticket. Reabrir pide un motivo y mantiene las horas ya descontadas.",
+        "Tickets → Incidentes agrupa los tickets de una falla que afecta a varios clientes: publicas una actualización para todos y los resuelves de una vez; cerrarlos sigue siendo uno por uno.",
         "En una bolsa, Ajustar saldo y Cerrar la bolsa exigen motivo y quedan en el libro.",
         "Los ajustes de inventario que no pediste tú los apruebas o rechazas en Inventario → Ajustes.",
       ],

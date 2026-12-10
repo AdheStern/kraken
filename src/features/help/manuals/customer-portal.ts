@@ -14,6 +14,7 @@ export const CUSTOMER_PORTAL_MANUAL: Manual = {
         "Un ticket cerrado muestra las horas que se descontaron de tu contrato.",
         "Cuando DIMA lo resuelve te avisa y te pregunta si quedaste conforme: califica de 1 a 5 estrellas o, si algo falta, cuéntalo y el ticket vuelve a trabajarse. En Inicio, «Esperan tu respuesta» lista los que faltan.",
         "Responde dentro del plazo que te indica el aviso; después, DIMA puede cerrar el ticket. Aun cerrado, puedes calificarlo durante unos días: si no quedaste conforme, DIMA revisa tu motivo y decide si lo reabre.",
+        "Si DIMA atiende una falla que afecta a varios clientes, Inicio muestra «Incidente en curso» con lo que se sabe y la última actualización, mientras alguno de tus tickets esté en él.",
         "Si tu empresa lo tiene habilitado, puedes pedir trabajo, comentar, adjuntar archivos y ver el saldo de tus bolsas de horas.",
         "Para que el aviso de un ticket resuelto llegue también al teléfono o la computadora, abre la campana y elige «Recibir avisos en este dispositivo». En iPhone o iPad, primero instala Kraken (Compartir → Agregar a inicio). Al cerrar sesión, ese equipo deja de recibirlos.",
       ],

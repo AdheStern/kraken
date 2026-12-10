@@ -32,6 +32,16 @@ export const AREA_MANAGER_MANUAL: Manual = {
       link: { href: "/tickets", label: "Ir a Tickets" },
     },
     {
+      heading: "Incidentes mayores",
+      steps: [
+        "Cuando una misma falla afecta a varios clientes (una caída de un servicio, un corte del proveedor), Tickets → Incidentes crea un incidente mayor con su título, las áreas que lo gestionan, una descripción para los clientes y notas internas.",
+        "En la ficha del incidente enlazas los tickets ya abiertos o «Crear tickets para clientes» abre uno por cliente afectado, con la prioridad del incidente y la misma ciudad, SLA y encargado.",
+        "«Publicar actualización» deja el texto como comentario público en cada ticket enlazado, queda en el historial del incidente y los clientes la ven en el Inicio de su portal.",
+        "«Resolver incidente» marca resueltos todos los tickets abiertos con su resumen; cerrarlos y descontar sus horas sigue siendo uno por uno. Cada ticket enlazado muestra el aviso del incidente.",
+      ],
+      link: { href: "/tickets/incidentes", label: "Ver los incidentes" },
+    },
+    {
       heading: "Plantillas de ticket",
       steps: [
         "Para los trabajos que se repiten, Administración → Plantillas de ticket guarda una por área: nombre, título y prioridad sugeridos, una descripción guía y sus subtareas en orden.",

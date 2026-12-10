@@ -1,7 +1,7 @@
 // src/app/(app)/tickets/page.tsx
 // Tickets visibles para el usuario en tablero por estado o en lista paginada y ordenable, con filtros por
 // cliente, área, «solo míos» y, en la lista, estado (AGENTS.md §2.9 "Tickets: ver", §5 navegación).
-import { FolderKanban, History, Inbox } from "lucide-react";
+import { FolderKanban, History, Inbox, Siren } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -49,6 +49,13 @@ export default function TicketsPage({ searchParams }: PageProps<"/tickets">) {
             >
               <FolderKanban aria-hidden="true" />
               Proyectos
+            </Link>
+            <Link
+              href="/tickets/incidentes"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <Siren aria-hidden="true" />
+              Incidentes
             </Link>
             <Suspense fallback={null}>
               <HistoricalLoadLink />

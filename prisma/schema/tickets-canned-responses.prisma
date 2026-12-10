@@ -1,0 +1,22 @@
+// prisma/schema/tickets-canned-responses.prisma
+// Respuestas predefinidas por área (decisión 2026-12-10, AGENTS.md §2.6): texto con variables que se inserta en un
+// comentario del ticket. Las gestionan quienes gestionan las plantillas de ticket.
+
+model CannedResponse {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  areaId      String   @map("area_id") @db.Uuid
+  name        String   @map("nombre")
+  body        String   @map("cuerpo")
+  isPublic    Boolean  @default(false) @map("es_publica")
+  isActive    Boolean  @default(true) @map("activa")
+  createdById String   @map("creado_por_id")
+  createdAt   DateTime @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  area      Area        @relation(fields: [areaId], references: [id])
+  createdBy UserProfile @relation(fields: [createdById], references: [userId])
+
+  @@index([areaId])
+  @@map("respuesta_predefinida")
+  @@schema("tickets")
+}

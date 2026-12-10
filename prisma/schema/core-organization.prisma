@@ -45,6 +45,7 @@ model Area {
   projects           ProjectArea[]
   tickets            TicketArea[]
   ticketTemplates    TicketTemplate[]
+  cannedResponses    CannedResponse[]
   adjustmentRequests AdjustmentRequest[]
   goals              Goal[]
   ticketRequests     TicketRequest[]

@@ -52,6 +52,7 @@ model UserProfile {
   notificationPreferences NotificationPreference[]
   pushSubscriptions       PushSubscription[]
   ticketTemplates         TicketTemplate[]
+  cannedResponses         CannedResponse[]
   toursSeen               TourSeen[]
   ticketConformities      TicketConformity[]
   customerContacts        CustomerContactUser[]

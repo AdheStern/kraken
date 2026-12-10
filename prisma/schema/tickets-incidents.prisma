@@ -1,0 +1,67 @@
+// prisma/schema/tickets-incidents.prisma
+// Incidente mayor liviano (decisión 2026-12-10, AGENTS.md §2.6): agrupa los tickets de varios clientes afectados por
+// una misma falla para comunicar y resolver en bloque. No tiene cliente, bolsas, horas ni SLA: eso sigue en cada ticket.
+
+enum MajorIncidentStatus {
+  ACTIVO
+  RESUELTO
+
+  @@schema("tickets")
+}
+
+model MajorIncident {
+  id                String              @id @default(uuid(7)) @db.Uuid
+  number            Int                 @unique @default(autoincrement()) @map("numero")
+  title             String              @map("titulo")
+  // REGLA: lo único que ven los clientes es el título, esta descripción y las actualizaciones (§2.11).
+  publicDescription String              @map("descripcion_publica")
+  internalNotes     String?             @map("notas_internas")
+  technologyId      String?             @map("tecnologia_id") @db.Uuid
+  priority          TicketPriority      @map("prioridad")
+  status            MajorIncidentStatus @default(ACTIVO) @map("estado")
+  createdById       String              @map("creado_por_id")
+  createdAt         DateTime            @default(now()) @map("creado_en") @db.Timestamptz
+  updatedAt         DateTime            @updatedAt @map("actualizado_en") @db.Timestamptz
+  resolvedById      String?             @map("resuelto_por_id")
+  resolvedAt        DateTime?           @map("resuelto_en") @db.Timestamptz
+  resolutionSummary String?             @map("resumen_resolucion")
+
+  technology Technology?           @relation(fields: [technologyId], references: [id])
+  createdBy  UserProfile           @relation("MajorIncidentCreator", fields: [createdById], references: [userId])
+  resolvedBy UserProfile?          @relation("MajorIncidentResolver", fields: [resolvedById], references: [userId])
+  areas      MajorIncidentArea[]
+  updates    MajorIncidentUpdate[]
+  tickets    Ticket[]
+
+  @@index([status])
+  @@map("incidente_mayor")
+  @@schema("tickets")
+}
+
+model MajorIncidentArea {
+  incidentId String @map("incidente_id") @db.Uuid
+  areaId     String @map("area_id") @db.Uuid
+
+  incident MajorIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  area     Area          @relation(fields: [areaId], references: [id])
+
+  @@id([incidentId, areaId])
+  @@map("incidente_mayor_area")
+  @@schema("tickets")
+}
+
+// REGLA: inmutable (trigger en prisma/sql/tickets-incidentes.sql); se replica como comentario público en cada ticket.
+model MajorIncidentUpdate {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  incidentId String   @map("incidente_id") @db.Uuid
+  authorId   String   @map("autor_id")
+  body       String   @map("contenido")
+  createdAt  DateTime @default(now()) @map("creado_en") @db.Timestamptz
+
+  incident MajorIncident @relation(fields: [incidentId], references: [id])
+  author   UserProfile   @relation("MajorIncidentUpdateAuthor", fields: [authorId], references: [userId])
+
+  @@index([incidentId, createdAt])
+  @@map("incidente_mayor_actualizacion")
+  @@schema("tickets")
+}

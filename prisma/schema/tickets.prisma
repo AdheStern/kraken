@@ -117,12 +117,15 @@ model Ticket {
   // POR QUÉ: caché de la conformidad del último paso a RESUELTO para filtrar la cola de cierre y reclamar su aviso;
   // la respuesta vive en tickets.conformidad (inmutable). null = no aplica (sin cuenta de portal o histórico).
   conformity      ConformityStatus? @map("conformidad")
+  // POR QUÉ: un ticket pertenece a lo sumo a un incidente mayor (decisión 2026-12-10, §2.6).
+  majorIncidentId String?           @map("incidente_mayor_id") @db.Uuid
 
   project         Project?            @relation(fields: [projectId], references: [id])
   customer        Customer            @relation(fields: [customerId], references: [id])
   city            City                @relation(fields: [cityId], references: [id])
   owner           UserProfile?        @relation("TicketOwner", fields: [ownerId], references: [userId])
   createdBy       UserProfile         @relation("TicketCreator", fields: [createdById], references: [userId])
+  majorIncident   MajorIncident?      @relation(fields: [majorIncidentId], references: [id])
   areas           TicketArea[]
   bags            TicketBag[]
   subtasks        Subtask[]
@@ -144,6 +147,7 @@ model Ticket {
   @@index([customerId])
   @@index([ownerId])
   @@index([status, conformity])
+  @@index([majorIncidentId])
   @@map("ticket")
   @@schema("tickets")
 }

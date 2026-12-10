@@ -50,6 +50,7 @@ model Area {
   goals              Goal[]
   ticketRequests     TicketRequest[]
   customerContacts   CustomerContactArea[]
+  majorIncidents     MajorIncidentArea[]
 
   @@map("area")
   @@schema("core")

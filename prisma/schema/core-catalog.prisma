@@ -267,6 +267,7 @@ model Technology {
   docProjects  DocProjectTechnology[]
   assets       Asset[]
   components   AssetComponent[]
+  incidents    MajorIncident[]
 
   @@map("tecnologia")
   @@schema("core")

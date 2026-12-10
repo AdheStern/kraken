@@ -53,6 +53,9 @@ model UserProfile {
   pushSubscriptions       PushSubscription[]
   ticketTemplates         TicketTemplate[]
   cannedResponses         CannedResponse[]
+  incidentsCreated        MajorIncident[]          @relation("MajorIncidentCreator")
+  incidentsResolved       MajorIncident[]          @relation("MajorIncidentResolver")
+  incidentUpdates         MajorIncidentUpdate[]    @relation("MajorIncidentUpdateAuthor")
   toursSeen               TourSeen[]
   ticketConformities      TicketConformity[]
   customerContacts        CustomerContactUser[]

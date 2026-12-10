@@ -1,6 +1,6 @@
 // src/app/(app)/documentacion/[id]/page.tsx
-// Detalle de un proyecto de documentación: su cabecera editable, como la del CV, y una carpeta por fase con sus
-// documentos (AGENTS.md §2.10).
+// Detalle de un proyecto de documentación: su cabecera editable, como la del CV, los proyectos de tickets enlazados
+// y una carpeta por fase con sus documentos (AGENTS.md §2.10).
 // Fuera del alcance del usuario responde 404.
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -14,6 +14,8 @@ import { DocProjectForm } from "@/features/documentation/components/doc-project-
 import { getDocProject } from "@/features/documentation/queries/get-doc-project";
 import { getDocProjectFormOptions } from "@/features/documentation/queries/get-doc-project-form-options";
 import { getDocProjectPhases } from "@/features/documentation/queries/get-doc-project-phases";
+import { DocProjectTicketProjects } from "@/features/tickets/components/docs/doc-project-ticket-projects";
+import { getDocProjectTicketProjects } from "@/features/tickets/queries/get-doc-project-ticket-projects";
 import { canUseDocumentation } from "@/server/authz/documentation-permissions";
 import { requireUser } from "@/server/session";
 
@@ -58,8 +60,14 @@ async function Project({
     getDocProjectFormOptions(),
   ]);
   if (!project) notFound();
-  const phases = await getDocProjectPhases(user, project.id);
   const { projectId, ...values } = project.header;
+  const [phases, ticketProjects] = await Promise.all([
+    getDocProjectPhases(user, project.id),
+    getDocProjectTicketProjects(user, {
+      id: project.id,
+      customerId: values.customerId,
+    }),
+  ]);
   return (
     <>
       <ModuleHeading
@@ -88,6 +96,13 @@ async function Project({
           />
         </div>
       </details>
+      {(ticketProjects.linked.length > 0 ||
+        ticketProjects.available.length > 0) && (
+        <DocProjectTicketProjects
+          docProjectId={project.id}
+          data={ticketProjects}
+        />
+      )}
       <DocPhaseSections projectId={project.id} data={phases} />
     </>
   );

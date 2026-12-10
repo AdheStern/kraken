@@ -64,7 +64,7 @@ test("el coordinador enlaza el ticket, lo resuelve y escribe la lección", async
   await page.waitForURL(/\/tickets\/[0-9a-f-]{36}$/);
 
   await page.getByRole("tab", { name: /Documentación/ }).click();
-  await pick(page, "ticket-doc-project", PROJECT);
+  await pick(page, "ticket-doc-projects-pick", PROJECT);
   await page.getByRole("button", { name: "Enlazar proyecto" }).click();
   await expect(page.getByRole("link", { name: PROJECT })).toBeVisible();
   await expect(

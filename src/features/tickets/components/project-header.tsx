@@ -17,7 +17,7 @@ import { ProjectStatusButton } from "./project-status-button";
 
 type Props = {
   project: ProjectDetailView;
-  tab: "resumen" | "tickets" | "bolsas";
+  tab: "resumen" | "tickets" | "bolsas" | "documentacion";
   action: ReactNode;
 };
 
@@ -65,6 +65,11 @@ export function ProjectHeader({ project, tab, action }: Props) {
           { key: "resumen", label: "Resumen", href: base },
           { key: "tickets", label: "Tickets", href: `${base}?pestana=tickets` },
           { key: "bolsas", label: "Bolsas", href: `${base}?pestana=bolsas` },
+          {
+            key: "documentacion",
+            label: "Documentación",
+            href: `${base}?pestana=documentacion`,
+          },
         ]}
       />
     </>

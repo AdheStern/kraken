@@ -1,6 +1,7 @@
 // src/app/(app)/tickets/proyectos/[id]/page.tsx
 // Detalle de un proyecto: cabecera, alta de ticket prellenada con su cliente, áreas y bolsa, y pestañas de
-// resumen, tickets y bolsas que sus tickets pueden usar (AGENTS.md §2.6, §2.4, §5). Fuera del alcance responde 404.
+// resumen, tickets, bolsas que sus tickets pueden usar y documentación que heredan (AGENTS.md §2.6, §2.4, §2.10, §5).
+// Fuera del alcance responde 404.
 import { ArrowLeft, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EngineerWeekChart } from "@/features/dashboards/components/engineer-week-chart";
 import { BagCard } from "@/features/hours/components/bag-card";
 import { listHourBags } from "@/features/hours/queries/list-hour-bags";
+import { ProjectDocProjects } from "@/features/tickets/components/docs/project-doc-projects";
 import { ProjectHeader } from "@/features/tickets/components/project-header";
 import { ProjectSummaryPanel } from "@/features/tickets/components/project-summary-panel";
 import { ProjectTicketAction } from "@/features/tickets/components/project-ticket-action";
@@ -20,6 +22,7 @@ import { TicketExportLink } from "@/features/tickets/components/ticket-export-li
 import { TicketListTable } from "@/features/tickets/components/ticket-list-table";
 import { TicketViewToggle } from "@/features/tickets/components/ticket-view-toggle";
 import { getProjectDetail } from "@/features/tickets/queries/get-project-detail";
+import { getProjectDocs } from "@/features/tickets/queries/get-project-docs";
 import { getProjectSummary } from "@/features/tickets/queries/get-project-summary";
 import { getTicketFormOptions } from "@/features/tickets/queries/get-ticket-form-options";
 import { listTickets } from "@/features/tickets/queries/list-tickets";
@@ -29,7 +32,7 @@ import type { ProjectDetailView } from "@/features/tickets/types";
 import { toQueryString } from "@/lib/to-query-string";
 import { requireUser } from "@/server/session";
 
-const TABS = ["resumen", "tickets", "bolsas"] as const;
+const TABS = ["resumen", "tickets", "bolsas", "documentacion"] as const;
 
 // POR QUÉ: cache() comparte la lectura entre el título de la pestaña y la página.
 const loadProject = cache(async (id: string) =>
@@ -85,6 +88,7 @@ async function Project({
       {tab === "resumen" && <ProjectSummary project={project} />}
       {tab === "tickets" && <ProjectTickets project={project} query={query} />}
       {tab === "bolsas" && <ProjectBags project={project} />}
+      {tab === "documentacion" && <ProjectDocs project={project} />}
     </>
   );
 }
@@ -154,6 +158,11 @@ async function ProjectTickets({
       )}
     </>
   );
+}
+
+async function ProjectDocs({ project }: { project: ProjectDetailView }) {
+  const docs = await getProjectDocs(await requireUser(), project);
+  return <ProjectDocProjects projectId={project.id} docs={docs} />;
 }
 
 async function ProjectBags({ project }: { project: ProjectDetailView }) {

@@ -5,6 +5,7 @@ import { formatMinutes } from "@/lib/format-minutes";
 import type { EngineerDetail } from "../types";
 import { KpiTile } from "./kpi-tile";
 import { satisfactionHint } from "./satisfaction-hint";
+import { slaHint } from "./sla-hint";
 
 const pct = (value: number | null) => (value === null ? "—" : `${value}%`);
 
@@ -43,9 +44,9 @@ export function EngineerKpis({
       hint: "de los tickets a su cargo cerrados en el periodo",
     },
     {
-      label: "Cumplimiento de SLA",
+      label: "SLA de resolución",
       value: pct(p.sla.pct),
-      hint: `${p.sla.met} cumplidos · ${p.sla.missed} fuera de plazo (tickets a su cargo)`,
+      hint: slaHint(p.sla, "a su cargo"),
     },
     {
       label: "Mediana de resolución",

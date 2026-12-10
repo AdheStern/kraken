@@ -132,7 +132,14 @@ describe("tablero operativo", () => {
     ]);
     expect(board.medianResolutionMinutes).toBe(1680);
     expect([board.lateEntriesPct, board.outsideHoursPct]).toEqual([33.3, 69]);
-    expect(board.hours.consumedRealMinutes).toBe(145);
+    // REGLA: el consumo del ticket cuenta en el mes en que se cerró, junto a su tiempo real, aunque el
+    // movimiento se registrara después (carga histórica, §6).
+    expect(board.hours).toMatchObject({
+      consumedWeightedMinutes: 270,
+      consumedRealMinutes: 145,
+      surchargeMinutes: 125,
+      soldMinutes: 0,
+    });
     // Marzo de 2031 tiene 21 días hábiles de 600 min en el horario de la ciudad del ingeniero.
     expect(
       board.utilization.map((u) => [
@@ -156,7 +163,7 @@ describe("tablero operativo", () => {
     expect(board.utilization.map((u) => u.name)).toEqual(["Ing A"]);
   });
 
-  it("en el periodo en curso: vendido, consumido ponderado, recargo y pendiente", async () => {
+  it("en el periodo en curso: lo vendido hoy y lo pendiente, sin el consumo del ticket cerrado en marzo", async () => {
     const today = { now: () => new Date() };
     const board = await getOperationsDashboard(
       f.coordinator,
@@ -165,10 +172,10 @@ describe("tablero operativo", () => {
     );
     expect(board.hours).toEqual({
       soldMinutes: 780,
-      consumedWeightedMinutes: 270,
+      consumedWeightedMinutes: 0,
       consumedRealMinutes: 0,
       expiredMinutes: 0,
-      surchargeMinutes: 270,
+      surchargeMinutes: 0,
       termUsedMinutes: 0,
       pendingMinutes: 30,
     });

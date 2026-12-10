@@ -11,7 +11,11 @@ import type { SessionUser } from "@/server/authz/roles";
 import { scopeHourBagQuery } from "@/server/authz/scope-hour-bag-query";
 import { prisma } from "@/server/db";
 import type { HoursUsageView } from "../types";
-import { type OpsFilters, ticketFilter } from "./load-hours-flow";
+import {
+  bagCityFilter,
+  type OpsFilters,
+  ticketFilter,
+} from "./load-hours-flow";
 
 const WITHOUT = "sin";
 
@@ -27,6 +31,7 @@ export async function loadHoursUsage(
         scopeHourBagQuery(user),
         { kind: "HORAS", createdAt: { lt: filters.end } },
         filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
+        bagCityFilter(filters.cityId),
         {
           OR: [
             { status: { in: ["ACTIVA", "AGOTADA"] } },

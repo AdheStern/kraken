@@ -23,7 +23,7 @@ export function engineersSheets(board: {
         { header: "Tickets resueltos a cargo", key: "resolved", format: "int" },
         { header: "Tickets trabajados", key: "participated", format: "int" },
         { header: "Horas descontadas (a cargo)", key: "charged" },
-        { header: "SLA %", key: "sla", format: "pct" },
+        { header: "SLA de resolución %", key: "sla", format: "pct" },
         { header: "Mediana de resolución (h)", key: "median" },
         { header: "Registros tardíos %", key: "late", format: "pct" },
         { header: "Clientes conformes %", key: "satisfied", format: "pct" },
@@ -73,7 +73,7 @@ export function engineerDetailSheets(detail: EngineerDetail): SheetSpec[] {
           label: "Horas descontadas (a cargo)",
           value: hours(p.chargedMinutes),
         },
-        { label: "SLA %", value: p.sla.pct },
+        { label: "SLA de resolución %", value: p.sla.pct },
         {
           label: "Mediana de resolución (h)",
           value: hours(p.medianResolutionMinutes),

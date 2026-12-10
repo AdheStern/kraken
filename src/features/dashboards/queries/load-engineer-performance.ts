@@ -154,7 +154,7 @@ async function loadTickets(
       closedAt: true,
       customer: { select: { name: true } },
       subtasks: { select: { assigneeId: true } },
-      slaMeasurements: { select: { status: true } },
+      slaMeasurements: { select: { kind: true, status: true } },
       conformity: true,
       conformities: {
         select: { isSatisfied: true, rating: true, createdAt: true },
@@ -168,6 +168,8 @@ async function loadTickets(
   return rows.map(({ slaMeasurements, hourMovements, conformities, ...t }) => ({
     ...t,
     slaOutcomes: slaMeasurements.map((m) => m.status),
+    resolutionSla:
+      slaMeasurements.find((m) => m.kind === "RESOLUCION")?.status ?? null,
     conformities: conformities.map(({ createdAt, ...c }) => ({
       ...c,
       at: createdAt,

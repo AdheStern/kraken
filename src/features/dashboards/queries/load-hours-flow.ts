@@ -31,19 +31,30 @@ export async function loadHoursFlow(
       scopeHourBagQuery(user),
       { kind },
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
+      bagCityFilter(filters.cityId),
     ],
   });
+  // REGLA: un movimiento de un ticket cuenta en el periodo en que se cerró el ticket, como el tiempo real de abajo
+  // y el descuento del tablero de ingenieros; los demás (apertura, ajuste, vencimiento), por su fecha (§6).
+  // TRAMPA: la carga histórica registra sus consumos hoy, con el ticket cerrado en su fecha real.
+  const datedInPeriod: Prisma.HourMovementWhereInput = {
+    OR: [
+      { ticketId: null, createdAt: inPeriod },
+      { ticket: { closedAt: inPeriod } },
+    ],
+  };
   const [movements, termUsed, entries, pending] = await Promise.all([
     prisma.hourMovement.groupBy({
       by: ["kind"],
-      where: { createdAt: inPeriod, bag: bags("HORAS") },
+      where: { AND: [datedInPeriod, { bag: bags("HORAS") }] },
       _sum: { minutes: true },
     }),
     prisma.hourMovement.aggregate({
       where: {
-        createdAt: inPeriod,
-        kind: { in: ["CONSUMO", "REVERSO"] },
-        bag: bags("VIGENCIA"),
+        AND: [
+          datedInPeriod,
+          { kind: { in: ["CONSUMO", "REVERSO"] }, bag: bags("VIGENCIA") },
+        ],
       },
       _sum: { minutes: true },
     }),
@@ -88,4 +99,9 @@ export function ticketFilter(
       filters.cityId ? { cityId: filters.cityId } : {},
     ],
   };
+}
+
+// POR QUÉ: la bolsa no tiene ciudad propia; es la del CV que la vendió (§2.1, §2.4).
+export function bagCityFilter(cityId: string | null): Prisma.HourBagWhereInput {
+  return cityId ? { cvLine: { version: { cv: { cityId } } } } : {};
 }

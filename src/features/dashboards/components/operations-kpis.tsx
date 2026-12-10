@@ -5,6 +5,7 @@ import { formatMinutes } from "@/lib/format-minutes";
 import type { OperationsDashboard } from "../types";
 import { KpiTile } from "./kpi-tile";
 import { satisfactionHint } from "./satisfaction-hint";
+import { slaHint } from "./sla-hint";
 
 const pct = (value: number | null) =>
   value === null ? "—" : `${value.toLocaleString("en-US")}%`;
@@ -24,12 +25,12 @@ export function OperationsKpis({ board }: { board: OperationsDashboard }) {
       <KpiTile
         label="Horas descontadas"
         value={formatMinutes(hours.consumedWeightedMinutes)}
-        hint={`${formatMinutes(hours.consumedRealMinutes)} reales · recargo ${formatMinutes(hours.surchargeMinutes)} · ${formatMinutes(hours.termUsedMinutes)} en contratos por vigencia`}
+        hint={`De los tickets cerrados en el periodo: ${formatMinutes(hours.consumedRealMinutes)} reales · recargo ${formatMinutes(hours.surchargeMinutes)} por horario y redondeo · ${formatMinutes(hours.termUsedMinutes)} en contratos por vigencia`}
       />
       <KpiTile
         label="SLA de resolución"
         value={pct(sla.resolution.pct)}
-        hint={`${sla.resolution.met} cumplidos · ${sla.resolution.missed} incumplidos · primera respuesta ${pct(sla.firstResponse.pct)}`}
+        hint={`${slaHint(sla.resolution)} · primera respuesta ${pct(sla.firstResponse.pct)}`}
       />
       <KpiTile
         label="Satisfacción del cliente"

@@ -32,6 +32,8 @@ export type EngineerTicket = {
   // Neto descontado de sus bolsas (summarizeTicketWork), en minutos.
   chargedMinutes: number;
   slaOutcomes: SlaOutcome[];
+  // Medición de resolución; la del tablero de ingenieros, como la del operativo.
+  resolutionSla: SlaOutcome | null;
   // Respuestas de conformidad del cliente a sus resoluciones (§2.11).
   conformities: { isSatisfied: boolean; rating: number | null; at: Date }[];
   // Ciclo de conformidad de la resolución actual; SIN_RESPUESTA = el cliente no respondió en el plazo.
@@ -76,10 +78,8 @@ export function summarizeEngineer(input: {
   const logged = loggedMinutesIn(entries, window);
   const hours = outsideHoursShare(clipped);
   const owned = tickets.filter((t) => t.isOwner);
-  const resolved = owned.flatMap((t) =>
-    t.resolvedAt && within(t.resolvedAt, window)
-      ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
-      : [],
+  const resolvedInWindow = owned.filter(
+    (t) => t.resolvedAt && within(t.resolvedAt, window),
   );
   const closed = owned.filter((t) => t.closedAt && within(t.closedAt, window));
   return {
@@ -90,12 +90,18 @@ export function summarizeEngineer(input: {
         ? null
         : utilizationPct(logged, input.capacityMinutes),
     ownedOpen: owned.filter((t) => !FINISHED.has(t.status)).length,
-    ownedResolved: resolved.length,
+    ownedResolved: resolvedInWindow.length,
     ownedClosed: closed.length,
     participated: new Set(clipped.map((e) => e.ticketId)).size,
     // REGLA: el descuento es por ticket; se atribuye a su encargado, en el periodo en que se cerró (§6).
     chargedMinutes: closed.reduce((sum, t) => sum + t.chargedMinutes, 0),
-    sla: slaCompliance(owned.flatMap((t) => t.slaOutcomes)),
+    // REGLA: SLA de resolución de los tickets a su cargo resueltos en el periodo, la misma definición que el
+    // tablero operativo (§2.7, §6).
+    sla: slaCompliance(
+      resolvedInWindow.flatMap((t) =>
+        t.resolutionSla ? [t.resolutionSla] : [],
+      ),
+    ),
     // REGLA: la conformidad se atribuye al encargado, en el periodo en que el cliente respondió (decisión 2026-11-05).
     satisfaction: customerSatisfaction(
       owned.flatMap((t) => t.conformities.filter((c) => within(c.at, window))),
@@ -106,7 +112,13 @@ export function summarizeEngineer(input: {
           within(t.resolvedAt, window),
       ).length,
     ),
-    medianResolutionMinutes: medianResolutionMinutes(resolved),
+    medianResolutionMinutes: medianResolutionMinutes(
+      resolvedInWindow.flatMap((t) =>
+        t.resolvedAt
+          ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
+          : [],
+      ),
+    ),
     entries: entryQuality(clipped),
     subtasksCompleted: input.subtasksCompleted,
     minutesByTicket: minutesByTicket(entries, window),

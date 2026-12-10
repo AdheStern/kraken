@@ -45,6 +45,7 @@ const ticket = (over: Partial<EngineerTicket>): EngineerTicket => ({
   closedAt: null,
   chargedMinutes: 0,
   slaOutcomes: [],
+  resolutionSla: null,
   conformities: [],
   conformity: null,
   ...over,
@@ -90,14 +91,21 @@ describe("summarizeEngineer", () => {
       capacityMinutes: null,
       entries: [],
       tickets: [
-        ticket({ id: "abierto" }),
+        // REGLA: el SLA es el de resolución de los resueltos en el periodo; la primera respuesta incumplida
+        // de un ticket abierto no cuenta (como en el tablero operativo, §6).
+        ticket({
+          id: "abierto",
+          slaOutcomes: ["INCUMPLIDO", "EN_CURSO"],
+          resolutionSla: "EN_CURSO",
+        }),
         ticket({
           id: "cerrado",
           status: "CERRADO",
           resolvedAt: lp("2026-10-05T13:00"),
           closedAt: lp("2026-10-06T10:00"),
           chargedMinutes: 270,
-          slaOutcomes: ["CUMPLIDO", "INCUMPLIDO"],
+          slaOutcomes: ["INCUMPLIDO", "CUMPLIDO"],
+          resolutionSla: "CUMPLIDO",
         }),
         ticket({
           id: "de otro",
@@ -112,6 +120,7 @@ describe("summarizeEngineer", () => {
           resolvedAt: lp("2026-09-20T10:00"),
           closedAt: lp("2026-09-21T10:00"),
           chargedMinutes: 60,
+          resolutionSla: "INCUMPLIDO",
         }),
       ],
       subtasksCompleted: 0,
@@ -122,7 +131,7 @@ describe("summarizeEngineer", () => {
       ownedResolved: 1,
       ownedClosed: 1,
       chargedMinutes: 270,
-      sla: { met: 1, missed: 1, pct: 50 },
+      sla: { met: 1, missed: 0, pct: 100 },
       medianResolutionMinutes: 240,
     });
   });

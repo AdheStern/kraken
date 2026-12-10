@@ -1,6 +1,7 @@
 // src/app/(app)/cliente/page.tsx
 // Inicio del portal de clientes: los tickets que esperan su conformidad, abiertos, cerrados en el mes, horas
-// descontadas y los más recientes (AGENTS.md §2.11). Solo para la cuenta de una empresa cliente.
+// descontadas y los más recientes, con el aviso de un incidente mayor activo que la afecte (AGENTS.md §2.11). Solo
+// para la cuenta de una empresa cliente.
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { summarizeCustomerTickets } from "@/domain/tickets/summarize-customer-tickets";
 import { PageTour } from "@/features/help/components/page-tour";
 import { CustomerTicketList } from "@/features/tickets/components/customer-ticket-list";
+import { CustomerIncidentNotice } from "@/features/tickets/components/incidents/customer-incident-notice";
+import { listCustomerIncidentNotices } from "@/features/tickets/queries/list-customer-incident-notices";
 import { listCustomerTickets } from "@/features/tickets/queries/list-customer-tickets";
 import { formatMinutes } from "@/lib/format-minutes";
 import { systemClock } from "@/server/clock";
@@ -30,7 +33,10 @@ export default function CustomerHomePage() {
 async function Home() {
   const user = await requireUser();
   if (!user.customer) notFound();
-  const tickets = await listCustomerTickets(user);
+  const [tickets, incidents] = await Promise.all([
+    listCustomerTickets(user),
+    listCustomerIncidentNotices(user),
+  ]);
   const summary = summarizeCustomerTickets(
     tickets.map((t) => ({
       ...t,
@@ -55,6 +61,9 @@ async function Home() {
         </h1>
         <PageTour id="cliente" />
       </div>
+      {incidents.map((notice) => (
+        <CustomerIncidentNotice key={notice.id} notice={notice} />
+      ))}
       {awaiting.length > 0 && (
         <section aria-labelledby="esperan-respuesta" className="grid gap-2">
           <h2 id="esperan-respuesta" className="text-sm font-medium">

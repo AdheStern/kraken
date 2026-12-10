@@ -13,6 +13,13 @@ export const E2E_USERS = {
   ti: "ti@dima.local",
 } as const;
 
-export function storageFor(role: keyof typeof E2E_USERS): string {
+// POR QUÉ: el seed no trae cuentas del portal; issue-sessions.ts crea esta para una empresa demo que no usan las
+// demás pruebas, porque una cuenta activa abre el ciclo de conformidad de sus tickets (§2.11).
+export const E2E_PORTAL = {
+  email: "portal.e2e@cooperativa.test",
+  customer: "Cooperativa Chiquitana (demo)",
+} as const;
+
+export function storageFor(role: keyof typeof E2E_USERS | "cliente"): string {
   return `tests/e2e/.auth/${role}.json`;
 }

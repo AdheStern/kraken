@@ -1,8 +1,7 @@
 // src/features/tickets/queries/get-ticket-docs.ts
 // Documentación de un ticket: proyectos enlazados (suyos o heredados de su proyecto de tickets), los del cliente que
-// se pueden enlazar, las lecciones escritas desde él y las fases activas donde escribir una (AGENTS.md §2.10;
-// decisiones 2026-12-09 y 2026-12-10).
-import { canDeleteDocument } from "@/server/authz/documentation-permissions";
+// se pueden enlazar, las lecciones escritas desde él, las relacionadas y las fases activas donde escribir una
+// (AGENTS.md §2.10; decisiones 2026-12-09 y 2026-12-10).
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeDocProjectQuery } from "@/server/authz/scope-doc-project-query";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
@@ -13,6 +12,14 @@ import {
 import { prisma } from "@/server/db";
 import { selectFileStore } from "@/server/files/select-file-store";
 import { linkedToTicket } from "@/server/tickets/ticket-linked-doc-projects";
+import {
+  getRelatedLessons,
+  lessonSelect,
+  type TicketLessonView,
+  toLessonViews,
+} from "./get-related-lessons";
+
+export type { TicketLessonView };
 
 type Option = { id: string; label: string };
 
@@ -20,17 +27,6 @@ type Option = { id: string; label: string };
 export type LinkedDocProject = Option & {
   isDirect: boolean;
   fromProject: string | null;
-};
-
-export type TicketLessonView = {
-  id: string;
-  title: string;
-  author: string;
-  lastEdit: string;
-  canDelete: boolean;
-  projectName: string;
-  phaseName: string;
-  isPhaseActive: boolean;
 };
 
 export type TicketDocs = {
@@ -41,13 +37,8 @@ export type TicketDocs = {
   available: Option[];
   phases: Option[];
   lessons: TicketLessonView[];
+  related: TicketLessonView[];
 };
-
-const dateTime = new Intl.DateTimeFormat("es-BO", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/La_Paz",
-});
 
 export async function getTicketDocs(
   user: SessionUser,
@@ -56,6 +47,8 @@ export async function getTicketDocs(
   const ticket = await prisma.ticket.findFirst({
     where: { AND: [{ id: ticketId }, scopeTicketQuery(user)] },
     select: {
+      title: true,
+      description: true,
       status: true,
       customerId: true,
       ownerId: true,
@@ -73,7 +66,7 @@ export async function getTicketDocs(
     ),
   };
   const linked = await listLinked(user, ticketId);
-  const [available, phases, lessons] = await Promise.all([
+  const [available, phases, lessons, related] = await Promise.all([
     prisma.docProject.findMany({
       where: {
         AND: [
@@ -93,6 +86,7 @@ export async function getTicketDocs(
       select: { id: true, name: true },
     }),
     listLessons(user, ticketId),
+    getRelatedLessons(user, { ...ticket, id: ticketId }),
   ]);
   return {
     canLink: canLinkTicketDocs(user, access),
@@ -102,6 +96,7 @@ export async function getTicketDocs(
     available: available.map((p) => ({ id: p.id, label: p.name })),
     phases: phases.map((p) => ({ id: p.id, label: p.name })),
     lessons,
+    related,
   };
 }
 
@@ -137,29 +132,7 @@ async function listLessons(
   const rows = await prisma.docDocument.findMany({
     where: { ticketId, kind: "LECCION", project: scopeDocProjectQuery(user) },
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      fileName: true,
-      uploadedById: true,
-      createdAt: true,
-      updatedAt: true,
-      uploadedBy: { select: { user: { select: { name: true } } } },
-      updatedBy: { select: { user: { select: { name: true } } } },
-      project: { select: { name: true } },
-      phase: { select: { name: true, isActive: true } },
-    },
+    select: { ...lessonSelect, project: { select: { id: true, name: true } } },
   });
-  return rows.map((d) => ({
-    id: d.id,
-    title: d.title ?? d.fileName,
-    author: d.uploadedBy.user.name,
-    lastEdit: d.updatedAt
-      ? `Editada por ${d.updatedBy?.user.name ?? "un usuario dado de baja"} · ${dateTime.format(d.updatedAt)}`
-      : dateTime.format(d.createdAt),
-    canDelete: canDeleteDocument(user, d),
-    projectName: d.project.name,
-    phaseName: d.phase.name,
-    isPhaseActive: d.phase.isActive,
-  }));
+  return toLessonViews(user, rows);
 }

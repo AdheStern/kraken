@@ -46,6 +46,7 @@ export const ENGINEER_MANUAL: Manual = {
         "En la pestaña Documentación del ticket enlazas los proyectos de documentación de su cliente.",
         "Si el ticket es de un proyecto con documentación enlazada, la ves como «Desde el proyecto …»; la quita solo quien gestiona el proyecto.",
         "Con el ticket resuelto o cerrado, «Escribir lección aprendida» la guarda en una fase de un proyecto enlazado; la lección recuerda el ticket y el proyecto la muestra con «Desde el ticket #N».",
+        "«Lecciones relacionadas», en la misma pestaña, muestra hasta 5 lecciones de otros trabajos parecidos a este ticket por su título y su descripción: léelas antes de empezar.",
         "La ve todo el personal de DIMA: no escribas costos, márgenes ni contraseñas. Las encuentras después con Ctrl+K por su título.",
       ],
     },

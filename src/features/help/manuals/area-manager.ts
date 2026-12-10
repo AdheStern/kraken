@@ -45,6 +45,7 @@ export const AREA_MANAGER_MANUAL: Manual = {
         "En la pestaña Documentación del ticket enlazas los proyectos de documentación de su cliente.",
         "En un proyecto de tickets, su pestaña Documentación enlaza los proyectos de documentación del cliente: todos sus tickets los ven como «Desde el proyecto …» y escriben ahí sus lecciones. También se enlaza desde el proyecto de documentación, en «Proyectos de tickets».",
         "Con el ticket resuelto o cerrado, «Escribir lección aprendida» la guarda en una fase de un proyecto enlazado; la lección recuerda el ticket y el proyecto la muestra con «Desde el ticket #N».",
+        "«Lecciones relacionadas», en la misma pestaña, muestra hasta 5 lecciones de otros trabajos parecidos a este ticket por su título y su descripción: léelas antes de empezar.",
         "La ve todo el personal de DIMA: no escribas costos, márgenes ni contraseñas. Las encuentras después con Ctrl+K por su título.",
       ],
     },

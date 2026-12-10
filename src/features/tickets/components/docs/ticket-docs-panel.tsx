@@ -1,6 +1,6 @@
 // src/features/tickets/components/docs/ticket-docs-panel.tsx
-// Pestaña Documentación del ticket: sus proyectos de documentación y las lecciones aprendidas escritas desde él
-// (AGENTS.md §2.10; decisión 2026-12-09).
+// Pestaña Documentación del ticket: sus proyectos de documentación, las lecciones aprendidas escritas desde él y
+// las relacionadas de otros trabajos (AGENTS.md §2.10; decisiones 2026-12-09 y 2026-12-10).
 "use client";
 
 import { Lightbulb } from "lucide-react";
@@ -8,6 +8,7 @@ import { DocLessonDialog } from "@/features/documentation/components/lessons/doc
 import type { TicketDocs } from "../../queries/get-ticket-docs";
 import { TicketDocProjects } from "./ticket-doc-projects";
 import { TicketLessonDialog } from "./ticket-lesson-dialog";
+import { TicketRelatedLessons } from "./ticket-related-lessons";
 
 type Props = { ticketId: string; docs: TicketDocs };
 
@@ -60,6 +61,7 @@ export function TicketDocsPanel({ ticketId, docs }: Props) {
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
         {canWrite && <TicketLessonDialog ticketId={ticketId} docs={docs} />}
       </section>
+      <TicketRelatedLessons lessons={docs.related} />
     </div>
   );
 }

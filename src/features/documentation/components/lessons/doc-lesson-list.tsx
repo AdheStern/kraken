@@ -84,7 +84,7 @@ export function DocLessonList({ lessons, isPhaseActive }: Props) {
   );
 }
 
-function LessonTicket({
+export function LessonTicket({
   ticket,
 }: {
   ticket: NonNullable<DocLessonView["ticket"]>;

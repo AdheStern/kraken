@@ -1,5 +1,6 @@
 // src/app/(app)/tableros/operacion/page.tsx
-// Tablero operativo: horas vendidas y consumidas, SLA con sus causas de incumplimiento, tickets, registros, bolsas en riesgo, contratos por vigencia
+// Tablero operativo: horas vendidas y consumidas, flujo de tickets, SLA con sus causas de incumplimiento, tickets,
+// registros, bolsas en riesgo, contratos por vigencia
 // y utilización por ingeniero (AGENTS.md §6). Sin montos; cada rol ve su alcance (§2.9 "Tableros").
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ import { SlaBreachCausesPanel } from "@/features/dashboards/components/sla-breac
 import { SlaByCustomerPanel } from "@/features/dashboards/components/sla-by-customer-panel";
 import { SlaWatchlistPanel } from "@/features/dashboards/components/sla-watchlist-panel";
 import { TermContractsOpsPanel } from "@/features/dashboards/components/term-contracts-ops-panel";
+import { TicketFlowKpis } from "@/features/dashboards/components/ticket-flow-kpis";
 import { UtilizationTable } from "@/features/dashboards/components/utilization-table";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
 import { loadDashboardContext } from "@/features/dashboards/queries/load-dashboard-context";
@@ -50,6 +52,7 @@ async function OperationsBoard({
         description={`Horas, tickets y SLA de ${board.periodLabel}; las bolsas en riesgo son las de hoy.`}
       />
       <OperationsKpis board={board} />
+      <TicketFlowKpis flow={board.ticketFlow} />
       <SlaWatchlistPanel watchlist={board.slaWatchlist} />
       <OperationsPanels board={board} />
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">

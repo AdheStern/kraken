@@ -1,6 +1,7 @@
 // tests/integration/operations-dashboard.int.test.ts
 // Tablero operativo contra la base (AGENTS.md §6, §2.9 "Tableros"): registros de HORAS-01 (§15.2) en marzo de
-// 2031, SLA con sus causas de incumplimiento, espera del cliente, resolución, tardíos, fuera de horario, utilización por alcance y horas del periodo en curso.
+// 2031, flujo de tickets, SLA con sus causas de incumplimiento, espera del cliente, resolución, tardíos, fuera de
+// horario, utilización por alcance y horas del periodo en curso.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { currentPeriodRef } from "@/domain/dashboards/period";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
@@ -126,8 +127,20 @@ describe("tablero operativo", () => {
         firstResponse: { met: 0, missed: 1, pct: 0 },
         resolution: { met: 1, missed: 0, pct: 100 },
         missed: 1,
+        flow: board.ticketFlow,
       },
     ]);
+    // REGLA: sin primera respuesta registrada, resolver responde al cliente (§2.7): 28 h de calendario.
+    expect(board.ticketFlow).toEqual({
+      created: 1,
+      resolved: 1,
+      cancelled: 0,
+      resolutionPct: 100,
+      responded: 1,
+      avgFirstResponseMinutes: 1680,
+      resolvedInPeriod: 1,
+      avgResolutionMinutes: 1680,
+    });
     expect(board.medianResolutionMinutes).toBe(1680);
     expect([board.lateEntriesPct, board.outsideHoursPct]).toEqual([33.3, 69]);
     // REGLA: el consumo del ticket cuenta en el mes en que se cerró, junto a su tiempo real, aunque el

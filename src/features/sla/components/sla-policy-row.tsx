@@ -1,5 +1,6 @@
 // src/features/sla/components/sla-policy-row.tsx
-// Fila editable de una política de SLA: horas de primera respuesta y de resolución, activa o no.
+// Fila editable de una política de SLA: horas de primera respuesta y de resolución, activa o no. La de un cliente
+// muestra la general que rige mientras la propia no esté activa (decisión 2026-12-12).
 "use client";
 
 import { LoaderCircle } from "lucide-react";
@@ -22,7 +23,13 @@ const PRIORITY_LABELS = {
 const toHours = (minutes: number | null) =>
   minutes === null ? "" : String(Number((minutes / 60).toFixed(2)));
 
-export function SlaPolicyRow({ row }: { row: Row }) {
+type Props = {
+  row: Row;
+  // Solo en la ficha de un cliente: su política propia y la general que la respalda.
+  customer?: { id: string; general: Row };
+};
+
+export function SlaPolicyRow({ row, customer }: Props) {
   const [first, setFirst] = useState(toHours(row.firstResponseMinutes));
   const [resolution, setResolution] = useState(toHours(row.resolutionMinutes));
   const [isActive, setIsActive] = useState(row.isActive);
@@ -48,6 +55,9 @@ export function SlaPolicyRow({ row }: { row: Row }) {
             id={`${id}-first`}
             inputMode="decimal"
             className="tabular-nums"
+            placeholder={toHours(
+              customer?.general.firstResponseMinutes ?? null,
+            )}
             value={first}
             onChange={(e) => setFirst(e.target.value)}
           />
@@ -61,6 +71,7 @@ export function SlaPolicyRow({ row }: { row: Row }) {
             id={`${id}-resolution`}
             inputMode="decimal"
             className="tabular-nums"
+            placeholder={toHours(customer?.general.resolutionMinutes ?? null)}
             value={resolution}
             onChange={(e) => setResolution(e.target.value)}
           />
@@ -70,7 +81,7 @@ export function SlaPolicyRow({ row }: { row: Row }) {
             checked={isActive}
             onCheckedChange={(v) => setIsActive(v === true)}
           />
-          Activa
+          {customer ? "Propia" : "Activa"}
         </Label>
         <Button
           size="sm"
@@ -78,6 +89,7 @@ export function SlaPolicyRow({ row }: { row: Row }) {
           onClick={() =>
             run(() =>
               upsertSlaPolicy({
+                customerId: customer?.id ?? null,
                 modality: row.modality,
                 priority: row.priority,
                 firstResponseHours: first,
@@ -93,6 +105,11 @@ export function SlaPolicyRow({ row }: { row: Row }) {
           Guardar
         </Button>
       </div>
+      {customer && !isActive && (
+        <p className="text-xs text-muted-foreground">
+          {fallbackText(customer.general)}
+        </p>
+      )}
       {error && (
         <p
           role="alert"
@@ -103,4 +120,10 @@ export function SlaPolicyRow({ row }: { row: Row }) {
       )}
     </li>
   );
+}
+
+function fallbackText(general: Row): string {
+  return general.isActive
+    ? `Rige la general: ${toHours(general.firstResponseMinutes)} h de primera respuesta y ${toHours(general.resolutionMinutes)} h de resolución.`
+    : "Sin política general activa: no se mide el SLA de esta prioridad.";
 }

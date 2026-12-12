@@ -15,6 +15,9 @@ export type SlaPolicyRow = {
   isActive: boolean;
 };
 
+// Política propia de un cliente con la general que rige mientras la propia no esté activa (decisión 2026-12-12).
+export type CustomerSlaRow = SlaPolicyRow & { general: SlaPolicyRow };
+
 export type SlaBadgeData = {
   kind: SlaKind;
   status: SlaStatus;

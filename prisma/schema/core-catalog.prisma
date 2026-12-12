@@ -108,6 +108,7 @@ model Customer {
   docProjects         DocProject[]
   portalUsers         UserProfile[]
   ticketRequests      TicketRequest[]
+  slaPolicies         SlaPolicy[]
 
   @@index([taxId])
   @@index([groupId])

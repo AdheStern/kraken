@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { currentPeriodRef } from "@/domain/dashboards/period";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
 import { postHourMovement } from "@/server/hours/post-hour-movement";
+import { saveSlaPolicy } from "./sla-fixtures";
 import { createTestPrisma, createUserWithRoles } from "./test-db";
 import { createTicketFixture, lp } from "./ticket-fixtures";
 
@@ -67,15 +68,11 @@ beforeAll(async () => {
       closedAt: lp("2031-03-16T09:00"),
     },
   });
-  const policy = await db.slaPolicy.upsert({
-    where: { modality_priority: { modality: "H8X5", priority: "MEDIA" } },
-    create: {
-      modality: "H8X5",
-      priority: "MEDIA",
-      firstResponseMinutes: 240,
-      resolutionMinutes: 1440,
-    },
-    update: {},
+  const policy = await saveSlaPolicy(db, {
+    modality: "H8X5",
+    priority: "MEDIA",
+    firstResponseMinutes: 240,
+    resolutionMinutes: 1440,
   });
   for (const [kind, status] of [
     ["PRIMERA_RESPUESTA", "INCUMPLIDO"],

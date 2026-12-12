@@ -10,6 +10,7 @@ import {
 } from "@/domain/tickets/parse-historical-rows";
 import type { SessionUser } from "@/server/authz/roles";
 import { importHistoricalTicket } from "@/server/tickets/import-historical-ticket";
+import { saveSlaPolicy } from "./sla-fixtures";
 import { createTestPrisma, createUserWithRoles } from "./test-db";
 import { addTimeEntry, createTicketFixture, ledgerOf } from "./ticket-fixtures";
 
@@ -26,15 +27,11 @@ beforeAll(async () => {
   engineer = await createUserWithRoles(db, "Ingeniera histórica", [
     { code: "INGENIERO", areaId: f.area.id },
   ]);
-  await db.slaPolicy.upsert({
-    where: { modality_priority: { modality: "H8X5", priority: "MEDIA" } },
-    create: {
-      modality: "H8X5",
-      priority: "MEDIA",
-      firstResponseMinutes: 240,
-      resolutionMinutes: 1440,
-    },
-    update: { isActive: true },
+  await saveSlaPolicy(db, {
+    modality: "H8X5",
+    priority: "MEDIA",
+    firstResponseMinutes: 240,
+    resolutionMinutes: 1440,
   });
 });
 

@@ -3,6 +3,7 @@
 // política vigente y calendario de su ciudad (AGENTS.md §2.7).
 import { toBusinessDate } from "@/domain/calendar/business-date";
 import type { SlaInput } from "@/domain/sla/compute-sla";
+import { resolveSlaPolicy } from "@/domain/sla/resolve-sla-policy";
 import { loadBusinessCalendar } from "@/server/calendar/load-business-calendar";
 import type { Tx } from "@/server/db";
 
@@ -38,14 +39,18 @@ export async function loadSlaInput(
   });
   // POR QUÉ: el trabajo previo a Kraken se cargó después de ocurrir; su SLA no se puede medir (§2.6).
   if (ticket.isHistorical) return null;
-  // REGLA: sin política activa para la modalidad y prioridad del ticket no se mide SLA (§2.7).
-  const policy = await tx.slaPolicy.findFirst({
-    where: {
-      modality: ticket.slaModality,
-      priority: ticket.priority,
-      isActive: true,
-    },
-  });
+  // REGLA: la propia de su cliente o la general; sin política activa para su modalidad y prioridad no se mide
+  // SLA (§2.7). Un cambio de política alcanza a los tickets abiertos en su próximo recálculo.
+  const policy = resolveSlaPolicy(
+    await tx.slaPolicy.findMany({
+      where: {
+        modality: ticket.slaModality,
+        priority: ticket.priority,
+        OR: [{ customerId: ticket.customerId }, { customerId: null }],
+      },
+    }),
+    ticket.customerId,
+  );
   if (!policy || ticket.statusEvents.length === 0) return null;
   const comment = ticket.ownerId
     ? await tx.comment.findFirst({

@@ -1,6 +1,6 @@
 // src/app/(app)/clientes/[id]/page.tsx
-// Ficha de un cliente: sus datos arriba y, debajo, sus contactos, sucursales y equipos y licencias en pestañas
-// (decisiones 2026-11-07 y 2026-12-09); ?pestana= abre una. Quien no gestiona clientes la ve de solo lectura, agrega contactos y ve los de sus áreas (§2.9).
+// Ficha de un cliente: sus datos arriba y, debajo, sus contactos, sucursales, SLA y equipos y licencias en pestañas
+// (decisiones 2026-11-07, 2026-12-09 y 2026-12-12); ?pestana= abre una. Quien no gestiona clientes la ve de solo lectura, agrega contactos y ve los de sus áreas (§2.9).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -19,6 +19,8 @@ import { getCustomer } from "@/features/admin/queries/get-customer";
 import { getCustomerFormOptions } from "@/features/admin/queries/get-customer-form-options";
 import { InstalledBasePanel } from "@/features/sales-control/components/installed-base/installed-base-panel";
 import { listCustomerInstalledBase } from "@/features/sales-control/queries/list-customer-installed-base";
+import { CustomerSlaPanel } from "@/features/sla/components/customer-sla-panel";
+import { getCustomerSlaPolicies } from "@/features/sla/queries/get-sla-policies";
 import {
   canBrowseContacts,
   canCreateContacts,
@@ -28,6 +30,7 @@ import {
 import { canListCvs } from "@/server/authz/cv-permissions";
 import { canSeeInventory } from "@/server/authz/inventory-permissions";
 import type { SessionUser } from "@/server/authz/roles";
+import { canManageCustomerSla } from "@/server/authz/sla-permissions";
 import { requireUser } from "@/server/session";
 
 // POR QUÉ: cache() comparte la lectura entre el título de la pestaña y la página.
@@ -59,7 +62,7 @@ export default function CustomerPage({
   );
 }
 
-const TABS = ["contactos", "sucursales", "equipos"];
+const TABS = ["contactos", "sucursales", "sla", "equipos"];
 
 async function Customer({
   params,
@@ -72,10 +75,11 @@ async function Customer({
   if (!loaded) notFound();
   const { user, customer } = loaded;
   const can = permissions(user);
-  const [options, contactOptions, equipment] = await Promise.all([
+  const [options, contactOptions, equipment, sla] = await Promise.all([
     getCustomerFormOptions(),
     getContactFormOptions(),
     can.listCvs ? listCustomerInstalledBase(user, customer.id) : null,
+    getCustomerSlaPolicies(customer.id),
   ]);
   return (
     <>
@@ -127,6 +131,13 @@ async function Customer({
               }
             : undefined
         }
+        sla={
+          <CustomerSlaPanel
+            customerId={customer.id}
+            rows={sla}
+            canManage={can.manageSla}
+          />
+        }
         branches={
           <BranchesPanel
             customerId={customer.id}
@@ -162,5 +173,6 @@ function permissions(user: SessionUser) {
     shareContacts: canCreateContacts(user),
     listCvs: canListCvs(user),
     traceSerials: canSeeInventory(user),
+    manageSla: canManageCustomerSla(user),
   };
 }

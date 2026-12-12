@@ -17,17 +17,22 @@ enum SlaStatus {
   @@schema("tickets")
 }
 
+// REGLA: sin cliente es la política general; con cliente, la propia de esa empresa, que reemplaza a la general en su
+// modalidad y prioridad mientras esté activa (§2.7, decisión 2026-12-12).
 model SlaPolicy {
   id                   String         @id @default(uuid(7)) @db.Uuid
+  customerId           String?        @map("cliente_id") @db.Uuid
   modality             BagModality    @map("modalidad")
   priority             TicketPriority @map("prioridad")
   firstResponseMinutes Int            @map("minutos_primera_respuesta")
   resolutionMinutes    Int            @map("minutos_resolucion")
   isActive             Boolean        @default(true) @map("activo")
 
+  customer     Customer?        @relation(fields: [customerId], references: [id])
   measurements SlaMeasurement[]
 
-  @@unique([modality, priority])
+  // TRAMPA: recreado con NULLS NOT DISTINCT en prisma/sql/tickets-sla-cliente.sql (una sola general por par).
+  @@unique([customerId, modality, priority], map: "sla_politica_unica")
   @@map("sla_politica")
   @@schema("tickets")
 }

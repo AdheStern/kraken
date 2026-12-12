@@ -1,12 +1,13 @@
 // tests/integration/ticket-sla.int.test.ts
 // SLA contra la base (AGENTS.md §2.7, §7 sla.evaluate): las mediciones siguen el historial, se pausan con la
 // espera del cliente, se cumplen al resolver, el aviso del 75 % sale una sola vez y al incumplir se escala una sola
-// vez al gerente del área o, sin él, al GG.
+// vez al gerente del área o, sin él, al GG; la política propia del cliente gana a la general.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Tx } from "@/server/db";
 import { evaluateSla } from "@/server/sla/evaluate-sla";
 import { changeTicketStatusRecord } from "@/server/tickets/change-ticket-status-record";
 import { createTicketRecord } from "@/server/tickets/create-ticket-record";
+import { saveSlaPolicy } from "./sla-fixtures";
 import {
   createCvFixture,
   createTestPrisma,
@@ -22,19 +23,11 @@ const run = <T>(work: (tx: Tx) => Promise<T>) => db.$transaction(work);
 
 beforeAll(async () => {
   // POR QUÉ: 24x7 para que el reloj no dependa del horario; la base de pruebas no trae políticas sembradas.
-  await db.slaPolicy.upsert({
-    where: { modality_priority: { modality: "H24X7", priority: "ALTA" } },
-    create: {
-      modality: "H24X7",
-      priority: "ALTA",
-      firstResponseMinutes: 60,
-      resolutionMinutes: 480,
-    },
-    update: {
-      firstResponseMinutes: 60,
-      resolutionMinutes: 480,
-      isActive: true,
-    },
+  await saveSlaPolicy(db, {
+    modality: "H24X7",
+    priority: "ALTA",
+    firstResponseMinutes: 60,
+    resolutionMinutes: 480,
   });
 });
 
@@ -140,6 +133,21 @@ describe("SLA del ticket", () => {
       elapsedMinutes: 100,
       metAt: at(260),
     });
+  });
+
+  it("la política propia del cliente reemplaza a la general", async () => {
+    const f = await createCvFixture(db);
+    await saveSlaPolicy(db, {
+      customerId: f.customer.id,
+      modality: "H24X7",
+      priority: "ALTA",
+      firstResponseMinutes: 15,
+      resolutionMinutes: 120,
+    });
+    const { ticketId } = await openTicket(f);
+    const sla = await measurements(ticketId);
+    expect(sla.PRIMERA_RESPUESTA.targetMinutes).toBe(15);
+    expect(sla.RESOLUCION.targetMinutes).toBe(120);
   });
 
   const escalations = (userId: string, ticketId: string) =>

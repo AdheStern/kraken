@@ -11,6 +11,7 @@ import { systemClock } from "@/server/clock";
 import { prisma } from "@/server/db";
 import { getBagAlertSettings } from "@/server/hours/bag-alert-settings";
 import type { OperationsDashboard } from "../types";
+import { loadCustomerWait } from "./load-customer-wait";
 import { loadHoursFlow } from "./load-hours-flow";
 import { loadHoursUsage } from "./load-hours-usage";
 import { loadSlaWatchlist } from "./load-sla-watchlist";
@@ -42,6 +43,7 @@ export async function getOperationsDashboard(
     hoursUsage,
     alerts,
     slaWatchlist,
+    customerWait,
   ] = await Promise.all([
     loadHoursFlow(user, filters),
     loadTicketKpis(user, filters),
@@ -56,6 +58,7 @@ export async function getOperationsDashboard(
     loadHoursUsage(user, filters),
     getBagAlertSettings(),
     loadSlaWatchlist(user, input),
+    loadCustomerWait(user, filters),
   ]);
   // POR QUÉ: las bolsas en riesgo son una foto de hoy, no del periodo; el filtro de área usa sus códigos.
   const inArea = bags.filter(
@@ -80,6 +83,7 @@ export async function getOperationsDashboard(
     },
     ...tickets,
     slaWatchlist,
+    customerWait,
     utilization,
     hoursUsage,
   };

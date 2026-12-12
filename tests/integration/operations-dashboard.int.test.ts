@@ -1,6 +1,6 @@
 // tests/integration/operations-dashboard.int.test.ts
 // Tablero operativo contra la base (AGENTS.md §6, §2.9 "Tableros"): registros de HORAS-01 (§15.2) en marzo de
-// 2031, SLA con sus causas de incumplimiento, resolución, tardíos, fuera de horario, utilización por alcance y horas del periodo en curso.
+// 2031, SLA con sus causas de incumplimiento, espera del cliente, resolución, tardíos, fuera de horario, utilización por alcance y horas del periodo en curso.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { currentPeriodRef } from "@/domain/dashboards/period";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
@@ -215,6 +215,37 @@ describe("tablero operativo", () => {
     expect(await save("PRIMERA_RESPUESTA")).toEqual({ ok: true, data: null });
     expect((await view()).slaBreachCauses).toEqual([
       { cause: "ESPERA_REPUESTO", count: 1, pct: 100 },
+    ]);
+  });
+  it("mide la espera del cliente y la pausa que empezó con la resolución en riesgo", async () => {
+    // Vie 14: nuevo 08:00, en progreso 08:30, en espera 14:00 (la resolución de 60 min ya vencida); sáb 15: 09:00.
+    await db.ticketStatusEvent.createMany({
+      data: [
+        ["NUEVO", "2031-03-14T08:00"],
+        ["EN_PROGRESO", "2031-03-14T08:30"],
+        ["EN_ESPERA_CLIENTE", "2031-03-14T14:00"],
+        ["EN_PROGRESO", "2031-03-15T09:00"],
+        ["RESUELTO", "2031-03-15T12:00"],
+      ].map(([toStatus, at]) => ({
+        ticketId: f.ticket.id,
+        toStatus: toStatus as "NUEVO",
+        occurredAt: lp(at),
+      })),
+    });
+    const { customerWait } = await getOperationsDashboard(
+      f.coordinator,
+      { period: MARCH, areaId: null, cityId: null },
+      afterMarch,
+    );
+    // 19 h en pausa de 28 h de vida.
+    expect(customerWait.total).toEqual({
+      tickets: 1,
+      withPause: 1,
+      pausedPct: 67.9,
+      latePauses: 1,
+    });
+    expect(customerWait.byCustomer).toEqual([
+      expect.objectContaining({ id: f.customer.id, latePauses: 1 }),
     ]);
   });
 });

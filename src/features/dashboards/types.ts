@@ -2,6 +2,7 @@
 // Tipos de presentación de los tableros (nunca entidades Prisma completas). Montos como texto con 2 decimales
 // para no pasar por number (regla 3); tiempo en minutos enteros (regla 4).
 
+import type { WaitSummary } from "@/domain/dashboards/customer-wait-summary";
 import type { EngineerPerformance as EngineerPerformanceView } from "@/domain/dashboards/engineer-performance";
 import type { UsageRow } from "@/domain/dashboards/hours-usage";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
@@ -157,6 +158,8 @@ export type OperationsDashboard = {
   // Motivos de los incumplidos de los resueltos en el periodo; null = sin motivo (decisión 2026-12-12).
   slaBreachCauses: BreachCauseCount<SlaBreachCause>[];
   slaWatchlist: SlaWatchlistView;
+  // Espera del cliente de los resueltos en el periodo (decisión 2026-12-12).
+  customerWait: WaitSummary;
   openTickets: { status: string; count: number }[];
   medianResolutionMinutes: number | null;
   lateEntriesPct: number | null;

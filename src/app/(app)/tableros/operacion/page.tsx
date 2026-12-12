@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CustomerWaitPanel } from "@/features/dashboards/components/customer-wait-panel";
 import { DashboardHeader } from "@/features/dashboards/components/dashboard-header";
 import { HoursUsagePanel } from "@/features/dashboards/components/hours-usage-panel";
 import { OperationsKpis } from "@/features/dashboards/components/operations-kpis";
@@ -55,6 +56,7 @@ async function OperationsBoard({
         <SlaByCustomerPanel rows={board.slaByCustomer} />
         <SlaBreachCausesPanel rows={board.slaBreachCauses} />
       </div>
+      <CustomerWaitPanel wait={board.customerWait} />
       <TermContractsOpsPanel board={board} />
       <HoursUsagePanel usage={board.hoursUsage} />
       <UtilizationTable rows={board.utilization} />

@@ -27,6 +27,7 @@ export async function loadHoursUsage(
         scopeHourBagQuery(user),
         { kind: "HORAS", createdAt: { lt: filters.end } },
         filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
+        filters.customerId ? { customerId: filters.customerId } : {},
         {
           OR: [
             { status: { in: ["ACTIVA", "AGOTADA"] } },

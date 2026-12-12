@@ -17,6 +17,7 @@ export type OpsFilters = {
   end: Date;
   areaId: string | null;
   cityId: string | null;
+  customerId: string | null;
 };
 
 // REGLA: los CV de saldo inicial sí cuentan en los operativos (§6); por eso aquí no se excluyen.
@@ -31,6 +32,7 @@ export async function loadHoursFlow(
       scopeHourBagQuery(user),
       { kind },
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
+      filters.customerId ? { customerId: filters.customerId } : {},
     ],
   });
   const [movements, termUsed, entries, pending] = await Promise.all([
@@ -79,13 +81,14 @@ export async function loadHoursFlow(
 
 export function ticketFilter(
   user: SessionUser,
-  filters: Pick<OpsFilters, "areaId" | "cityId">,
+  filters: Pick<OpsFilters, "areaId" | "cityId" | "customerId">,
 ): Prisma.TicketWhereInput {
   return {
     AND: [
       scopeTicketQuery(user),
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
       filters.cityId ? { cityId: filters.cityId } : {},
+      filters.customerId ? { customerId: filters.customerId } : {},
     ],
   };
 }

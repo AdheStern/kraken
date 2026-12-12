@@ -11,7 +11,12 @@ import { prisma } from "@/server/db";
 
 export type FilterOption = { id: string; label: string };
 
-export type FilterOptions = { areas: FilterOption[]; cities: FilterOption[] };
+// customers: solo el tablero de operación los pide (getCustomerFilterOptions); vacío en los demás.
+export type FilterOptions = {
+  areas: FilterOption[];
+  cities: FilterOption[];
+  customers: FilterOption[];
+};
 
 // REGLA: GG y Administración eligen cualquier área; gerente y coordinador, las suyas; el resto ya ve solo lo
 // suyo y no filtra por área.
@@ -43,5 +48,6 @@ export async function getFilterOptions(
   return {
     areas: areas.map((a) => ({ id: a.id, label: a.code })),
     cities: cities.map((c) => ({ id: c.id, label: c.name })),
+    customers: [],
   };
 }

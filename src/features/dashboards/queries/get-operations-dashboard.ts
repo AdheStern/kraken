@@ -20,11 +20,22 @@ const TOP_BAGS = 5;
 
 export async function getOperationsDashboard(
   user: SessionUser,
-  input: { period: PeriodRef; areaId: string | null; cityId: string | null },
+  input: {
+    period: PeriodRef;
+    areaId: string | null;
+    cityId: string | null;
+    customerId?: string | null;
+  },
   clock: Clock = systemClock,
 ): Promise<OperationsDashboard> {
   const period = resolvePeriod(input.period);
-  const filters = { ...input, start: period.start, end: period.end };
+  const customerId = input.customerId ?? null;
+  const filters = {
+    ...input,
+    customerId,
+    start: period.start,
+    end: period.end,
+  };
   // TRAMPA: un periodo futuro deja la ventana vacía (fin = inicio), no invertida.
   const now = clock.now();
   const end = now < period.end ? now : period.end;
@@ -36,7 +47,7 @@ export async function getOperationsDashboard(
     await Promise.all([
       loadHoursFlow(user, filters),
       loadTicketKpis(user, filters),
-      loadUtilization(user, window, input.areaId),
+      loadUtilization(user, window, input.areaId, customerId),
       listHourBags(user),
       input.areaId
         ? prisma.area.findUnique({
@@ -49,7 +60,9 @@ export async function getOperationsDashboard(
     ]);
   // POR QUÉ: las bolsas en riesgo son una foto de hoy, no del periodo; el filtro de área usa sus códigos.
   const inArea = bags.filter(
-    (bag) => !areaCode || bag.areaCodes.includes(areaCode.code),
+    (bag) =>
+      (!areaCode || bag.areaCodes.includes(areaCode.code)) &&
+      (!customerId || bag.customerId === customerId),
   );
   const atRisk = inArea.filter((bag) => bag.riskGroup === "EN_RIESGO");
   // POR QUÉ: los contratos por vigencia también son una foto de hoy; un contrato con tope agotado sigue vigente.

@@ -21,6 +21,7 @@ import {
   periodToken,
 } from "../schemas/dashboard-filters";
 import type { BoardKey } from "../types";
+import { getCustomerFilterOptions } from "./get-customer-filter-options";
 import { type FilterOptions, getFilterOptions } from "./get-filter-options";
 
 export type DashboardContext = {
@@ -37,9 +38,14 @@ export async function loadDashboardContext(
   user: SessionUser,
   params: Params,
   clock: Clock = systemClock,
+  { withCustomers = false }: { withCustomers?: boolean } = {},
 ): Promise<DashboardContext> {
   const parsed = parseDashboardFilters(params, clock);
-  const options = await getFilterOptions(user);
+  const [base, customers] = await Promise.all([
+    getFilterOptions(user),
+    withCustomers ? getCustomerFilterOptions(user) : [],
+  ]);
+  const options = { ...base, customers };
   // REGLA: un área o ciudad que el usuario no puede elegir se ignora; los alcances igual lo protegen (regla 7).
   const filters = {
     ...parsed,
@@ -49,11 +55,15 @@ export async function loadDashboardContext(
     cityId: options.cities.some((c) => c.id === parsed.cityId)
       ? parsed.cityId
       : null,
+    customerId: customers.some((c) => c.id === parsed.customerId)
+      ? parsed.customerId
+      : null,
   };
   const query = new URLSearchParams({
     periodo: periodToken(filters.period),
     ...(filters.areaId ? { area: filters.areaId } : {}),
     ...(filters.cityId ? { ciudad: filters.cityId } : {}),
+    ...(filters.customerId ? { cliente: filters.customerId } : {}),
   }).toString();
   return {
     filters,

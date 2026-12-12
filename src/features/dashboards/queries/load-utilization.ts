@@ -1,6 +1,7 @@
 // src/features/dashboards/queries/load-utilization.ts
 // Utilización por ingeniero: minutos reales registrados en el periodo sobre los minutos hábiles de su ciudad
-// (AGENTS.md §6). Qué ingenieros ve cada rol lo decide scopeEngineerQuery (regla 7).
+// (AGENTS.md §6); con un cliente elegido, solo el tiempo en sus tickets y quienes lo trabajaron. Qué ingenieros ve
+// cada rol lo decide scopeEngineerQuery (regla 7).
 import { toBusinessDate } from "@/domain/calendar/business-date";
 import type { TimeInterval } from "@/domain/calendar/split-by-business-hours";
 import {
@@ -19,6 +20,7 @@ export async function loadUtilization(
   user: SessionUser,
   window: TimeInterval,
   areaId: string | null,
+  customerId: string | null = null,
 ): Promise<UtilizationRow[]> {
   const engineers = await prisma.userProfile.findMany({
     where: {
@@ -38,11 +40,12 @@ export async function loadUtilization(
       userId: { in: engineers.map((e) => e.userId) },
       endedAt: { gt: window.start },
       startedAt: { lt: window.end },
+      ...(customerId ? { ticket: { customerId } } : {}),
     },
     select: { userId: true, startedAt: true, endedAt: true },
   });
   const capacityByCity = await loadCapacities(engineers, window);
-  return engineers.map((engineer) => {
+  const rows = engineers.map((engineer) => {
     const logged = loggedMinutesIn(
       entries.flatMap((e) =>
         e.userId === engineer.userId && e.endedAt
@@ -63,6 +66,7 @@ export async function loadUtilization(
       pct: capacity === null ? null : utilizationPct(logged, capacity),
     };
   });
+  return customerId ? rows.filter((r) => r.loggedMinutes > 0) : rows;
 }
 
 async function loadCapacities(

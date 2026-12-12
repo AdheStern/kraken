@@ -1,5 +1,5 @@
 // src/app/(app)/layout.tsx
-// Shell de la aplicación autenticada: riel azul DIMA con navegación por rol y usuario, barra con el contador
+// Shell de la aplicación autenticada: riel azul DIMA con navegación por rol y usuario, barra con el logo de DIMA, el contador
 // abierto, atajos de teclado, avisos y tema, el área de trabajo y el cierre por inactividad de las cuentas con
 // contraseña.
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { RailMark } from "@/components/app-shell/rail-mark";
 import { RoleNav } from "@/components/app-shell/role-nav";
 import { SidebarFx } from "@/components/app-shell/sidebar-fx";
 import { SidebarUser } from "@/components/app-shell/sidebar-user";
+import { DimaLogo } from "@/components/brand/dima-logo";
 import { KrakenMark } from "@/components/brand/kraken-mark";
 import { IdleSignOutGate } from "@/components/security/idle-sign-out-gate";
 import { SearchButton } from "@/components/shortcuts/search-button";
@@ -74,6 +75,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 Kraken
               </span>
             </Link>
+            {/* POR QUÉ: la marca de la empresa queda a la vista en toda pantalla; la de Kraken sigue en el riel. */}
+            <DimaLogo className="ml-1 hidden h-5 sm:inline-flex" />
             <div className="ml-auto flex items-center gap-1">
               <SearchButton />
               <Suspense fallback={null}>

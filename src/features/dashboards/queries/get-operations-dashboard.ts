@@ -10,6 +10,7 @@ import type { SessionUser } from "@/server/authz/roles";
 import { systemClock } from "@/server/clock";
 import { prisma } from "@/server/db";
 import { getBagAlertSettings } from "@/server/hours/bag-alert-settings";
+import type { TicketOrigin } from "../schemas/dashboard-filters";
 import type { OperationsDashboard } from "../types";
 import { loadCustomerWait } from "./load-customer-wait";
 import { loadHoursFlow } from "./load-hours-flow";
@@ -27,14 +28,17 @@ export async function getOperationsDashboard(
     areaId: string | null;
     cityId: string | null;
     customerId?: string | null;
+    origin?: TicketOrigin;
   },
   clock: Clock = systemClock,
 ): Promise<OperationsDashboard> {
   const period = resolvePeriod(input.period);
   const customerId = input.customerId ?? null;
+  const origin = input.origin ?? "CLIENTES";
   const filters = {
     ...input,
     customerId,
+    origin,
     start: period.start,
     end: period.end,
   };
@@ -55,6 +59,7 @@ export async function getOperationsDashboard(
     alerts,
     slaWatchlist,
     customerWait,
+    internal,
   ] = await Promise.all([
     loadHoursFlow(user, filters),
     loadTicketKpis(user, filters),
@@ -70,12 +75,21 @@ export async function getOperationsDashboard(
     getBagAlertSettings(),
     loadSlaWatchlist(user, filters),
     loadCustomerWait(user, filters),
+    prisma.customer.findFirst({
+      where: { isInternal: true },
+      select: { id: true },
+    }),
   ]);
+  const ofOrigin = (bagCustomerId: string) =>
+    customerId
+      ? bagCustomerId === customerId
+      : origin === "TODOS" ||
+        (bagCustomerId === internal?.id) === (origin === "INTERNOS");
   // POR QUÉ: las bolsas en riesgo son una foto de hoy, no del periodo; el filtro de área usa sus códigos.
   const inArea = bags.filter(
     (bag) =>
       (!areaCode || bag.areaCodes.includes(areaCode.code)) &&
-      (!customerId || bag.customerId === customerId),
+      ofOrigin(bag.customerId),
   );
   const atRisk = inArea.filter((bag) => bag.riskGroup === "EN_RIESGO");
   // POR QUÉ: los contratos por vigencia también son una foto de hoy; un contrato con tope agotado sigue vigente.

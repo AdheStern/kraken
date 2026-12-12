@@ -8,6 +8,7 @@ import type { SessionUser } from "@/server/authz/roles";
 import { scopeHourBagQuery } from "@/server/authz/scope-hour-bag-query";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { prisma } from "@/server/db";
+import type { TicketOrigin } from "../schemas/dashboard-filters";
 import type { HoursFlowView } from "../types";
 
 const MINUTE_MS = 60_000;
@@ -18,7 +19,18 @@ export type OpsFilters = {
   areaId: string | null;
   cityId: string | null;
   customerId: string | null;
+  origin: TicketOrigin;
 };
+
+// POR QUÉ: un cliente elegido manda sobre el origen; sin él, el origen separa al cliente interno (2026-12-12).
+export function customerFilter(
+  filters: Partial<Pick<OpsFilters, "customerId" | "origin">>,
+): { customerId?: string; customer?: { isInternal: boolean } } {
+  const origin = filters.origin ?? "CLIENTES";
+  if (filters.customerId) return { customerId: filters.customerId };
+  if (origin === "TODOS") return {};
+  return { customer: { isInternal: origin === "INTERNOS" } };
+}
 
 // REGLA: los CV de saldo inicial sí cuentan en los operativos (§6); por eso aquí no se excluyen.
 export async function loadHoursFlow(
@@ -33,7 +45,7 @@ export async function loadHoursFlow(
       { kind },
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
       bagCityFilter(filters.cityId),
-      filters.customerId ? { customerId: filters.customerId } : {},
+      customerFilter(filters),
     ],
   });
   // REGLA: un movimiento de un ticket cuenta en el periodo en que se cerró el ticket, como el tiempo real de abajo
@@ -93,14 +105,14 @@ export async function loadHoursFlow(
 export function ticketFilter(
   user: SessionUser,
   filters: Pick<OpsFilters, "areaId" | "cityId"> &
-    Partial<Pick<OpsFilters, "customerId">>,
+    Partial<Pick<OpsFilters, "customerId" | "origin">>,
 ): Prisma.TicketWhereInput {
   return {
     AND: [
       scopeTicketQuery(user),
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
       filters.cityId ? { cityId: filters.cityId } : {},
-      filters.customerId ? { customerId: filters.customerId } : {},
+      customerFilter(filters),
     ],
   };
 }

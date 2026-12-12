@@ -165,6 +165,22 @@ describe("tablero operativo", () => {
       afterMarch,
     );
     expect(same.ticketFlow).toEqual(board.ticketFlow);
+    // REGLA: el origen «internos» deja fuera a los clientes; «todos» los vuelve a sumar (decisión 2026-12-12).
+    const internal = await getOperationsDashboard(
+      f.coordinator,
+      { period: MARCH, areaId: null, cityId: null, origin: "INTERNOS" },
+      afterMarch,
+    );
+    expect([internal.ticketFlow.created, internal.slaByCustomer]).toEqual([
+      0,
+      [],
+    ]);
+    const all = await getOperationsDashboard(
+      f.coordinator,
+      { period: MARCH, areaId: null, cityId: null, origin: "TODOS" },
+      afterMarch,
+    );
+    expect(all.ticketFlow).toEqual(board.ticketFlow);
     expect([board.lateEntriesPct, board.outsideHoursPct]).toEqual([33.3, 69]);
     // REGLA: el consumo del ticket cuenta en el mes en que se cerró, junto a su tiempo real, aunque el
     // movimiento se registrara después (carga histórica, §6).

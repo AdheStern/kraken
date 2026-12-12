@@ -16,6 +16,8 @@ export type FilterOptions = {
   areas: FilterOption[];
   cities: FilterOption[];
   customers: FilterOption[];
+  // Solo con un cliente interno se ofrece el filtro de origen (decisión 2026-12-12).
+  hasInternalCustomer: boolean;
 };
 
 // REGLA: GG y Administración eligen cualquier área; gerente y coordinador, las suyas; el resto ya ve solo lo
@@ -49,5 +51,6 @@ export async function getFilterOptions(
     areas: areas.map((a) => ({ id: a.id, label: a.code })),
     cities: cities.map((c) => ({ id: c.id, label: c.name })),
     customers: [],
+    hasInternalCustomer: false,
   };
 }

@@ -40,6 +40,19 @@ describe("filtros de los tableros", () => {
     );
   });
 
+  it("origen: por defecto solo clientes; acepta internos y todos", () => {
+    expect(parseDashboardFilters({}, clock).origin).toBe("CLIENTES");
+    expect(parseDashboardFilters({ origen: "internos" }, clock).origin).toBe(
+      "INTERNOS",
+    );
+    expect(parseDashboardFilters({ origen: "TODOS" }, clock).origin).toBe(
+      "TODOS",
+    );
+    expect(parseDashboardFilters({ origen: "otro" }, clock).origin).toBe(
+      "CLIENTES",
+    );
+  });
+
   it("cliente solo si es un uuid; otro texto no filtra", () => {
     const id = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
     expect(parseDashboardFilters({ cliente: id }, clock).customerId).toBe(id);

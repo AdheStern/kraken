@@ -41,11 +41,18 @@ export async function loadDashboardContext(
   { withCustomers = false }: { withCustomers?: boolean } = {},
 ): Promise<DashboardContext> {
   const parsed = parseDashboardFilters(params, clock);
-  const [base, customers] = await Promise.all([
+  const [base, extra] = await Promise.all([
     getFilterOptions(user),
-    withCustomers ? getCustomerFilterOptions(user) : [],
+    withCustomers
+      ? getCustomerFilterOptions(user)
+      : { customers: [], hasInternal: false },
   ]);
-  const options = { ...base, customers };
+  const { customers } = extra;
+  const options = {
+    ...base,
+    customers,
+    hasInternalCustomer: extra.hasInternal,
+  };
   // REGLA: un área o ciudad que el usuario no puede elegir se ignora; los alcances igual lo protegen (regla 7).
   const filters = {
     ...parsed,
@@ -64,6 +71,7 @@ export async function loadDashboardContext(
     ...(filters.areaId ? { area: filters.areaId } : {}),
     ...(filters.cityId ? { ciudad: filters.cityId } : {}),
     ...(filters.customerId ? { cliente: filters.customerId } : {}),
+    ...(filters.origin !== "CLIENTES" ? { origen: filters.origin } : {}),
   }).toString();
   return {
     filters,

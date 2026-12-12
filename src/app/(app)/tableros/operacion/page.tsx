@@ -24,6 +24,13 @@ import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Tablero de operación" };
 
+// POR QUÉ: por defecto el tablero muestra solo clientes; se dice cuando incluye el trabajo interno (2026-12-12).
+const ORIGIN_NOTE = {
+  CLIENTES: "",
+  INTERNOS: " (solo tickets internos)",
+  TODOS: " (clientes e internos)",
+} as const;
+
 export default function OperationsBoardPage({
   searchParams,
 }: PageProps<"/tableros/operacion">) {
@@ -54,7 +61,7 @@ async function OperationsBoard({
         context={context}
         active="operacion"
         exportHref={`/api/dashboards/operacion/export.xlsx?${context.query}`}
-        description={`Horas, tickets y SLA de ${board.periodLabel}; las bolsas en riesgo son las de hoy.`}
+        description={`Horas, tickets y SLA de ${board.periodLabel}${ORIGIN_NOTE[context.filters.customerId ? "CLIENTES" : context.filters.origin]}; las bolsas en riesgo son las de hoy.`}
       />
       <OperationsKpis board={board} />
       <TicketFlowKpis flow={board.ticketFlow} />

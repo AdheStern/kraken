@@ -13,6 +13,7 @@ import { prisma } from "@/server/db";
 import type { HoursUsageView } from "../types";
 import {
   bagCityFilter,
+  customerFilter,
   type OpsFilters,
   ticketFilter,
 } from "./load-hours-flow";
@@ -32,7 +33,7 @@ export async function loadHoursUsage(
         { kind: "HORAS", createdAt: { lt: filters.end } },
         filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
         bagCityFilter(filters.cityId),
-        filters.customerId ? { customerId: filters.customerId } : {},
+        customerFilter(filters),
         {
           OR: [
             { status: { in: ["ACTIVA", "AGOTADA"] } },

@@ -62,6 +62,7 @@ export function DashboardHeader({
         areas={showArea ? context.options.areas : []}
         cities={context.options.cities}
         customers={context.options.customers}
+        showOrigin={context.options.hasInternalCustomer}
         showCity={showCity}
         showPeriod={showPeriod}
       />

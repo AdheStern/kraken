@@ -1,5 +1,6 @@
 // src/features/dashboards/components/dashboard-filter-bar.tsx
-// Una sola fila de filtros sobre todo el tablero: periodo primero, luego área, ciudad y, en operación, cliente.
+// Una sola fila de filtros sobre todo el tablero: periodo primero, luego área, ciudad y, en operación, cliente y
+// origen (clientes, internos o todos; solo si existe el cliente interno, decisión 2026-12-12).
 // Viven en la URL, así un corte se comparte con un enlace (AGENTS.md §6).
 "use client";
 
@@ -11,6 +12,12 @@ import type { FilterOption } from "../queries/get-filter-options";
 import type { PeriodOption } from "../schemas/dashboard-filters";
 
 const ALL = "TODAS";
+
+const ORIGINS: FilterOption[] = [
+  { id: "CLIENTES", label: "Tickets de clientes" },
+  { id: "INTERNOS", label: "Tickets internos" },
+  { id: "TODOS", label: "Clientes e internos" },
+];
 
 const KINDS: FilterOption[] = [
   { id: "MES", label: "Mes" },
@@ -25,6 +32,7 @@ type Props = {
   areas: FilterOption[];
   cities: FilterOption[];
   customers?: FilterOption[];
+  showOrigin?: boolean;
   showCity?: boolean;
   showPeriod?: boolean;
 };
@@ -36,6 +44,7 @@ export function DashboardFilterBar({
   areas,
   cities,
   customers = [],
+  showOrigin = false,
   showCity = true,
   showPeriod = true,
 }: Props) {
@@ -105,6 +114,15 @@ export function DashboardFilterBar({
           options={[{ id: ALL, label: "Todos los clientes" }, ...customers]}
           onChange={(v) => update("cliente", v)}
           className="col-span-2 sm:w-64"
+        />
+      )}
+      {showOrigin && !params.get("cliente") && (
+        <FilterSelect
+          label="Origen"
+          value={params.get("origen") ?? "CLIENTES"}
+          options={ORIGINS}
+          onChange={(v) => update("origen", v === "CLIENTES" ? "" : v)}
+          className="sm:w-52"
         />
       )}
     </div>

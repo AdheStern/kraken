@@ -1,6 +1,6 @@
 // src/features/dashboards/schemas/dashboard-filters.ts
-// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-Q4" o "2026"), área, ciudad, cliente (solo
-// operación) y desglose (AGENTS.md §6). Lo inválido cae al valor por defecto en vez de romper la pantalla.
+// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-Q4" o "2026"), área, ciudad, cliente y origen
+// (solo operación) y desglose (AGENTS.md §6). Lo inválido cae al valor por defecto en vez de romper la pantalla.
 import type { Clock } from "@/domain/clock";
 import {
   currentPeriodRef,
@@ -12,11 +12,17 @@ import {
 } from "@/domain/dashboards/period";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 
+// Tickets de clientes, internos de DIMA (su cliente interno, decisión 2026-12-12) o todos.
+export type TicketOrigin = "CLIENTES" | "INTERNOS" | "TODOS";
+
+const ORIGINS: readonly TicketOrigin[] = ["CLIENTES", "INTERNOS", "TODOS"];
+
 export type DashboardFilters = {
   period: PeriodRef;
   areaId: string | null;
   cityId: string | null;
   customerId: string | null;
+  origin: TicketOrigin;
   dimension: SalesDimension;
 };
 
@@ -42,11 +48,14 @@ export function parseDashboardFilters(
   clock: Clock,
 ): DashboardFilters {
   const desglose = single(params.desglose)?.toUpperCase();
+  const origen = single(params.origen)?.toUpperCase();
   return {
     period: parsePeriod(single(params.periodo), clock),
     areaId: single(params.area),
     cityId: single(params.ciudad),
     customerId: uuidOrNull(single(params.cliente)),
+    // REGLA: por defecto solo clientes; el trabajo interno no se mezcla con el SLA ni la satisfacción (2026-12-12).
+    origin: ORIGINS.find((o) => o === origen) ?? "CLIENTES",
     dimension: DIMENSIONS.find((d) => d === desglose) ?? "AREA",
   };
 }

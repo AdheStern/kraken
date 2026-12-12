@@ -1,7 +1,7 @@
 // src/app/(app)/cliente/page.tsx
 // Inicio del portal de clientes: los tickets que esperan su conformidad, abiertos, cerrados en el mes, horas
-// descontadas y los más recientes, con el aviso de un incidente mayor activo que la afecte (AGENTS.md §2.11). Solo
-// para la cuenta de una empresa cliente.
+// descontadas, su servicio del mes (flujo de tickets y SLA, `?mes=`) y los más recientes, con el aviso de un incidente
+// mayor activo que la afecte (AGENTS.md §2.11). Solo para la cuenta de una empresa cliente.
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,8 +10,10 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { summarizeCustomerTickets } from "@/domain/tickets/summarize-customer-tickets";
 import { PageTour } from "@/features/help/components/page-tour";
+import { CustomerServiceSummaryCard } from "@/features/tickets/components/customer-service-summary";
 import { CustomerTicketList } from "@/features/tickets/components/customer-ticket-list";
 import { CustomerIncidentNotice } from "@/features/tickets/components/incidents/customer-incident-notice";
+import { getCustomerServiceSummary } from "@/features/tickets/queries/get-customer-service-summary";
 import { listCustomerIncidentNotices } from "@/features/tickets/queries/list-customer-incident-notices";
 import { listCustomerTickets } from "@/features/tickets/queries/list-customer-tickets";
 import { formatMinutes } from "@/lib/format-minutes";
@@ -20,22 +22,28 @@ import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-export default function CustomerHomePage() {
+export default function CustomerHomePage({
+  searchParams,
+}: PageProps<"/cliente">) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-6">
       <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
-        <Home />
+        <Home searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Home() {
+async function Home({
+  searchParams,
+}: Pick<PageProps<"/cliente">, "searchParams">) {
   const user = await requireUser();
   if (!user.customer) notFound();
-  const [tickets, incidents] = await Promise.all([
+  const { mes } = await searchParams;
+  const [tickets, incidents, service] = await Promise.all([
     listCustomerTickets(user),
     listCustomerIncidentNotices(user),
+    getCustomerServiceSummary(user, mes, systemClock),
   ]);
   const summary = summarizeCustomerTickets(
     tickets.map((t) => ({
@@ -84,6 +92,7 @@ async function Home() {
           </div>
         ))}
       </dl>
+      <CustomerServiceSummaryCard summary={service} />
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">Tickets recientes</h2>
         <Link

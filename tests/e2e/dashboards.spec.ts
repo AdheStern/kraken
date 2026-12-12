@@ -75,7 +75,9 @@ test("el ingeniero ve su operación y ningún monto", async ({ browser }) => {
     page.getByRole("heading", { name: "Tablero de operación" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("cell", { name: "Elena Ingeniera (demo)" }),
+    page
+      .getByRole("table", { name: "Utilización por ingeniero" })
+      .getByRole("cell", { name: "Elena Ingeniera (demo)" }),
   ).toBeVisible();
   // REGLA: el ingeniero nunca recibe costos ni montos, tampoco en el HTML (regla 12).
   expect(await page.content()).not.toContain("US$");

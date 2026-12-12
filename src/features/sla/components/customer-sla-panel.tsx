@@ -2,6 +2,7 @@
 // Pestaña «SLA» de la ficha del cliente: por modalidad y prioridad, el SLA que rige para sus tickets, propio o el
 // general (AGENTS.md §2.7, decisión 2026-12-12). Quien lo gestiona edita el propio; el resto lo lee.
 import type { CustomerSlaRow } from "../types";
+import { CustomerSlaReportForm } from "./customer-sla-report-form";
 import { SlaPolicyRow } from "./sla-policy-row";
 
 const MODALITY_TITLES = {
@@ -15,11 +16,28 @@ const PRIORITY_LABELS = {
   BAJA: "Baja",
 } as const;
 
-type Props = { customerId: string; rows: CustomerSlaRow[]; canManage: boolean };
+type Props = {
+  customerId: string;
+  rows: CustomerSlaRow[];
+  canManage: boolean;
+  // Mes en curso (aaaa-mm) si quien mira puede descargar el informe mensual.
+  reportMonth: string | null;
+};
 
-export function CustomerSlaPanel({ customerId, rows, canManage }: Props) {
+export function CustomerSlaPanel({
+  customerId,
+  rows,
+  canManage,
+  reportMonth,
+}: Props) {
   return (
     <div className="grid gap-6">
+      {reportMonth && (
+        <CustomerSlaReportForm
+          customerId={customerId}
+          defaultMonth={reportMonth}
+        />
+      )}
       <p className="text-sm text-muted-foreground">
         {canManage
           ? "Marca «Propia» para que esta empresa tenga su propio tiempo en esa prioridad; sin marcar rige el SLA general. Los cambios alcanzan también a sus tickets abiertos."

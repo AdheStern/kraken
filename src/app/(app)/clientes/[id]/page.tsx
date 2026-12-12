@@ -7,6 +7,7 @@ import { cache, Suspense } from "react";
 import { z } from "zod";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
+import { currentPeriodRef, monthKey } from "@/domain/dashboards/period";
 import { AdminBackLink } from "@/features/admin/components/admin-back-link";
 import { BranchesPanel } from "@/features/admin/components/branches-panel";
 import { ContactsPanel } from "@/features/admin/components/contacts-panel";
@@ -31,6 +32,8 @@ import { canListCvs } from "@/server/authz/cv-permissions";
 import { canSeeInventory } from "@/server/authz/inventory-permissions";
 import type { SessionUser } from "@/server/authz/roles";
 import { canManageCustomerSla } from "@/server/authz/sla-permissions";
+import { canSeeTickets } from "@/server/authz/ticket-permissions";
+import { systemClock } from "@/server/clock";
 import { requireUser } from "@/server/session";
 
 // POR QUÉ: cache() comparte la lectura entre el título de la pestaña y la página.
@@ -136,6 +139,7 @@ async function Customer({
             customerId={customer.id}
             rows={sla}
             canManage={can.manageSla}
+            reportMonth={can.slaReport ? currentMonth() : null}
           />
         }
         branches={
@@ -174,5 +178,11 @@ function permissions(user: SessionUser) {
     listCvs: canListCvs(user),
     traceSerials: canSeeInventory(user),
     manageSla: canManageCustomerSla(user),
+    slaReport: canSeeTickets(user),
   };
+}
+
+function currentMonth(): string {
+  const now = currentPeriodRef("MES", systemClock);
+  return monthKey(now.year, now.index);
 }

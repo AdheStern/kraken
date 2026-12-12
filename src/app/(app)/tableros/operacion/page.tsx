@@ -1,5 +1,5 @@
 // src/app/(app)/tableros/operacion/page.tsx
-// Tablero operativo: horas vendidas y consumidas, SLA, tickets, registros, bolsas en riesgo, contratos por vigencia
+// Tablero operativo: horas vendidas y consumidas, flujo de tickets, SLA, tickets, registros, bolsas en riesgo, contratos por vigencia
 // y utilización por ingeniero (AGENTS.md §6). Sin montos; cada rol ve su alcance (§2.9 "Tableros").
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -11,6 +11,7 @@ import { OperationsKpis } from "@/features/dashboards/components/operations-kpis
 import { OperationsPanels } from "@/features/dashboards/components/operations-panels";
 import { SlaByCustomerPanel } from "@/features/dashboards/components/sla-by-customer-panel";
 import { TermContractsOpsPanel } from "@/features/dashboards/components/term-contracts-ops-panel";
+import { TicketFlowKpis } from "@/features/dashboards/components/ticket-flow-kpis";
 import { UtilizationTable } from "@/features/dashboards/components/utilization-table";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
 import { loadDashboardContext } from "@/features/dashboards/queries/load-dashboard-context";
@@ -47,6 +48,7 @@ async function OperationsBoard({
         description={`Horas, tickets y SLA de ${board.periodLabel}; las bolsas en riesgo son las de hoy.`}
       />
       <OperationsKpis board={board} />
+      <TicketFlowKpis flow={board.ticketFlow} />
       <OperationsPanels board={board} />
       <SlaByCustomerPanel rows={board.slaByCustomer} />
       <TermContractsOpsPanel board={board} />

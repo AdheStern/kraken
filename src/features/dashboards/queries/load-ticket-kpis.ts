@@ -1,10 +1,14 @@
 // src/features/dashboards/queries/load-ticket-kpis.ts
-// Indicadores de tickets del periodo: SLA de los resueltos, abiertos por estado, mediana de resolución,
-// registros tardíos, tiempo fuera de horario, satisfacción del cliente y SLA por cliente (AGENTS.md §2.6, §2.7, §2.11
-// y §6).
+// Indicadores de tickets del periodo: flujo (entrados, % resuelto, promedios de respuesta y resolución), SLA de los
+// resueltos, abiertos por estado, mediana de resolución, registros tardíos, tiempo fuera de horario, satisfacción del
+// cliente y tickets y SLA por cliente (AGENTS.md §2.6, §2.7, §2.11 y §6).
 // Alcance de scopeTicketQuery.
 import { toBusinessDate } from "@/domain/calendar/business-date";
 import { slaByCustomer } from "@/domain/dashboards/sla-by-customer";
+import {
+  summarizeTicketFlow,
+  ticketFlowByCustomer,
+} from "@/domain/dashboards/ticket-flow";
 import {
   customerSatisfaction,
   lateEntriesPct,
@@ -16,10 +20,12 @@ import type { SessionUser } from "@/server/authz/roles";
 import { loadBusinessCalendar } from "@/server/calendar/load-business-calendar";
 import { prisma } from "@/server/db";
 import type { OperationsDashboard } from "../types";
+import { loadFlowTickets } from "./load-flow-tickets";
 import { type OpsFilters, ticketFilter } from "./load-hours-flow";
 
 type TicketKpis = Pick<
   OperationsDashboard,
+  | "ticketFlow"
   | "sla"
   | "slaByCustomer"
   | "openTickets"
@@ -43,7 +49,7 @@ export async function loadTicketKpis(
 ): Promise<TicketKpis> {
   const inPeriod = { gte: filters.start, lt: filters.end };
   const tickets = ticketFilter(user, filters);
-  const [measurements, open, resolved, entries, answers, unanswered] =
+  const [measurements, open, flowTickets, entries, answers, unanswered] =
     await Promise.all([
       prisma.slaMeasurement.findMany({
         where: { ticket: { AND: [tickets, { resolvedAt: inPeriod }] } },
@@ -60,10 +66,7 @@ export async function loadTicketKpis(
         where: { AND: [tickets, { status: { in: [...OPEN] } }] },
         _count: { _all: true },
       }),
-      prisma.ticket.findMany({
-        where: { AND: [tickets, { resolvedAt: inPeriod }] },
-        select: { createdAt: true, resolvedAt: true },
-      }),
+      loadFlowTickets(tickets, inPeriod),
       prisma.timeEntry.findMany({
         where: { endedAt: { not: null }, startedAt: inPeriod, ticket: tickets },
         select: {
@@ -84,11 +87,13 @@ export async function loadTicketKpis(
         },
       }),
     ]);
+  const period = { start: filters.start, end: filters.end };
   const of = (kind: "PRIMERA_RESPUESTA" | "RESOLUCION") =>
     slaCompliance(
       measurements.filter((m) => m.kind === kind).map((m) => m.status),
     );
   return {
+    ticketFlow: summarizeTicketFlow(flowTickets, period),
     sla: {
       firstResponse: of("PRIMERA_RESPUESTA"),
       resolution: of("RESOLUCION"),
@@ -100,14 +105,17 @@ export async function loadTicketKpis(
         kind: m.kind,
         status: m.status,
       })),
+      ticketFlowByCustomer(flowTickets, period),
     ),
     openTickets: OPEN.map((status) => ({
       status,
       count: open.find((g) => g.status === status)?._count._all ?? 0,
     })),
     medianResolutionMinutes: medianResolutionMinutes(
-      resolved.flatMap((t) =>
-        t.resolvedAt
+      flowTickets.flatMap((t) =>
+        t.resolvedAt &&
+        t.resolvedAt >= period.start &&
+        t.resolvedAt < period.end
           ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
           : [],
       ),

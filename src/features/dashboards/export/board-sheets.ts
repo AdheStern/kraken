@@ -95,7 +95,8 @@ export function salesSheets(board: SalesDashboard): SheetSpec[] {
 }
 
 export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
-  const { hours: h, sla } = board;
+  const { hours: h, sla, ticketFlow: flow } = board;
+  const avgHours = (m: number | null) => (m === null ? null : hours(m));
   return [
     {
       name: `Resumen ${board.periodLabel}`,
@@ -115,6 +116,19 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
         },
         { label: "Horas vencidas sin usar", value: hours(h.expiredMinutes) },
         { label: "Horas pendientes sin bolsa", value: hours(h.pendingMinutes) },
+        { label: "Tickets que entraron", value: flow.created },
+        {
+          label: "Resolución de los que entraron %",
+          value: flow.resolutionPct,
+        },
+        {
+          label: "Tiempo promedio de respuesta (h)",
+          value: avgHours(flow.avgFirstResponseMinutes),
+        },
+        {
+          label: "Tiempo promedio de resolución (h)",
+          value: avgHours(flow.avgResolutionMinutes),
+        },
         { label: "SLA de resolución %", value: sla.resolution.pct },
         { label: "SLA de primera respuesta %", value: sla.firstResponse.pct },
         { label: "Fuera de horario %", value: board.outsideHoursPct },

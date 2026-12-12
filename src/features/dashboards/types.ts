@@ -7,6 +7,7 @@ import type { UsageRow } from "@/domain/dashboards/hours-usage";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 import type { SlaCustomerRow } from "@/domain/dashboards/sla-by-customer";
 import type { TermBagsSummary } from "@/domain/dashboards/term-bags";
+import type { TicketFlow } from "@/domain/dashboards/ticket-flow";
 import type { BagSummary } from "@/features/hours/types";
 
 export type MoneyKpi = {
@@ -133,6 +134,8 @@ export type OperationsDashboard = {
   bagsAtRisk: { count: number; top: BagSummary[] };
   // Contratos por vigencia activos hoy, con los de más uso primero (§2.4).
   termContracts: { summary: TermBagsSummary; top: BagSummary[] };
+  // Tickets que entraron en el periodo, su % resuelto y los promedios de respuesta y resolución (§6).
+  ticketFlow: TicketFlow;
   sla: { firstResponse: SlaView; resolution: SlaView };
   // Cumplimiento por cliente de los resueltos en el periodo, los de más incumplimientos primero (§2.7).
   slaByCustomer: SlaCustomerRow[];

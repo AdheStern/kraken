@@ -6,6 +6,7 @@ import { canManageAdminAccess } from "@/features/admin/admin-access";
 import type { RoleCode } from "@/generated/prisma/enums";
 import {
   canChangeCvCustomer,
+  canMarkInternalCustomer,
   canOpenAdmin,
 } from "@/server/authz/admin-permissions";
 import type { SessionUser } from "@/server/authz/roles";
@@ -26,6 +27,16 @@ function withArea(code: RoleCode): SessionUser {
 }
 
 describe("§2.9 Administración", () => {
+  it("solo el administrador del sistema marca al cliente interno", () => {
+    expect(canMarkInternalCustomer(user("ADMIN_SISTEMA"))).toBe(true);
+    for (const code of [
+      "ADMINISTRACION",
+      "GERENTE_GENERAL",
+      "DESARROLLO_NEGOCIOS",
+    ] as RoleCode[])
+      expect(canMarkInternalCustomer(user(code))).toBe(false);
+  });
+
   it("el administrador del sistema gestiona todo", () => {
     const admin = user("ADMIN_SISTEMA");
     expect(canManageAdminAccess(admin, "system")).toBe(true);

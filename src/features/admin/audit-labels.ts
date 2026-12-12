@@ -40,6 +40,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   EDITAR: "editó",
   BAJA: "dio de baja",
   REACTIVAR: "reactivó",
+  MARCAR_INTERNO: "marcó como cliente interno",
+  DESMARCAR_INTERNO: "quitó la marca de cliente interno a",
   REVISAR: "dio por revisado",
   DUPLICAR: "duplicó",
   RENOVAR: "creó como renovación",

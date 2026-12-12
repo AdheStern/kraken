@@ -21,9 +21,12 @@ export async function createCustomerAccount(
 ): Promise<{ userId: string } | { conflict: string }> {
   const customer = await tx.customer.findFirst({
     where: { id: input.customerId, isActive: true },
-    select: { id: true },
+    select: { id: true, isInternal: true },
   });
   if (!customer) return { conflict: "El cliente no existe o está de baja." };
+  // REGLA: la propia DIMA no tiene cuenta del portal (decisión 2026-12-12).
+  if (customer.isInternal)
+    return { conflict: "El cliente interno no puede tener cuenta del portal." };
   const taken = await tx.user.count({ where: { email: input.email } });
   if (taken > 0) return { conflict: "Ya hay una cuenta con ese correo." };
 

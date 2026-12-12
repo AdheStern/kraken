@@ -10,6 +10,7 @@ import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { findCityWithoutOfficeHours } from "@/server/calendar/find-city-without-office-hours";
 import { systemClock } from "@/server/clock";
 import { prisma } from "@/server/db";
+import { isInternalCustomer } from "@/server/tickets/is-internal-customer";
 import { loadTicketAllocation } from "@/server/tickets/load-ticket-allocation";
 import type { TicketBagsPanel } from "../types";
 
@@ -68,8 +69,10 @@ export async function getTicketBags(
     projection: {
       realMinutes: allocation.realMinutes,
       chargedMinutes: allocation.chargedMinutes,
-      pendingMinutes:
-        allocation.pending.insideMinutes + allocation.pending.outsideMinutes,
+      // POR QUÉ: el cliente interno no deja pendiente al cerrar; no se advierte lo que no va a pasar (2026-12-12).
+      pendingMinutes: (await isInternalCustomer(prisma, ticket.customerId))
+        ? 0
+        : allocation.pending.insideMinutes + allocation.pending.outsideMinutes,
       waivedMinutes: allocation.waivedRoundingMinutes,
       cityWithoutOfficeHours: await findCityWithoutOfficeHours(
         prisma,

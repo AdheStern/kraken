@@ -12,6 +12,7 @@ import { BranchesPanel } from "@/features/admin/components/branches-panel";
 import { ContactsPanel } from "@/features/admin/components/contacts-panel";
 import { CustomerForm } from "@/features/admin/components/customer-form";
 import { CustomerGroupLine } from "@/features/admin/components/customer-group-line";
+import { CustomerInternalButton } from "@/features/admin/components/customer-internal-button";
 import { CustomerStatusButton } from "@/features/admin/components/customer-status-button";
 import { CustomerTabs } from "@/features/admin/components/customer-tabs";
 import { getContactFormOptions } from "@/features/admin/queries/get-contact-form-options";
@@ -19,6 +20,7 @@ import { getCustomer } from "@/features/admin/queries/get-customer";
 import { getCustomerFormOptions } from "@/features/admin/queries/get-customer-form-options";
 import { InstalledBasePanel } from "@/features/sales-control/components/installed-base/installed-base-panel";
 import { listCustomerInstalledBase } from "@/features/sales-control/queries/list-customer-installed-base";
+import { canMarkInternalCustomer } from "@/server/authz/admin-permissions";
 import {
   canBrowseContacts,
   canCreateContacts,
@@ -82,17 +84,27 @@ async function Customer({
       <ModuleHeading
         title={customer.name}
         description={
-          customer.isActive
-            ? "Cliente activo: se ofrece al crear un CV."
-            : "Dado de baja: no se ofrece en los CV nuevos. Reactívalo para volver a venderle."
+          customer.isInternal
+            ? "Cliente interno: sus tickets son el trabajo de DIMA para sí misma y no dejan horas pendientes sin bolsa."
+            : customer.isActive
+              ? "Cliente activo: se ofrece al crear un CV."
+              : "Dado de baja: no se ofrece en los CV nuevos. Reactívalo para volver a venderle."
         }
         actions={
-          can.manageCustomer && (
-            <CustomerStatusButton
-              id={customer.id}
-              isActive={customer.isActive}
-            />
-          )
+          <div className="flex flex-wrap items-start justify-end gap-2">
+            {can.markInternal && (
+              <CustomerInternalButton
+                id={customer.id}
+                isInternal={customer.isInternal}
+              />
+            )}
+            {can.manageCustomer && (
+              <CustomerStatusButton
+                id={customer.id}
+                isActive={customer.isActive}
+              />
+            )}
+          </div>
         }
       />
       <CustomerGroupLine group={customer.group} />
@@ -158,6 +170,7 @@ async function Customer({
 function permissions(user: SessionUser) {
   return {
     manageCustomer: canManageCustomers(user),
+    markInternal: canMarkInternalCustomer(user),
     manageContacts: canManageContacts(user),
     shareContacts: canCreateContacts(user),
     listCvs: canListCvs(user),

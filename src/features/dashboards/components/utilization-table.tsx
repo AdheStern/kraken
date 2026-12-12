@@ -16,7 +16,10 @@ export function UtilizationTable({ rows }: { rows: UtilizationRow[] }) {
           grupos de Entra en Administración.
         </p>
       ) : (
-        <table className="w-full text-sm">
+        <table
+          aria-label="Utilización por ingeniero"
+          className="w-full text-sm"
+        >
           <thead className="text-left text-xs text-muted-foreground">
             <tr>
               <th className="py-2 font-medium">Ingeniero</th>

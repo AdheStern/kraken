@@ -7,6 +7,7 @@ import type {
   OperationsDashboard,
   SalesDashboard,
 } from "../types";
+import { slaBreachCauseSheet } from "./sla-breach-cause-sheet";
 import { slaCustomerSheet } from "./sla-customer-sheet";
 import { usageSheet } from "./usage-sheet";
 
@@ -159,6 +160,7 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
     },
     usageSheet(board.hoursUsage),
     slaCustomerSheet(board.slaByCustomer),
+    slaBreachCauseSheet(board.slaBreachCauses),
   ];
 }
 

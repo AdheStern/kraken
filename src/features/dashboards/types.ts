@@ -5,9 +5,11 @@
 import type { EngineerPerformance as EngineerPerformanceView } from "@/domain/dashboards/engineer-performance";
 import type { UsageRow } from "@/domain/dashboards/hours-usage";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
+import type { BreachCauseCount } from "@/domain/dashboards/sla-breach-causes";
 import type { SlaCustomerRow } from "@/domain/dashboards/sla-by-customer";
 import type { TermBagsSummary } from "@/domain/dashboards/term-bags";
 import type { BagSummary } from "@/features/hours/types";
+import type { SlaBreachCause } from "@/generated/prisma/enums";
 
 export type MoneyKpi = {
   valueUsd: string;
@@ -136,6 +138,8 @@ export type OperationsDashboard = {
   sla: { firstResponse: SlaView; resolution: SlaView };
   // Cumplimiento por cliente de los resueltos en el periodo, los de más incumplimientos primero (§2.7).
   slaByCustomer: SlaCustomerRow[];
+  // Motivos de los incumplidos de los resueltos en el periodo; null = sin motivo (decisión 2026-12-12).
+  slaBreachCauses: BreachCauseCount<SlaBreachCause>[];
   openTickets: { status: string; count: number }[];
   medianResolutionMinutes: number | null;
   lateEntriesPct: number | null;

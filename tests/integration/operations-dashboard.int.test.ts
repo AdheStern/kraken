@@ -1,10 +1,11 @@
 // tests/integration/operations-dashboard.int.test.ts
 // Tablero operativo contra la base (AGENTS.md §6, §2.9 "Tableros"): registros de HORAS-01 (§15.2) en marzo de
-// 2031, SLA, resolución, tardíos, fuera de horario, utilización por alcance y horas del periodo en curso.
+// 2031, SLA con sus causas de incumplimiento, resolución, tardíos, fuera de horario, utilización por alcance y horas del periodo en curso.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { currentPeriodRef } from "@/domain/dashboards/period";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
 import { postHourMovement } from "@/server/hours/post-hour-movement";
+import { setSlaBreachCause } from "@/server/sla/set-sla-breach-cause";
 import { saveSlaPolicy } from "./sla-fixtures";
 import { createTestPrisma, createUserWithRoles } from "./test-db";
 import { createTicketFixture, lp } from "./ticket-fixtures";
@@ -185,6 +186,35 @@ describe("tablero operativo", () => {
         pendingMinutes: 30,
         usagePct: 34.6,
       },
+    ]);
+  });
+  it("cuenta la causa del incumplimiento que indica quien gestiona el ticket", async () => {
+    const view = () =>
+      getOperationsDashboard(
+        f.coordinator,
+        { period: MARCH, areaId: null, cityId: null },
+        afterMarch,
+      );
+    expect((await view()).slaBreachCauses).toEqual([
+      { cause: null, count: 1, pct: 100 },
+    ]);
+    const save = (kind: "PRIMERA_RESPUESTA" | "RESOLUCION") =>
+      db.$transaction((tx) =>
+        setSlaBreachCause(
+          tx,
+          f.coordinator,
+          { ticketId: f.ticket.id, kind, cause: "ESPERA_REPUESTO", note: null },
+          new Date(),
+        ),
+      );
+    // REGLA: solo un SLA incumplido lleva motivo (§2.7).
+    expect(await save("RESOLUCION")).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_STATE" },
+    });
+    expect(await save("PRIMERA_RESPUESTA")).toEqual({ ok: true, data: null });
+    expect((await view()).slaBreachCauses).toEqual([
+      { cause: "ESPERA_REPUESTO", count: 1, pct: 100 },
     ]);
   });
 });

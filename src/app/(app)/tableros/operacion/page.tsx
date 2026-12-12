@@ -1,5 +1,5 @@
 // src/app/(app)/tableros/operacion/page.tsx
-// Tablero operativo: horas vendidas y consumidas, SLA, tickets, registros, bolsas en riesgo, contratos por vigencia
+// Tablero operativo: horas vendidas y consumidas, SLA con sus causas de incumplimiento, tickets, registros, bolsas en riesgo, contratos por vigencia
 // y utilización por ingeniero (AGENTS.md §6). Sin montos; cada rol ve su alcance (§2.9 "Tableros").
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,6 +9,7 @@ import { DashboardHeader } from "@/features/dashboards/components/dashboard-head
 import { HoursUsagePanel } from "@/features/dashboards/components/hours-usage-panel";
 import { OperationsKpis } from "@/features/dashboards/components/operations-kpis";
 import { OperationsPanels } from "@/features/dashboards/components/operations-panels";
+import { SlaBreachCausesPanel } from "@/features/dashboards/components/sla-breach-causes-panel";
 import { SlaByCustomerPanel } from "@/features/dashboards/components/sla-by-customer-panel";
 import { TermContractsOpsPanel } from "@/features/dashboards/components/term-contracts-ops-panel";
 import { UtilizationTable } from "@/features/dashboards/components/utilization-table";
@@ -48,7 +49,10 @@ async function OperationsBoard({
       />
       <OperationsKpis board={board} />
       <OperationsPanels board={board} />
-      <SlaByCustomerPanel rows={board.slaByCustomer} />
+      <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
+        <SlaByCustomerPanel rows={board.slaByCustomer} />
+        <SlaBreachCausesPanel rows={board.slaBreachCauses} />
+      </div>
       <TermContractsOpsPanel board={board} />
       <HoursUsagePanel usage={board.hoursUsage} />
       <UtilizationTable rows={board.utilization} />

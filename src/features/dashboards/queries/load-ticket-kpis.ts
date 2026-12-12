@@ -1,9 +1,10 @@
 // src/features/dashboards/queries/load-ticket-kpis.ts
 // Indicadores de tickets del periodo: SLA de los resueltos, abiertos por estado, mediana de resolución,
-// registros tardíos, tiempo fuera de horario, satisfacción del cliente y SLA por cliente (AGENTS.md §2.6, §2.7, §2.11
+// registros tardíos, tiempo fuera de horario, satisfacción del cliente, SLA por cliente y causas de incumplimiento (AGENTS.md §2.6, §2.7, §2.11
 // y §6).
 // Alcance de scopeTicketQuery.
 import { toBusinessDate } from "@/domain/calendar/business-date";
+import { slaBreachCauses } from "@/domain/dashboards/sla-breach-causes";
 import { slaByCustomer } from "@/domain/dashboards/sla-by-customer";
 import {
   customerSatisfaction,
@@ -22,6 +23,7 @@ type TicketKpis = Pick<
   OperationsDashboard,
   | "sla"
   | "slaByCustomer"
+  | "slaBreachCauses"
   | "openTickets"
   | "medianResolutionMinutes"
   | "lateEntriesPct"
@@ -50,6 +52,7 @@ export async function loadTicketKpis(
         select: {
           kind: true,
           status: true,
+          breachCause: true,
           ticket: {
             select: { customer: { select: { id: true, name: true } } },
           },
@@ -100,6 +103,9 @@ export async function loadTicketKpis(
         kind: m.kind,
         status: m.status,
       })),
+    ),
+    slaBreachCauses: slaBreachCauses(
+      measurements.map((m) => ({ status: m.status, cause: m.breachCause })),
     ),
     openTickets: OPEN.map((status) => ({
       status,

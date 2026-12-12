@@ -19,6 +19,12 @@ export function canChangeCvCustomer(user: SessionUser): boolean {
   return hasRole(user, "ADMIN_SISTEMA");
 }
 
+// REGLA: marcar a DIMA como cliente interno cambia cómo se cierran sus tickets y qué cuentan los tableros; es del
+// administrador del sistema, como corregir el cliente de un CV (decisión 2026-12-12).
+export function canMarkInternalCustomer(user: SessionUser): boolean {
+  return hasRole(user, "ADMIN_SISTEMA");
+}
+
 // POR QUÉ: el coordinador, el gerente de área y el GG entran a Administración solo por las plantillas de ticket.
 export function canOpenAdmin(user: SessionUser): boolean {
   return (

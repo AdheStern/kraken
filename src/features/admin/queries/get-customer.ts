@@ -46,6 +46,7 @@ export async function getCustomer(
         },
       },
       isActive: true,
+      isInternal: true,
       branches: {
         orderBy: [{ isActive: "desc" }, { name: "asc" }],
         include: {

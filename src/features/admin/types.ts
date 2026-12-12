@@ -90,6 +90,8 @@ export type CustomerDetail = {
   // Empresas del mismo grupo empresarial, para enlazarlas desde la ficha (decisión 2026-11-16).
   group: { name: string; siblings: { id: string; name: string }[] } | null;
   isActive: boolean;
+  // La propia DIMA para los tickets internos (decisión 2026-12-12).
+  isInternal: boolean;
   contacts: CustomerContactView[];
   branches: CustomerBranchView[];
 };

@@ -11,6 +11,7 @@ import { OperationsKpis } from "@/features/dashboards/components/operations-kpis
 import { OperationsPanels } from "@/features/dashboards/components/operations-panels";
 import { SlaBreachCausesPanel } from "@/features/dashboards/components/sla-breach-causes-panel";
 import { SlaByCustomerPanel } from "@/features/dashboards/components/sla-by-customer-panel";
+import { SlaWatchlistPanel } from "@/features/dashboards/components/sla-watchlist-panel";
 import { TermContractsOpsPanel } from "@/features/dashboards/components/term-contracts-ops-panel";
 import { UtilizationTable } from "@/features/dashboards/components/utilization-table";
 import { getOperationsDashboard } from "@/features/dashboards/queries/get-operations-dashboard";
@@ -48,6 +49,7 @@ async function OperationsBoard({
         description={`Horas, tickets y SLA de ${board.periodLabel}; las bolsas en riesgo son las de hoy.`}
       />
       <OperationsKpis board={board} />
+      <SlaWatchlistPanel watchlist={board.slaWatchlist} />
       <OperationsPanels board={board} />
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <SlaByCustomerPanel rows={board.slaByCustomer} />

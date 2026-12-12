@@ -1,8 +1,9 @@
 // tests/integration/ticket-sla.int.test.ts
 // SLA contra la base (AGENTS.md §2.7, §7 sla.evaluate): las mediciones siguen el historial, se pausan con la
 // espera del cliente, se cumplen al resolver, el aviso del 75 % sale una sola vez y al incumplir se escala una sola
-// vez al gerente del área o, sin él, al GG; la política propia del cliente gana a la general.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+// vez al gerente del área o, sin él, al GG; la política propia del cliente gana a la general; «SLA por vencer» lista los abiertos en riesgo.
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { loadSlaWatchlist } from "@/features/dashboards/queries/load-sla-watchlist";
 import type { Tx } from "@/server/db";
 import { evaluateSla } from "@/server/sla/evaluate-sla";
 import { changeTicketStatusRecord } from "@/server/tickets/change-ticket-status-record";
@@ -13,6 +14,11 @@ import {
   createTestPrisma,
   createUserWithRoles,
 } from "./test-db";
+
+vi.mock("@/server/db", async () => {
+  const { createTestPrisma: create } = await import("./test-db");
+  return { prisma: create() };
+});
 
 const db = createTestPrisma();
 afterAll(() => db.$disconnect());
@@ -181,5 +187,29 @@ describe("SLA del ticket", () => {
     const { ticketId } = await newTicket();
     await evaluateSla(db, { now: () => at(70) });
     expect(await escalations(general.id, ticketId)).toBe(1);
+  });
+  it("«SLA por vencer» lista el ticket abierto desde el aviso y, al incumplir, entre los vencidos", async () => {
+    const { ticketId, coordinator } = await newTicket();
+    const mine = async () => {
+      const list = await loadSlaWatchlist(coordinator, {
+        areaId: null,
+        cityId: null,
+      });
+      const ids = (g: typeof list.dueSoon) =>
+        g.top.filter((r) => r.ticketId === ticketId).map((r) => r.sla.kind);
+      return { dueSoon: ids(list.dueSoon), overdue: ids(list.overdue) };
+    };
+    await evaluateSla(db, { now: () => at(30) });
+    expect(await mine()).toEqual({ dueSoon: [], overdue: [] });
+    await evaluateSla(db, { now: () => at(50) });
+    expect(await mine()).toEqual({
+      dueSoon: ["PRIMERA_RESPUESTA"],
+      overdue: [],
+    });
+    await evaluateSla(db, { now: () => at(70) });
+    expect(await mine()).toEqual({
+      dueSoon: [],
+      overdue: ["PRIMERA_RESPUESTA"],
+    });
   });
 });

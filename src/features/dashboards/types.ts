@@ -9,6 +9,7 @@ import type { BreachCauseCount } from "@/domain/dashboards/sla-breach-causes";
 import type { SlaCustomerRow } from "@/domain/dashboards/sla-by-customer";
 import type { TermBagsSummary } from "@/domain/dashboards/term-bags";
 import type { BagSummary } from "@/features/hours/types";
+import type { SlaBadgeData } from "@/features/sla/types";
 import type { SlaBreachCause } from "@/generated/prisma/enums";
 
 export type MoneyKpi = {
@@ -129,6 +130,21 @@ export type HoursUsageView = {
   byArea: UsageRow[];
 };
 
+export type SlaWatchRow = {
+  ticketId: string;
+  number: number;
+  title: string;
+  customerName: string;
+  ownerName: string | null;
+  sla: SlaBadgeData;
+};
+
+// Foto de ahora, no del periodo (decisión 2026-12-12): los primeros de cada lista y cuántos son en total.
+export type SlaWatchlistView = {
+  dueSoon: { count: number; top: SlaWatchRow[] };
+  overdue: { count: number; top: SlaWatchRow[] };
+};
+
 export type OperationsDashboard = {
   periodLabel: string;
   hours: HoursFlowView;
@@ -140,6 +156,7 @@ export type OperationsDashboard = {
   slaByCustomer: SlaCustomerRow[];
   // Motivos de los incumplidos de los resueltos en el periodo; null = sin motivo (decisión 2026-12-12).
   slaBreachCauses: BreachCauseCount<SlaBreachCause>[];
+  slaWatchlist: SlaWatchlistView;
   openTickets: { status: string; count: number }[];
   medianResolutionMinutes: number | null;
   lateEntriesPct: number | null;

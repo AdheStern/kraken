@@ -1,5 +1,5 @@
 // src/features/dashboards/queries/get-operations-dashboard.ts
-// Tablero operativo de un periodo: horas, bolsas en riesgo, contratos por vigencia, SLA, tickets, registros,
+// Tablero operativo de un periodo: horas, bolsas en riesgo, contratos por vigencia, SLA (y los que están por vencer), tickets, registros,
 // utilización y el uso de las horas vendidas por cliente, tecnología y área (AGENTS.md §6). Sin montos: lo ve
 // también el ingeniero, recortado a lo suyo por los alcances (regla 12).
 import type { Clock } from "@/domain/clock";
@@ -13,6 +13,7 @@ import { getBagAlertSettings } from "@/server/hours/bag-alert-settings";
 import type { OperationsDashboard } from "../types";
 import { loadHoursFlow } from "./load-hours-flow";
 import { loadHoursUsage } from "./load-hours-usage";
+import { loadSlaWatchlist } from "./load-sla-watchlist";
 import { loadTicketKpis } from "./load-ticket-kpis";
 import { loadUtilization } from "./load-utilization";
 
@@ -32,21 +33,30 @@ export async function getOperationsDashboard(
     start: period.start,
     end: end > period.start ? end : period.start,
   };
-  const [hours, tickets, utilization, bags, areaCode, hoursUsage, alerts] =
-    await Promise.all([
-      loadHoursFlow(user, filters),
-      loadTicketKpis(user, filters),
-      loadUtilization(user, window, input.areaId),
-      listHourBags(user),
-      input.areaId
-        ? prisma.area.findUnique({
-            where: { id: input.areaId },
-            select: { code: true },
-          })
-        : null,
-      loadHoursUsage(user, filters),
-      getBagAlertSettings(),
-    ]);
+  const [
+    hours,
+    tickets,
+    utilization,
+    bags,
+    areaCode,
+    hoursUsage,
+    alerts,
+    slaWatchlist,
+  ] = await Promise.all([
+    loadHoursFlow(user, filters),
+    loadTicketKpis(user, filters),
+    loadUtilization(user, window, input.areaId),
+    listHourBags(user),
+    input.areaId
+      ? prisma.area.findUnique({
+          where: { id: input.areaId },
+          select: { code: true },
+        })
+      : null,
+    loadHoursUsage(user, filters),
+    getBagAlertSettings(),
+    loadSlaWatchlist(user, input),
+  ]);
   // POR QUÉ: las bolsas en riesgo son una foto de hoy, no del periodo; el filtro de área usa sus códigos.
   const inArea = bags.filter(
     (bag) => !areaCode || bag.areaCodes.includes(areaCode.code),
@@ -69,6 +79,7 @@ export async function getOperationsDashboard(
       top: terms.slice(0, TOP_BAGS),
     },
     ...tickets,
+    slaWatchlist,
     utilization,
     hoursUsage,
   };

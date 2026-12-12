@@ -32,6 +32,7 @@ export async function loadHoursUsage(
         { kind: "HORAS", createdAt: { lt: filters.end } },
         filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
         bagCityFilter(filters.cityId),
+        filters.customerId ? { customerId: filters.customerId } : {},
         {
           OR: [
             { status: { in: ["ACTIVA", "AGOTADA"] } },

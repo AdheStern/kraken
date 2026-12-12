@@ -142,6 +142,29 @@ describe("tablero operativo", () => {
       avgResolutionMinutes: 1680,
     });
     expect(board.medianResolutionMinutes).toBe(1680);
+    // REGLA: elegir otro cliente deja el tablero sin sus tickets, horas ni ingenieros (§6).
+    const other = await getOperationsDashboard(
+      f.coordinator,
+      {
+        period: MARCH,
+        areaId: null,
+        cityId: null,
+        customerId: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+      },
+      afterMarch,
+    );
+    expect([
+      other.ticketFlow.created,
+      other.slaByCustomer.length,
+      other.hours.consumedRealMinutes,
+      other.utilization.length,
+    ]).toEqual([0, 0, 0, 0]);
+    const same = await getOperationsDashboard(
+      f.coordinator,
+      { period: MARCH, areaId: null, cityId: null, customerId: f.customer.id },
+      afterMarch,
+    );
+    expect(same.ticketFlow).toEqual(board.ticketFlow);
     expect([board.lateEntriesPct, board.outsideHoursPct]).toEqual([33.3, 69]);
     // REGLA: el consumo del ticket cuenta en el mes en que se cerró, junto a su tiempo real, aunque el
     // movimiento se registrara después (carga histórica, §6).

@@ -17,6 +17,7 @@ export type OpsFilters = {
   end: Date;
   areaId: string | null;
   cityId: string | null;
+  customerId: string | null;
 };
 
 // REGLA: los CV de saldo inicial sí cuentan en los operativos (§6); por eso aquí no se excluyen.
@@ -32,6 +33,7 @@ export async function loadHoursFlow(
       { kind },
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
       bagCityFilter(filters.cityId),
+      filters.customerId ? { customerId: filters.customerId } : {},
     ],
   });
   // REGLA: un movimiento de un ticket cuenta en el periodo en que se cerró el ticket, como el tiempo real de abajo
@@ -90,13 +92,15 @@ export async function loadHoursFlow(
 
 export function ticketFilter(
   user: SessionUser,
-  filters: Pick<OpsFilters, "areaId" | "cityId">,
+  filters: Pick<OpsFilters, "areaId" | "cityId"> &
+    Partial<Pick<OpsFilters, "customerId">>,
 ): Prisma.TicketWhereInput {
   return {
     AND: [
       scopeTicketQuery(user),
       filters.areaId ? { areas: { some: { areaId: filters.areaId } } } : {},
       filters.cityId ? { cityId: filters.cityId } : {},
+      filters.customerId ? { customerId: filters.customerId } : {},
     ],
   };
 }

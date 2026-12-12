@@ -1,6 +1,6 @@
 // src/features/dashboards/components/dashboard-filter-bar.tsx
-// Una sola fila de filtros sobre todo el tablero: periodo primero, luego área y ciudad. Viven en la URL, así un
-// corte se comparte con un enlace (AGENTS.md §6).
+// Una sola fila de filtros sobre todo el tablero: periodo primero, luego área, ciudad y, en operación, cliente.
+// Viven en la URL, así un corte se comparte con un enlace (AGENTS.md §6).
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -24,6 +24,7 @@ type Props = {
   period: string;
   areas: FilterOption[];
   cities: FilterOption[];
+  customers?: FilterOption[];
   showCity?: boolean;
   showPeriod?: boolean;
 };
@@ -34,6 +35,7 @@ export function DashboardFilterBar({
   period,
   areas,
   cities,
+  customers = [],
   showCity = true,
   showPeriod = true,
 }: Props) {
@@ -94,6 +96,15 @@ export function DashboardFilterBar({
           options={[{ id: ALL, label: "Todas las ciudades" }, ...cities]}
           onChange={(v) => update("ciudad", v)}
           className="sm:w-44"
+        />
+      )}
+      {customers.length > 0 && (
+        <FilterSelect
+          label="Cliente"
+          value={params.get("cliente") ?? ALL}
+          options={[{ id: ALL, label: "Todos los clientes" }, ...customers]}
+          onChange={(v) => update("cliente", v)}
+          className="col-span-2 sm:w-64"
         />
       )}
     </div>

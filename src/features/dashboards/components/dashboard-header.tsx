@@ -61,6 +61,7 @@ export function DashboardHeader({
         period={periodToken(context.filters.period)}
         areas={showArea ? context.options.areas : []}
         cities={context.options.cities}
+        customers={context.options.customers}
         showCity={showCity}
         showPeriod={showPeriod}
       />

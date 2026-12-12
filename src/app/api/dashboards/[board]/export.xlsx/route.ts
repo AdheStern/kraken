@@ -97,7 +97,9 @@ export async function GET(
   const spec = Object.hasOwn(BOARDS, board) ? BOARDS[board] : undefined;
   if (!spec) return new Response("No existe ese tablero.", { status: 404 });
   const params = Object.fromEntries(request.nextUrl.searchParams);
-  const { filters } = await loadDashboardContext(user, params);
+  const { filters } = await loadDashboardContext(user, params, undefined, {
+    withCustomers: board === "operacion",
+  });
   const sheets = await spec.load(user, filters, params);
   if (!sheets)
     return new Response("No tienes permiso para exportar este tablero.", {

@@ -9,14 +9,14 @@ import {
 import type { SessionUser } from "@/server/authz/roles";
 import { prisma } from "@/server/db";
 import type { SlaWatchlistView, SlaWatchRow } from "../types";
-import { type OpsFilters, ticketFilter } from "./load-hours-flow";
+import { ticketFilter } from "./load-hours-flow";
 
 const TOP = 10;
 const OPEN = ["NUEVO", "ASIGNADO", "EN_PROGRESO", "EN_ESPERA_CLIENTE"] as const;
 
 export async function loadSlaWatchlist(
   user: SessionUser,
-  filters: Pick<OpsFilters, "areaId" | "cityId">,
+  filters: Parameters<typeof ticketFilter>[1],
 ): Promise<SlaWatchlistView> {
   const [alertPct, clocks] = await Promise.all([
     getSlaAlertPct(),

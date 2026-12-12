@@ -41,7 +41,12 @@ async function OperationsBoard({
 }: Pick<PageProps<"/tableros/operacion">, "searchParams">) {
   const user = await requireUser();
   if (!canSeeOperationsDashboard(user)) notFound();
-  const context = await loadDashboardContext(user, await searchParams);
+  const context = await loadDashboardContext(
+    user,
+    await searchParams,
+    undefined,
+    { withCustomers: true },
+  );
   const board = await getOperationsDashboard(user, context.filters);
   return (
     <>

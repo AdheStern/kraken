@@ -1,6 +1,6 @@
 // src/features/dashboards/schemas/dashboard-filters.ts
-// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-Q4" o "2026"), área, ciudad y desglose
-// (AGENTS.md §6). Lo inválido cae al valor por defecto en vez de romper la pantalla.
+// Filtros de los tableros leídos de la URL: periodo ("2026-10", "2026-Q4" o "2026"), área, ciudad, cliente (solo
+// operación) y desglose (AGENTS.md §6). Lo inválido cae al valor por defecto en vez de romper la pantalla.
 import type { Clock } from "@/domain/clock";
 import {
   currentPeriodRef,
@@ -16,6 +16,7 @@ export type DashboardFilters = {
   period: PeriodRef;
   areaId: string | null;
   cityId: string | null;
+  customerId: string | null;
   dimension: SalesDimension;
 };
 
@@ -33,6 +34,8 @@ const MONTH = /^(\d{4})-(\d{2})$/;
 // POR QUÉ: se acepta la «T» de los enlaces guardados antes de los quarters.
 const QUARTER = /^(\d{4})-[QT]([1-4])$/;
 const YEAR = /^(\d{4})$/;
+// TRAMPA: la columna es uuid; un texto cualquiera en la URL haría fallar la consulta en vez de no filtrar.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseDashboardFilters(
   params: Params,
@@ -43,6 +46,7 @@ export function parseDashboardFilters(
     period: parsePeriod(single(params.periodo), clock),
     areaId: single(params.area),
     cityId: single(params.ciudad),
+    customerId: uuidOrNull(single(params.cliente)),
     dimension: DIMENSIONS.find((d) => d === desglose) ?? "AREA",
   };
 }
@@ -66,6 +70,10 @@ function parsePeriod(token: string | null, clock: Clock): PeriodRef {
 
 function ref(kind: PeriodKind, year: string, index: string): PeriodRef {
   return { kind, year: Number(year), index: Number(index) };
+}
+
+function uuidOrNull(value: string | null): string | null {
+  return value && UUID.test(value) ? value : null;
 }
 
 function single(value: string | string[] | undefined): string | null {

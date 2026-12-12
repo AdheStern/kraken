@@ -34,7 +34,10 @@ export async function getTicketDetail(
         include: { assignee: PERSON },
       },
       comments: { orderBy: { createdAt: "desc" }, include: { author: PERSON } },
-      slaMeasurements: { orderBy: { kind: "asc" } },
+      slaMeasurements: {
+        orderBy: { kind: "asc" },
+        include: { breachBy: { select: { user: { select: { name: true } } } } },
+      },
       attachments: {
         orderBy: { createdAt: "desc" },
         include: {

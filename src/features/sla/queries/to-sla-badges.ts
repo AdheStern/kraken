@@ -1,6 +1,10 @@
 // src/features/sla/queries/to-sla-badges.ts
 // Mediciones guardadas del SLA → datos del semáforo, con la advertencia según sla.alerta_pct (AGENTS.md §2.7).
-import type { SlaKind, SlaStatus } from "@/generated/prisma/enums";
+import type {
+  SlaBreachCause,
+  SlaKind,
+  SlaStatus,
+} from "@/generated/prisma/enums";
 import { getIntParameter } from "@/server/parameters";
 import type { SlaBadgeData } from "../types";
 
@@ -12,6 +16,9 @@ type Measurement = {
   elapsedMinutes: number;
   targetMinutes: number;
   dueAt: Date | null;
+  breachCause?: SlaBreachCause | null;
+  breachNote?: string | null;
+  breachBy?: { user: { name: string } } | null;
 };
 
 export async function getSlaAlertPct(): Promise<number> {
@@ -26,6 +33,13 @@ export function toSlaBadge(m: Measurement, alertPct: number): SlaBadgeData {
     targetMinutes: m.targetMinutes,
     dueAt: m.dueAt?.toISOString() ?? null,
     isWarning: m.elapsedMinutes * 100 >= alertPct * m.targetMinutes,
+    breach: m.breachCause
+      ? {
+          cause: m.breachCause,
+          note: m.breachNote ?? null,
+          byName: m.breachBy?.user.name ?? "",
+        }
+      : null,
   };
 }
 

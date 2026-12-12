@@ -99,6 +99,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
       {incident && <TicketIncidentBanner incident={incident} />}
       <TicketHeader
         ticket={detail.ticket}
+        canRecordSlaBreach={detail.permissions.canManage}
         actions={
           <TicketActions
             ticket={detail.ticket}

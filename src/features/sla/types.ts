@@ -2,6 +2,7 @@
 // Tipos de presentación de las políticas de SLA y del semáforo de un ticket (minutos enteros, fechas ISO).
 import type {
   BagModality,
+  SlaBreachCause,
   SlaKind,
   SlaStatus,
   TicketPriority,
@@ -26,4 +27,10 @@ export type SlaBadgeData = {
   dueAt: string | null;
   // POR QUÉ: se calcula en el servidor con el parámetro sla.alerta_pct, el mismo del aviso.
   isWarning: boolean;
+  // Motivo del incumplimiento, solo en el detalle del ticket (decisión 2026-12-12); null si nadie lo indicó.
+  breach?: {
+    cause: SlaBreachCause;
+    note: string | null;
+    byName: string;
+  } | null;
 };

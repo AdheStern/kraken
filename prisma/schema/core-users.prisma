@@ -80,6 +80,7 @@ model UserProfile {
   assetTransfersReceived  AssetTransfer[]          @relation("AssetTransferReceiver")
   assetDisposalsRequested AssetDisposal[]          @relation("AssetDisposalRequester")
   assetDisposalsDecided   AssetDisposal[]          @relation("AssetDisposalDecider")
+  slaBreachCauses         SlaMeasurement[]         @relation("SlaBreachCauseBy")
 
   @@map("usuario_perfil")
   @@schema("core")

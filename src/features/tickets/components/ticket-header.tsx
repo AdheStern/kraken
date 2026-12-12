@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { PersonAvatar } from "@/components/app-shell/person-avatar";
 import { Badge } from "@/components/ui/badge";
 import { SlaBadge } from "@/features/sla/components/sla-badge";
+import { BREACH_CAUSE_LABELS } from "@/features/sla/sla-breach-labels";
+import type { SlaBadgeData } from "@/features/sla/types";
 import {
   conformityLabel,
   KIND_LABELS,
@@ -14,11 +16,17 @@ import {
   STATUS_LABELS,
 } from "../ticket-labels";
 import type { TicketHeader as TicketHeaderData } from "../types";
+import { SlaBreachCauseDialog } from "./sla-breach-cause-dialog";
 import { formatDateTime } from "./ticket-dates";
 
-type Props = { ticket: TicketHeaderData; actions?: ReactNode };
+type Props = {
+  ticket: TicketHeaderData;
+  actions?: ReactNode;
+  // POR QUÉ: el motivo del incumplimiento lo indica quien gestiona el ticket (§2.7, decisión 2026-12-12).
+  canRecordSlaBreach?: boolean;
+};
 
-export function TicketHeader({ ticket, actions }: Props) {
+export function TicketHeader({ ticket, actions, canRecordSlaBreach }: Props) {
   const facts: [string, ReactNode][] = [
     ["Cliente", ticket.customerName],
     ["Ciudad", ticket.cityName],
@@ -83,7 +91,16 @@ export function TicketHeader({ ticket, actions }: Props) {
       {ticket.sla.length > 0 && (
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           {ticket.sla.map((sla) => (
-            <SlaBadge key={sla.kind} sla={sla} className="text-sm" />
+            <span key={sla.kind} className="flex flex-wrap items-center gap-2">
+              <SlaBadge sla={sla} className="text-sm" />
+              {sla.status === "INCUMPLIDO" && (
+                <BreachCause
+                  ticketId={ticket.id}
+                  sla={sla}
+                  canRecord={canRecordSlaBreach}
+                />
+              )}
+            </span>
           ))}
         </div>
       )}
@@ -112,4 +129,29 @@ function conformityFact(ticket: TicketHeaderData): [string, ReactNode][] {
       : "No conforme"
     : conformityLabel(ticket.status, ticket.conformityStatus);
   return label ? [["Conformidad", label]] : [];
+}
+
+function BreachCause({
+  ticketId,
+  sla,
+  canRecord,
+}: {
+  ticketId: string;
+  sla: SlaBadgeData;
+  canRecord?: boolean;
+}) {
+  const { breach } = sla;
+  return (
+    <>
+      <span
+        className="text-xs text-muted-foreground"
+        title={breach?.note ?? undefined}
+      >
+        {breach
+          ? `Motivo: ${BREACH_CAUSE_LABELS[breach.cause]} · ${breach.byName}`
+          : "Sin motivo indicado"}
+      </span>
+      {canRecord && <SlaBreachCauseDialog ticketId={ticketId} sla={sla} />}
+    </>
+  );
 }

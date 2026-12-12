@@ -17,6 +17,20 @@ enum SlaStatus {
   @@schema("tickets")
 }
 
+// REGLA: por qué se incumplió un SLA, para el análisis (§2.7, decisión 2026-12-12); lo indica quien gestiona el ticket.
+enum SlaBreachCause {
+  FALTA_PERSONAL
+  ESPERA_REPUESTO
+  DEPENDE_FABRICANTE
+  DEMORA_CLIENTE
+  MAL_PRIORIZADO
+  ESCALAMIENTO_TARDIO
+  COMPLEJIDAD
+  OTRA
+
+  @@schema("tickets")
+}
+
 // REGLA: sin cliente es la política general; con cliente, la propia de esa empresa, que reemplaza a la general en su
 // modalidad y prioridad mientras esté activa (§2.7, decisión 2026-12-12).
 model SlaPolicy {
@@ -38,22 +52,28 @@ model SlaPolicy {
 }
 
 model SlaMeasurement {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  ticketId       String    @map("ticket_id") @db.Uuid
-  policyId       String    @map("politica_id") @db.Uuid
-  kind           SlaKind   @map("tipo")
-  targetMinutes  Int       @map("minutos_objetivo")
-  elapsedMinutes Int       @default(0) @map("minutos_transcurridos")
-  status         SlaStatus @default(EN_CURSO) @map("estado")
-  dueAt          DateTime? @map("vence_en") @db.Timestamptz
-  metAt          DateTime? @map("cumplido_en") @db.Timestamptz
-  alertedAt      DateTime? @map("alertado_en") @db.Timestamptz
+  id             String          @id @default(uuid(7)) @db.Uuid
+  ticketId       String          @map("ticket_id") @db.Uuid
+  policyId       String          @map("politica_id") @db.Uuid
+  kind           SlaKind         @map("tipo")
+  targetMinutes  Int             @map("minutos_objetivo")
+  elapsedMinutes Int             @default(0) @map("minutos_transcurridos")
+  status         SlaStatus       @default(EN_CURSO) @map("estado")
+  dueAt          DateTime?       @map("vence_en") @db.Timestamptz
+  metAt          DateTime?       @map("cumplido_en") @db.Timestamptz
+  alertedAt      DateTime?       @map("alertado_en") @db.Timestamptz
   // POR QUÉ: el escalamiento a la gerencia sale una sola vez por medición, como el aviso (§2.7).
-  escalatedAt    DateTime? @map("escalado_en") @db.Timestamptz
-  updatedAt      DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz
+  escalatedAt    DateTime?       @map("escalado_en") @db.Timestamptz
+  // POR QUÉ: dato humano en la fila de la caché: refreshTicketSla hace upsert y no lo toca (§2.7).
+  breachCause    SlaBreachCause? @map("causa_incumplimiento")
+  breachNote     String?         @map("nota_incumplimiento")
+  breachById     String?         @map("causa_registrada_por_id")
+  breachAt       DateTime?       @map("causa_registrada_en") @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz
 
-  ticket Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  policy SlaPolicy @relation(fields: [policyId], references: [id])
+  ticket   Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  policy   SlaPolicy    @relation(fields: [policyId], references: [id])
+  breachBy UserProfile? @relation("SlaBreachCauseBy", fields: [breachById], references: [userId], onDelete: Restrict)
 
   @@unique([ticketId, kind])
   @@index([status, dueAt])

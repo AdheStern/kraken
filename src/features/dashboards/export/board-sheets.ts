@@ -10,6 +10,7 @@ import type {
 import { customerWaitSheet } from "./customer-wait-sheet";
 import { slaBreachCauseSheet } from "./sla-breach-cause-sheet";
 import { slaCustomerSheet } from "./sla-customer-sheet";
+import { termUsageSheet } from "./term-usage-sheet";
 import { usageSheet } from "./usage-sheet";
 
 // POR QUÉ: el monto llega como texto exacto; Excel guarda números y el formato de celda muestra 2 decimales.
@@ -141,8 +142,12 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
           value: board.termContracts.summary.active,
         },
         {
-          label: "Horas usadas en contratos por vigencia",
+          label: "Horas descontadas en contratos por vigencia",
           value: hours(h.termUsedMinutes),
+        },
+        {
+          label: "Tickets que descontaron de un contrato por vigencia",
+          value: h.termTickets,
         },
         {
           label: "Clientes conformes %",
@@ -174,6 +179,7 @@ export function operationsSheets(board: OperationsDashboard): SheetSpec[] {
       })),
     },
     usageSheet(board.hoursUsage),
+    termUsageSheet(board.termUsage, board.periodLabel),
     slaCustomerSheet(board.slaByCustomer),
     slaBreachCauseSheet(board.slaBreachCauses),
     customerWaitSheet(board.customerWait),

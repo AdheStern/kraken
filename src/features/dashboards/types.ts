@@ -9,6 +9,7 @@ import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 import type { BreachCauseCount } from "@/domain/dashboards/sla-breach-causes";
 import type { SlaCustomerRow } from "@/domain/dashboards/sla-by-customer";
 import type { TermBagsSummary } from "@/domain/dashboards/term-bags";
+import type { TermUsageRow } from "@/domain/dashboards/term-usage";
 import type { TicketFlow } from "@/domain/dashboards/ticket-flow";
 import type { BagSummary } from "@/features/hours/types";
 import type { SlaBadgeData } from "@/features/sla/types";
@@ -112,6 +113,8 @@ export type HoursFlowView = {
   expiredMinutes: number;
   surchargeMinutes: number;
   termUsedMinutes: number;
+  // Tickets cerrados en el periodo que descontaron de un contrato por vigencia (decisión 2026-12-12).
+  termTickets: number;
   pendingMinutes: number;
 };
 
@@ -130,6 +133,13 @@ export type HoursUsageView = {
   byCustomer: UsageRow[];
   byTechnology: UsageRow[];
   byArea: UsageRow[];
+};
+
+// Uso de los contratos por vigencia por grupo (decisión 2026-12-12); las filas salen de termUsageBreakdown.
+export type TermUsageView = {
+  byCustomer: TermUsageRow[];
+  byTechnology: TermUsageRow[];
+  byArea: TermUsageRow[];
 };
 
 export type SlaWatchRow = {
@@ -169,6 +179,7 @@ export type OperationsDashboard = {
   outsideHoursPct: number | null;
   utilization: UtilizationRow[];
   hoursUsage: HoursUsageView;
+  termUsage: TermUsageView;
   satisfaction: {
     answers: number;
     unanswered: number;

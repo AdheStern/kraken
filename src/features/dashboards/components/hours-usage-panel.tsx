@@ -1,13 +1,18 @@
 // src/features/dashboards/components/hours-usage-panel.tsx
-// «Uso de las horas vendidas» del tablero operativo: por cliente, tecnología o área, vendido, descontado, vencido
-// sin usar, % de uso y lo trabajado sin bolsa, que avisa que se cotizó de menos (decisión 2026-11-05). Sin montos.
+// «Uso de las horas vendidas» del tablero operativo: bolsas de horas (decisión 2026-11-05) o contratos por vigencia
+// (decisión 2026-12-12), por cliente, tecnología o área. Sin montos.
 "use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { UsageRow } from "@/domain/dashboards/hours-usage";
-import { formatMinutes } from "@/lib/format-minutes";
-import type { HoursUsageView } from "../types";
+import type { HoursUsageView, TermUsageView } from "../types";
+import { HoursUsageTable } from "./hours-usage-table";
+import { TermUsageTable } from "./term-usage-table";
+
+const KINDS = [
+  { key: "HORAS", label: "Bolsas de horas" },
+  { key: "VIGENCIA", label: "Contratos por vigencia" },
+] as const;
 
 const VIEWS = [
   { key: "byCustomer", label: "Cliente" },
@@ -17,106 +22,74 @@ const VIEWS = [
 
 const MAX_ROWS = 10;
 
-export function HoursUsagePanel({ usage }: { usage: HoursUsageView }) {
+type Props = {
+  usage: HoursUsageView;
+  terms: TermUsageView;
+  periodLabel: string;
+};
+
+export function HoursUsagePanel({ usage, terms, periodLabel }: Props) {
+  const [kind, setKind] = useState<(typeof KINDS)[number]["key"]>("HORAS");
   const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("byCustomer");
-  const rows = usage[view].slice(0, MAX_ROWS);
   return (
     <section className="kr-solid flex flex-col gap-3 rounded-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-medium">Uso de las horas vendidas</h2>
-        <fieldset className="flex gap-1">
-          <legend className="sr-only">Agrupar por</legend>
-          {VIEWS.map((v) => (
-            <Button
-              key={v.key}
-              size="sm"
-              variant={view === v.key ? "default" : "ghost"}
-              aria-pressed={view === v.key}
-              onClick={() => setView(v.key)}
-            >
-              {v.label}
-            </Button>
-          ))}
-        </fieldset>
-      </div>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay bolsas de horas activas en el periodo con estos filtros.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground">
-              <tr className="text-left">
-                <th className="py-1 pr-3 font-medium">Grupo</th>
-                <th className="py-1 pr-3 text-right font-medium">Vendidas</th>
-                <th className="py-1 pr-3 text-right font-medium">
-                  Descontadas
-                </th>
-                <th className="py-1 pr-3 text-right font-medium">Uso</th>
-                <th className="py-1 pr-3 text-right font-medium">Vencidas</th>
-                {view === "byCustomer" && (
-                  <th className="py-1 text-right font-medium">Sin bolsa</th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {rows.map((row) => (
-                <UsageLine
-                  key={row.key}
-                  row={row}
-                  withPending={view === "byCustomer"}
-                />
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-wrap gap-3">
+          <Toggle
+            legend="Tipo de venta"
+            options={KINDS}
+            value={kind}
+            onChange={setKind}
+          />
+          <Toggle
+            legend="Agrupar por"
+            options={VIEWS}
+            value={view}
+            onChange={setView}
+          />
         </div>
-      )}
-      {view === "byCustomer" && (
-        <p className="text-xs text-muted-foreground">
-          «Sin bolsa» es trabajo cerrado que no cupo en lo vendido: ese cliente
-          necesita más horas o se le cotizó de menos.
-        </p>
+      </div>
+      {kind === "HORAS" ? (
+        <HoursUsageTable
+          rows={usage[view].slice(0, MAX_ROWS)}
+          withPending={view === "byCustomer"}
+        />
+      ) : (
+        <TermUsageTable
+          rows={terms[view].slice(0, MAX_ROWS)}
+          periodLabel={periodLabel}
+        />
       )}
     </section>
   );
 }
 
-function UsageLine({
-  row,
-  withPending,
+function Toggle<K extends string>({
+  legend,
+  options,
+  value,
+  onChange,
 }: {
-  row: UsageRow;
-  withPending: boolean;
+  legend: string;
+  options: readonly { key: K; label: string }[];
+  value: K;
+  onChange: (key: K) => void;
 }) {
   return (
-    <tr className="border-t border-border/60">
-      <td className="py-1.5 pr-3">
-        {row.label}
-        <span className="text-xs text-muted-foreground">
-          {" "}
-          · {row.bags} {row.bags === 1 ? "bolsa" : "bolsas"}
-        </span>
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        {formatMinutes(row.soldMinutes)}
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        {formatMinutes(row.consumedMinutes)}
-      </td>
-      <td className="py-1.5 pr-3 text-right font-medium">
-        {row.usagePct === null ? "—" : `${row.usagePct}%`}
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        {formatMinutes(row.expiredMinutes)}
-      </td>
-      {withPending && (
-        <td
-          className={`py-1.5 text-right ${row.pendingMinutes > 0 ? "font-medium text-warning" : ""}`}
+    <fieldset className="flex gap-1">
+      <legend className="sr-only">{legend}</legend>
+      {options.map((o) => (
+        <Button
+          key={o.key}
+          size="sm"
+          variant={value === o.key ? "default" : "ghost"}
+          aria-pressed={value === o.key}
+          onClick={() => onChange(o.key)}
         >
-          {formatMinutes(row.pendingMinutes)}
-        </td>
-      )}
-    </tr>
+          {o.label}
+        </Button>
+      ))}
+    </fieldset>
   );
 }

@@ -1,6 +1,6 @@
 // src/features/dashboards/queries/get-operations-dashboard.ts
 // Tablero operativo de un periodo: horas, bolsas en riesgo, contratos por vigencia, SLA (y los que están por vencer), tickets, registros,
-// utilización y el uso de las horas vendidas por cliente, tecnología y área (AGENTS.md §6). Sin montos: lo ve
+// utilización y el uso de las horas vendidas y de los contratos por vigencia por cliente, tecnología y área (§6). Sin montos: lo ve
 // también el ingeniero, recortado a lo suyo por los alcances (regla 12).
 import type { Clock } from "@/domain/clock";
 import { type PeriodRef, resolvePeriod } from "@/domain/dashboards/period";
@@ -16,6 +16,7 @@ import { loadCustomerWait } from "./load-customer-wait";
 import { loadHoursFlow } from "./load-hours-flow";
 import { loadHoursUsage } from "./load-hours-usage";
 import { loadSlaWatchlist } from "./load-sla-watchlist";
+import { loadTermUsage } from "./load-term-usage";
 import { loadTicketKpis } from "./load-ticket-kpis";
 import { loadUtilization } from "./load-utilization";
 
@@ -56,6 +57,7 @@ export async function getOperationsDashboard(
     bags,
     areaCode,
     hoursUsage,
+    termUsage,
     alerts,
     slaWatchlist,
     customerWait,
@@ -72,6 +74,7 @@ export async function getOperationsDashboard(
         })
       : null,
     loadHoursUsage(user, filters),
+    loadTermUsage(user, filters),
     getBagAlertSettings(),
     loadSlaWatchlist(user, filters),
     loadCustomerWait(user, filters),
@@ -113,5 +116,6 @@ export async function getOperationsDashboard(
     customerWait,
     utilization,
     hoursUsage,
+    termUsage,
   };
 }

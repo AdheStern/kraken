@@ -227,6 +227,7 @@ describe("tablero operativo", () => {
       expiredMinutes: 0,
       surchargeMinutes: 0,
       termUsedMinutes: 0,
+      termTickets: 0,
       pendingMinutes: 30,
     });
     // Uso de las horas vendidas (decisión 2026-11-05): la bolsa del cliente y lo pendiente sin bolsa.
@@ -299,5 +300,65 @@ describe("tablero operativo", () => {
     expect(customerWait.byCustomer).toEqual([
       expect.objectContaining({ id: f.customer.id, latePauses: 1 }),
     ]);
+  });
+
+  it("separa lo descontado en contratos por vigencia, con y sin tope (decisión 2026-12-12)", async () => {
+    const g = await createTicketFixture(db, [
+      {
+        modality: "H8X5",
+        minutes: 0,
+        contract: { startsOn: "2031-01-01", uncapped: true },
+      },
+      {
+        modality: "H8X5",
+        minutes: 600,
+        contract: { startsOn: "2031-01-01", uncapped: false },
+      },
+    ]);
+    await db.ticket.update({
+      where: { id: g.ticket.id },
+      data: { status: "CERRADO", closedAt: lp("2031-05-20T09:00") },
+    });
+    for (const [bag, minutes] of [
+      [g.bags[0], -270],
+      [g.bags[1], -120],
+    ] as const)
+      await db.$transaction((tx) =>
+        postHourMovement(tx, {
+          bagId: bag.id,
+          kind: "CONSUMO",
+          minutes,
+          actorId: g.userId,
+          ticketId: g.ticket.id,
+        }),
+      );
+    const board = await getOperationsDashboard(
+      g.coordinator,
+      {
+        period: { kind: "MES", year: 2031, index: 5 },
+        areaId: null,
+        cityId: null,
+      },
+      { now: () => new Date("2031-06-02T12:00:00Z") },
+    );
+    expect(board.hours).toMatchObject({
+      consumedWeightedMinutes: 0,
+      termUsedMinutes: 390,
+      termTickets: 1,
+    });
+    // REGLA: el sin tope suma a lo descontado, no al tope ni a su % (§2.4).
+    expect(board.termUsage.byCustomer).toEqual([
+      {
+        key: g.customer.id,
+        label: g.customer.name,
+        contracts: 2,
+        uncapped: 1,
+        capMinutes: 600,
+        usedMinutes: 390,
+        periodMinutes: 390,
+        capUsagePct: 20,
+      },
+    ]);
+    expect(board.hoursUsage.byCustomer).toEqual([]);
   });
 });

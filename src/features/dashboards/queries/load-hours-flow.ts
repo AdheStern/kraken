@@ -1,6 +1,6 @@
 // src/features/dashboards/queries/load-hours-flow.ts
 // Horas del periodo: movimientos de las bolsas de horas visibles (vendido, consumido ponderado, vencido), lo usado
-// en contratos por vigencia, tiempo real de los tickets cerrados y lo pendiente sin bolsa (AGENTS.md §2.4, §2.6, §6).
+// en contratos por vigencia y en cuántos tickets, tiempo real de los tickets cerrados y lo pendiente sin bolsa (AGENTS.md §2.4, §2.6, §6).
 import { summarizeHoursFlow } from "@/domain/dashboards/hours-kpis";
 import type { MovementTotals } from "@/domain/hours/summarize-bag";
 import type { Prisma } from "@/generated/prisma/client";
@@ -48,42 +48,41 @@ export async function loadHoursFlow(
       customerFilter(filters),
     ],
   });
-  // REGLA: un movimiento de un ticket cuenta en el periodo en que se cerró el ticket, como el tiempo real de abajo
-  // y el descuento del tablero de ingenieros; los demás (apertura, ajuste, vencimiento), por su fecha (§6).
-  // TRAMPA: la carga histórica registra sus consumos hoy, con el ticket cerrado en su fecha real.
-  const datedInPeriod: Prisma.HourMovementWhereInput = {
-    OR: [
-      { ticketId: null, createdAt: inPeriod },
-      { ticket: { closedAt: inPeriod } },
+  const dated = datedInPeriod(inPeriod);
+  const termCharges: Prisma.HourMovementWhereInput = {
+    AND: [
+      dated,
+      { kind: { in: ["CONSUMO", "REVERSO"] }, bag: bags("VIGENCIA") },
     ],
   };
-  const [movements, termUsed, entries, pending] = await Promise.all([
-    prisma.hourMovement.groupBy({
-      by: ["kind"],
-      where: { AND: [datedInPeriod, { bag: bags("HORAS") }] },
-      _sum: { minutes: true },
-    }),
-    prisma.hourMovement.aggregate({
-      where: {
-        AND: [
-          datedInPeriod,
-          { kind: { in: ["CONSUMO", "REVERSO"] }, bag: bags("VIGENCIA") },
-        ],
-      },
-      _sum: { minutes: true },
-    }),
-    prisma.timeEntry.findMany({
-      where: {
-        endedAt: { not: null },
-        ticket: { AND: [tickets, { closedAt: inPeriod }] },
-      },
-      select: { startedAt: true, endedAt: true },
-    }),
-    prisma.pendingHours.aggregate({
-      where: { status: "PENDIENTE", ticket: tickets },
-      _sum: { insideMinutes: true, outsideMinutes: true },
-    }),
-  ]);
+  const [movements, termUsed, termTickets, entries, pending] =
+    await Promise.all([
+      prisma.hourMovement.groupBy({
+        by: ["kind"],
+        where: { AND: [dated, { bag: bags("HORAS") }] },
+        _sum: { minutes: true },
+      }),
+      prisma.hourMovement.aggregate({
+        where: termCharges,
+        _sum: { minutes: true },
+      }),
+      prisma.hourMovement.findMany({
+        where: { AND: [termCharges, { kind: "CONSUMO" }] },
+        distinct: ["ticketId"],
+        select: { ticketId: true },
+      }),
+      prisma.timeEntry.findMany({
+        where: {
+          endedAt: { not: null },
+          ticket: { AND: [tickets, { closedAt: inPeriod }] },
+        },
+        select: { startedAt: true, endedAt: true },
+      }),
+      prisma.pendingHours.aggregate({
+        where: { status: "PENDIENTE", ticket: tickets },
+        _sum: { insideMinutes: true, outsideMinutes: true },
+      }),
+    ]);
   const totals: MovementTotals = Object.fromEntries(
     movements.map((m) => [m.kind, m._sum.minutes ?? 0]),
   );
@@ -97,8 +96,24 @@ export async function loadHoursFlow(
       Math.floor(realMs / MINUTE_MS),
       0 - (termUsed._sum.minutes ?? 0),
     ),
+    termTickets: termTickets.length,
     pendingMinutes:
       (pending._sum.insideMinutes ?? 0) + (pending._sum.outsideMinutes ?? 0),
+  };
+}
+
+// REGLA: un movimiento de un ticket cuenta en el periodo en que se cerró el ticket, como el tiempo real y el
+// descuento del tablero de ingenieros; los demás (apertura, ajuste, vencimiento), por su fecha (§6).
+// TRAMPA: la carga histórica registra sus consumos hoy, con el ticket cerrado en su fecha real.
+export function datedInPeriod(inPeriod: {
+  gte: Date;
+  lt: Date;
+}): Prisma.HourMovementWhereInput {
+  return {
+    OR: [
+      { ticketId: null, createdAt: inPeriod },
+      { ticket: { closedAt: inPeriod } },
+    ],
   };
 }
 

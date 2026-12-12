@@ -73,7 +73,11 @@ async function OperationsBoard({
       </div>
       <CustomerWaitPanel wait={board.customerWait} />
       <TermContractsOpsPanel board={board} />
-      <HoursUsagePanel usage={board.hoursUsage} />
+      <HoursUsagePanel
+        usage={board.hoursUsage}
+        terms={board.termUsage}
+        periodLabel={board.periodLabel}
+      />
       <UtilizationTable rows={board.utilization} />
     </>
   );

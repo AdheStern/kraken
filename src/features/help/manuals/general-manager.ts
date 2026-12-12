@@ -14,7 +14,7 @@ export const GENERAL_MANAGER_MANUAL: Manual = {
         "Cada cifra se compara con el periodo anterior y, si hay meta, muestra el avance.",
         "Exportar a Excel descarga exactamente lo que estás viendo, con los mismos filtros.",
         "Ingenieros compara el desempeño de cada ingeniero (tiempo, utilización, SLA, tickets) y abre su detalle con sus tickets y sus atenciones del año; arriba están las atenciones del equipo y «Carga de la semana» es el calendario con los tickets de cada uno por día.",
-        "Operación muestra la satisfacción de los clientes y el uso de las horas vendidas por cliente, tecnología o área: «sin bolsa» señala a quién se le cotizó de menos.",
+        "Operación muestra la satisfacción de los clientes y el uso de las horas vendidas por cliente, tecnología o área: «sin bolsa» señala a quién se le cotizó de menos. Con «Contratos por vigencia» ves lo mismo para el soporte vendido por plazo: tope, lo descontado en el periodo y en toda la vigencia y el % del tope; la tarjeta «Descontado en contratos por vigencia» da el total del periodo.",
       ],
       link: { href: "/tableros", label: "Abrir los tableros" },
     },

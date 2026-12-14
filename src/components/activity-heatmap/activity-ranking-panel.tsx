@@ -62,7 +62,7 @@ export function ActivityRankingPanel({ label, entries, still }: Props) {
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={open ? "Cerrar el ranking" : "Ver todo el ranking"}
+            aria-label={`${label} ${open ? "Cerrar" : "Ver todos"}`}
             onClick={() => setOpen((value) => !value)}
             className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >

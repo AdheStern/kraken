@@ -1,11 +1,13 @@
 // src/features/auth/components/second-factor-form.tsx
 // Segundo paso del acceso con contraseña: el código de la app autenticadora o uno de respaldo, con la opción de
 // confiar en el navegador por 30 días (solo cuentas del portal; AGENTS.md ADR-05).
+// POR QUÉ: no se verifica solo al completar el código, porque la casilla de confianza va después.
 // POR QUÉ: va por /api/auth, como la contraseña, para que apliquen el límite de intentos y el bloqueo de la cuenta.
 "use client";
 
 import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { OtpInput } from "@/components/otp-input/otp-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -17,6 +19,7 @@ import {
 } from "@/server/security/two-factor-policy";
 import { toSecondFactorMessage } from "../sign-in-errors";
 import { AuthErrorAlert } from "./auth-error-alert";
+import { useCodeAttempt } from "./use-code-attempt";
 
 type Props = { callbackURL: string; onRestart: () => void };
 
@@ -25,14 +28,18 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
   const [trustDevice, setTrustDevice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const attempt = useCodeAttempt();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const code = String(new FormData(event.currentTarget).get("code") ?? "")
-      .replace(/\s/g, "")
-      .trim();
-    if (!code) {
-      setError("Escribe el código.");
+    const code = usesBackup
+      ? String(new FormData(event.currentTarget).get("code") ?? "").replace(
+          /\s/g,
+          "",
+        )
+      : attempt.code;
+    if (!code || (!usesBackup && code.length < 6)) {
+      setError(usesBackup ? "Escribe el código." : "Escribe los 6 dígitos.");
       return;
     }
     setError(null);
@@ -46,8 +53,11 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
     if (failure) {
       setIsPending(false);
       setError(toSecondFactorMessage(failure));
+      if (!usesBackup) attempt.fail();
       return;
     }
+    // POR QUÉ: sin esperar el trazo verde: se dibuja mientras carga la página siguiente.
+    if (!usesBackup) void attempt.succeed();
     window.location.assign(callbackURL);
   }
 
@@ -55,20 +65,31 @@ export function SecondFactorForm({ callbackURL, onRestart }: Props) {
     <form noValidate onSubmit={onSubmit} className="grid gap-4 pt-4">
       <AuthErrorAlert message={error} />
       <div className="grid gap-2">
-        <Label htmlFor="second-factor-code">
+        <Label id="second-factor-label" htmlFor="second-factor-code">
           {usesBackup ? "Código de respaldo" : "Código de 6 dígitos"}
         </Label>
-        <Input
-          key={usesBackup ? "backup" : "totp"}
-          id="second-factor-code"
-          name="code"
-          autoComplete="one-time-code"
-          inputMode={usesBackup ? "text" : "numeric"}
-          maxLength={usesBackup ? 32 : 6}
-          autoFocus
-          required
-          className="h-10 bg-background/60 text-center font-mono tracking-widest"
-        />
+        {usesBackup ? (
+          <Input
+            id="second-factor-code"
+            name="code"
+            autoComplete="one-time-code"
+            maxLength={32}
+            autoFocus
+            required
+            className="h-10 bg-background/60 text-center font-mono tracking-widest"
+          />
+        ) : (
+          <OtpInput
+            key={attempt.round}
+            id="second-factor-code"
+            aria-labelledby="second-factor-label"
+            status={attempt.status}
+            disabled={isPending}
+            onChange={attempt.change}
+            autoFocus
+            className="justify-self-center"
+          />
+        )}
         <p className="text-sm text-muted-foreground">
           {usesBackup
             ? "Cada código de respaldo sirve una sola vez."

@@ -5,6 +5,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { OtpInput } from "@/components/otp-input/otp-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,14 +69,10 @@ export function SecondFactorSetup({ needsCurrentCode, continueHref }: Props) {
           id="setup-current-code"
           label="Código de uno de tus dispositivos actuales"
         >
-          <Input
+          <OtpInput
             id="setup-current-code"
             name="currentCode"
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            maxLength={6}
-            required
-            className="h-10 text-center font-mono tracking-widest"
+            aria-labelledby="setup-current-code-label"
           />
         </Field>
       )}
@@ -100,7 +97,9 @@ function Field({
 }) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label id={`${id}-label`} htmlFor={id}>
+        {label}
+      </Label>
       {children}
     </div>
   );

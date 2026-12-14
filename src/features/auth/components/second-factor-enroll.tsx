@@ -1,17 +1,18 @@
 // src/features/auth/components/second-factor-enroll.tsx
 // Muestra el QR y la clave de un dispositivo nuevo y lo confirma con su primer código; si es el primero de la
-// cuenta, muestra los códigos de respaldo (AGENTS.md ADR-05).
+// cuenta, muestra los códigos de respaldo (AGENTS.md ADR-05). Se confirma solo al completar los 6 dígitos.
 "use client";
 
 import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { OtpInput } from "@/components/otp-input/otp-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { confirmTwoFactorDevice } from "../actions/confirm-two-factor-device";
 import { AuthErrorAlert } from "./auth-error-alert";
 import { BackupCodesView } from "./backup-codes-view";
 import { QrCode } from "./qr-code";
+import { useCodeAttempt } from "./use-code-attempt";
 
 type Props = { deviceId: string; totpURI: string; continueHref: string };
 
@@ -19,19 +20,25 @@ export function SecondFactorEnroll({ deviceId, totpURI, continueHref }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
+  const attempt = useCodeAttempt();
   const secret = new URL(totpURI).searchParams.get("secret") ?? "";
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const code = String(new FormData(event.currentTarget).get("code") ?? "");
+  async function confirm(code: string) {
+    if (isPending) return;
+    if (code.length < 6) {
+      setError("Escribe los 6 dígitos.");
+      return;
+    }
     setError(null);
     setIsPending(true);
     const result = await confirmTwoFactorDevice({ deviceId, code });
     if (!result.ok) {
       setIsPending(false);
       setError(result.error.message);
+      attempt.fail();
       return;
     }
+    await attempt.succeed();
     if (result.data.backupCodes) setBackupCodes(result.data.backupCodes);
     else window.location.assign(continueHref);
   }
@@ -53,19 +60,28 @@ export function SecondFactorEnroll({ deviceId, totpURI, continueHref }: Props) {
           {secret}
         </code>
       </section>
-      <form noValidate onSubmit={onSubmit} className="grid gap-3">
+      <form
+        noValidate
+        onSubmit={(event: FormEvent<HTMLFormElement>) => {
+          event.preventDefault();
+          void confirm(attempt.code);
+        }}
+        className="grid gap-3"
+      >
         <AuthErrorAlert message={error} />
-        <Label htmlFor="enroll-code">
+        <Label id="enroll-code-label" htmlFor="enroll-code">
           2. Escribe el código que muestra la app
         </Label>
-        <Input
+        <OtpInput
+          key={attempt.round}
           id="enroll-code"
-          name="code"
-          autoComplete="one-time-code"
-          inputMode="numeric"
-          maxLength={6}
-          required
-          className="h-10 text-center font-mono tracking-widest"
+          aria-labelledby="enroll-code-label"
+          status={attempt.status}
+          disabled={isPending}
+          onChange={attempt.change}
+          onComplete={(code) => void confirm(code)}
+          autoFocus={attempt.round > 0}
+          className="justify-self-center"
         />
         <Button type="submit" disabled={isPending} className="h-10">
           {isPending && (

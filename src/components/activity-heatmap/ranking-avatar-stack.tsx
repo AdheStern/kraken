@@ -1,25 +1,63 @@
 // src/components/activity-heatmap/ranking-avatar-stack.tsx
-// Las iniciales de los primeros del ranking, superpuestas, para el panel plegado del calendario de actividad.
-import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
+// Iniciales de una persona del ranking. Llevan un layoutId compartido: al abrir el panel, las de la pila plegada
+// viajan a su fila de la lista y vuelven al cerrarlo.
+"use client";
+
+import { motion, type Transition } from "motion/react";
+import { cn } from "@/lib/utils";
 import type { RankingEntry } from "./types";
 
-const STACKED = 3;
+export const STACKED = 3;
+
+type AvatarProps = {
+  entry: RankingEntry;
+  layoutId: string;
+  transition: Transition;
+  className?: string;
+};
+
+export function RankingAvatar({
+  entry,
+  layoutId,
+  transition,
+  className,
+}: AvatarProps) {
+  return (
+    <motion.span
+      layoutId={layoutId}
+      transition={transition}
+      aria-hidden="true"
+      className={cn(
+        "grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-medium text-primary ring-2 ring-popover",
+        className,
+      )}
+    >
+      {toInitials(entry.name)}
+    </motion.span>
+  );
+}
 
 export function RankingAvatarStack({
   entries,
+  idPrefix,
+  transition,
 }: {
   entries: readonly RankingEntry[];
+  idPrefix: string;
+  transition: Transition;
 }) {
   return (
-    <AvatarGroup aria-hidden="true">
+    <span className="flex items-center">
       {entries.slice(0, STACKED).map((entry) => (
-        <Avatar key={entry.id} size="sm">
-          <AvatarFallback className="bg-primary/15 text-primary">
-            {toInitials(entry.name)}
-          </AvatarFallback>
-        </Avatar>
+        <RankingAvatar
+          key={entry.id}
+          entry={entry}
+          layoutId={`${idPrefix}-${entry.id}`}
+          transition={transition}
+          className="-ml-2 first:ml-0"
+        />
       ))}
-    </AvatarGroup>
+    </span>
   );
 }
 

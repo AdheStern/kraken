@@ -16,6 +16,10 @@ import {
   computeVersionTotals,
   type VersionTotals,
 } from "@/domain/pricing/compute-version-totals";
+import {
+  type AreaSaleShare,
+  splitSaleByArea,
+} from "@/domain/pricing/split-sale-by-area";
 import type { CvLineDraft } from "./schemas/cv-lines-schema";
 
 export type PricedLine = {
@@ -31,6 +35,7 @@ export type PriceLineResult =
 export type LinesSummary = {
   totals: VersionTotals;
   areaIds: string[];
+  areaSales: AreaSaleShare[];
   invalidCount: number;
 };
 
@@ -103,16 +108,25 @@ export function summarizeLines(
   fx: FxRates,
 ): LinesSummary {
   const items = lines.filter((line) => line.kind === "ITEM");
-  const valid = items.flatMap((line) => {
+  const priced = items.flatMap((line) => {
     const result = priceLine(line, fx);
-    return result.ok ? [result.value.totals] : [];
+    // POR QUÉ: priceLine rechaza la línea sin área; el guard solo estrecha el tipo.
+    if (!result.ok || !line.areaId) return [];
+    return [{ areaId: line.areaId, totals: result.value.totals }];
   });
+  const valid = priced.map((line) => line.totals);
   const areaIds = [
     ...new Set(items.flatMap((line) => (line.areaId ? [line.areaId] : []))),
   ];
   return {
     totals: computeVersionTotals(valid),
     areaIds,
+    areaSales: splitSaleByArea(
+      priced.map(({ areaId, totals }) => ({
+        areaId,
+        totalSaleUsd: totals.totalSaleUsd,
+      })),
+    ),
     invalidCount: items.length - valid.length,
   };
 }

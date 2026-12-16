@@ -119,6 +119,16 @@ describe("summarizeLines", () => {
     expect(summary.totals.factor?.toFixed(2)).toBe("2.92");
     expect(summary.totals.totalSaleUsd.toFixed(2)).toBe("1385.68");
     expect(summary.areaIds.sort()).toEqual(["area-net", "area-tel"]);
+    expect(
+      summary.areaSales.map((a) => [
+        a.areaId,
+        a.saleUsd.toFixed(2),
+        a.sharePct?.toFixed(1),
+      ]),
+    ).toEqual([
+      ["area-net", "1254.88", "90.6"],
+      ["area-tel", "130.80", "9.4"],
+    ]);
     expect(summary.invalidCount).toBe(1);
   });
 });

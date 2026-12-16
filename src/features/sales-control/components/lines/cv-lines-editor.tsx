@@ -168,6 +168,7 @@ export function CvLinesEditor({
       />
       <CvTotalsPanel
         summary={summary}
+        areas={options.areas}
         approvers={canEdit ? approvers : null}
         thresholdUsd={thresholdUsd}
         canSeeCosts={canSeeCosts}

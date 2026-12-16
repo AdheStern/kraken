@@ -1,16 +1,19 @@
 // src/features/sales-control/components/lines/cv-totals-panel.tsx
 // Panel lateral fijo del editor: totales USD y Bs (o el precio final), factor global, margen, servicios propios, GROSS UP y RET DIMA
-// (si sus columnas se ven), áreas y aprobadores que se generarán al enviar y el cobro de las líneas (AGENTS.md §2.1,
+// (si sus columnas se ven), venta por área (con más de una), áreas y aprobadores que se generarán al enviar y el cobro de las líneas (AGENTS.md §2.1,
 // §2.2, §2.3 y §5).
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatAmount } from "@/lib/format-amount";
 import type { LinesSummary } from "../../line-pricing";
+import type { Option } from "../../types";
+import { CvAreaSplit } from "./cv-area-split";
 import { CvSaleTotal, type SaleTotalFinalPrice } from "./cv-sale-total";
 import type { OptionalTotal } from "./optional-totals";
 
 type Props = {
   summary: LinesSummary;
+  areas: Option[];
   /** null fuera de BORRADOR: las solicitudes reales están en el panel de aprobaciones. */
   approvers: string[] | null;
   thresholdUsd: string;
@@ -24,6 +27,7 @@ type Props = {
 
 export function CvTotalsPanel({
   summary,
+  areas,
   approvers,
   thresholdUsd,
   canSeeCosts,
@@ -81,6 +85,11 @@ export function CvTotalsPanel({
           ))}
         </dl>
       )}
+      <CvAreaSplit
+        shares={summary.areaSales}
+        areas={areas}
+        hasFinalPrice={finalPrice.value !== null}
+      />
       {summary.invalidCount > 0 && (
         <p className="flex items-start gap-2 rounded-lg bg-warning/12 px-3 py-2 text-xs text-warning">
           <TriangleAlert

@@ -39,6 +39,16 @@ test("columnas opcionales y aplicar un área a todas las líneas", async ({
   await expect(grid.getByRole("columnheader", { name: "BC" })).toBeVisible();
   await expect(grid.getByRole("textbox", { name: "BC" })).toHaveCount(3);
 
+  // TRAMPA reproducida: la opción vacía «—» era el texto del campo y lo escrito se sumaba a ella («—DIMAN»).
+  const firstArea = grid
+    .getByRole("combobox", { name: "Área", exact: true })
+    .first();
+  await expect(firstArea).toHaveValue("");
+  await firstArea.click();
+  await page.keyboard.type("DIMAN");
+  await expect(firstArea).toHaveValue("DIMAN");
+  await page.keyboard.press("Escape");
+
   await page
     .getByRole("button", { name: "Área: aplicar a todas las líneas" })
     .click();
@@ -52,6 +62,11 @@ test("columnas opcionales y aplicar un área a todas las líneas", async ({
   await expect(areas).toHaveCount(3);
   for (const area of await areas.all())
     await expect(area).toHaveValue(/DIMANET/);
+  // Con un valor elegido, entrar con un clic y escribir lo reemplaza en vez de sumarse a la etiqueta.
+  await areas.first().click();
+  await page.keyboard.type("DIMAT");
+  await expect(areas.first()).toHaveValue("DIMAT");
+  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Lote", exact: true }).click();
   await page

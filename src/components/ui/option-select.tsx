@@ -53,17 +53,18 @@ export function OptionSelect({
     emptyLabel === undefined
       ? [...options]
       : [{ id: EMPTY_ID, label: emptyLabel }, ...options];
-  const current = value ?? (emptyLabel === undefined ? null : EMPTY_ID);
   return (
     <CatalogCombobox
       id={id}
       options={items}
-      value={current}
+      // POR QUÉ: sin valor el campo queda vacío y la opción vacía se ve como placeholder; si fuera el texto del
+      // campo («—», «Todas»), lo que se escribe se sumaría a ella en vez de reemplazarla.
+      value={value}
       onChange={(next) => {
         if (next === null) return;
         onValueChange(next === EMPTY_ID ? null : next);
       }}
-      placeholder={placeholder}
+      placeholder={emptyLabel ?? placeholder}
       disabled={disabled}
       invalid={
         input["aria-invalid"] === true || input["aria-invalid"] === "true"

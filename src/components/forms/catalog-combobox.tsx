@@ -5,7 +5,7 @@
 // (rankCatalogOptions; «La Paz, Achocalla» busca ayuda y etiqueta). Es también la base de OptionSelect.
 "use client";
 
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useRef, useState } from "react";
 import { PersonAvatar } from "@/components/app-shell/person-avatar";
 import {
   Combobox,
@@ -68,6 +68,7 @@ export function CatalogCombobox({
 }: Props) {
   const selected = options.find((option) => option.id === value) ?? null;
   const [query, setQuery] = useState("");
+  const justFocused = useRef(false);
 
   return (
     <Combobox
@@ -93,7 +94,15 @@ export function CatalogCombobox({
         disabled={disabled}
         className={cn("w-full", className)}
         // POR QUÉ: escribir reemplaza la opción elegida en vez de sumarse a su etiqueta, y filtra desde la primera letra.
-        onFocus={(event) => event.currentTarget.select()}
+        onFocus={(event) => {
+          justFocused.current = true;
+          event.currentTarget.select();
+        }}
+        // TRAMPA: al entrar con un clic, el mouseup deja el cursor donde se hizo clic y deshace la selección.
+        onMouseUp={(event) => {
+          if (justFocused.current) event.preventDefault();
+          justFocused.current = false;
+        }}
       >
         {selected && isPerson(selected) && (
           <InputGroupAddon align="inline-start">

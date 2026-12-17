@@ -11,6 +11,14 @@ import {
 type Ref = { entity: string; entityId: string };
 type Lookup = (ids: string[]) => Promise<{ id: string; label: string }[]>;
 
+// POR QUÉ: los ids de auth.user (y de los perfiles que apuntan a él) son texto; el resto son uuid.
+const TEXT_IDS = new Set([
+  "core.usuario_perfil",
+  "core.usuario_rol",
+  "auth.user",
+]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const named = (rows: { id: string; name: string }[]) =>
   rows.map((r) => ({ id: r.id, label: r.name }));
 const byId = (ids: string[]) => ({ where: { id: { in: ids } } });
@@ -100,7 +108,9 @@ export async function resolveAuditSubjects(
       );
     else if (SELF_NAMED.has(entity))
       labels.set(`${entity}|${entityId}`, entityId);
-    else if (LOOKUPS[entity])
+    // TRAMPA: un id que no es uuid (la exportación del directorio de contactos guarda «directorio») haría
+    // fallar toda la consulta en Postgres y con ella la página; queda sin nombre.
+    else if (LOOKUPS[entity] && (TEXT_IDS.has(entity) || UUID.test(entityId)))
       byEntity.set(entity, (byEntity.get(entity) ?? new Set()).add(entityId));
   }
   await Promise.all(

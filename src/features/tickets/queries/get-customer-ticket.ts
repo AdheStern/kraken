@@ -1,6 +1,7 @@
 // src/features/tickets/queries/get-customer-ticket.ts
 // Un ticket de la empresa de una cuenta del portal: datos, SLA, comentarios públicos y horas descontadas
 // (AGENTS.md §2.11). Fuera de su empresa devuelve null.
+import { z } from "zod";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeCustomerTicketQuery } from "@/server/authz/scope-customer-ticket-query";
 import { systemClock } from "@/server/clock";
@@ -17,6 +18,8 @@ export async function getCustomerTicket(
   user: SessionUser,
   ticketId: string,
 ): Promise<CustomerTicketDetail | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(ticketId).success) return null;
   const ticket = await prisma.ticket.findFirst({
     where: { AND: [scopeCustomerTicketQuery(user), { id: ticketId }] },
     select: {

@@ -2,6 +2,7 @@
 // Recorrido de una pieza: por qué equipos y almacenes pasó y cuándo, en tramos para el diagrama de carriles
 // (AGENTS.md §2.12, buildTrajectory). REGLA: la pieza pasa por scopeAssetComponentQuery y su libro por
 // scopeAssetMovementQuery (regla 7): quien no ve todo solo ve los pasos por sus equipos.
+import { z } from "zod";
 import { buildTrajectory, type Place } from "@/domain/assets/build-trajectory";
 import { toSizeLabel } from "@/domain/assets/to-configuration-summary";
 import type { SessionUser } from "@/server/authz/roles";
@@ -16,6 +17,8 @@ export async function getComponentTrajectory(
   user: SessionUser,
   componentId: string,
 ): Promise<ComponentTrajectory | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(componentId).success) return null;
   const component = await prisma.assetComponent.findFirst({
     where: { AND: [scopeAssetComponentQuery(user), { id: componentId }] },
     include: { componentType: { select: { name: true } } },

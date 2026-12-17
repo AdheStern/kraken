@@ -1,6 +1,7 @@
 // src/features/sales-control/queries/get-cv-editor.ts
 // Datos del editor de un CV visible para el usuario: la versión pedida (o la más reciente), su historial,
 // sus solicitudes de aprobación y lo que el usuario puede hacer con ella.
+import { z } from "zod";
 import { toCvVersionLabel } from "@/domain/sales-control/cv-code";
 import {
   canAdjustCvFx,
@@ -38,6 +39,8 @@ export async function getCvEditor(
   cvId: string,
   versionNumber?: number,
 ): Promise<CvEditorData | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(cvId).success) return null;
   const cv = await prisma.cv.findFirst({
     where: { AND: [scopeCvQuery(user), { id: cvId }] },
     select: {

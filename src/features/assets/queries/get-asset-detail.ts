@@ -5,6 +5,7 @@
 
 import { formatDistanceToNowStrict } from "date-fns";
 import { es } from "date-fns/locale";
+import { z } from "zod";
 import { compareReportedHardware } from "@/domain/assets/compare-reported-hardware";
 import { toDefenderHealth } from "@/domain/assets/device-sync/defender-health";
 import { toAssetDescription } from "@/domain/assets/to-asset-description";
@@ -22,6 +23,8 @@ export async function getAssetDetail(
   user: SessionUser,
   id: string,
 ): Promise<AssetDetail | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(id).success) return null;
   const asset = await prisma.asset.findFirst({
     where: { AND: [scopeAssetQuery(user), { id }] },
     include: {

@@ -1,7 +1,9 @@
 // src/features/sales-control/queries/get-cv-comparison.ts
 // Comparación línea por línea de dos versiones de un CV visible para el usuario, con la diferencia de
 // totales (AGENTS.md §2.3). Sin permiso de costos, ni las líneas ni los totales llevan costo o factor.
+
 import Decimal from "decimal.js";
+import { z } from "zod";
 import {
   type ComparableLine,
   compareVersionLines,
@@ -29,6 +31,8 @@ export async function getCvComparison(
   cvId: string,
   numbers: VersionNumbers,
 ): Promise<CvComparisonData | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(cvId).success) return null;
   const cv = await prisma.cv.findFirst({
     where: { AND: [scopeCvQuery(user), { id: cvId }] },
     select: { id: true, code: true },

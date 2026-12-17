@@ -1,6 +1,7 @@
 // src/features/sales-control/queries/get-cv-hours-view.ts
 // Vista de un CV para el ingeniero: cabecera y líneas de horas de la versión aprobada, con su bolsa; nunca montos
 // (AGENTS.md §2.9 "CV: ver" del ingeniero, regla 12). null si el CV no es de sus tickets.
+import { z } from "zod";
 import { toCvVersionLabel } from "@/domain/sales-control/cv-code";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeCvHoursQuery } from "@/server/authz/scope-cv-hours-query";
@@ -12,6 +13,8 @@ export async function getCvHoursView(
   user: SessionUser,
   cvId: string,
 ): Promise<CvHoursView | null> {
+  // TRAMPA: un id que no es uuid (un enlace mal copiado) haría fallar la consulta en vez de dar 404.
+  if (!z.uuid().safeParse(cvId).success) return null;
   const cv = await prisma.cv.findFirst({
     where: { AND: [{ id: cvId }, scopeCvHoursQuery(user)] },
     select: {

@@ -1,5 +1,6 @@
 // src/features/hours/queries/list-hour-bags.ts
 // Bolsas visibles para el usuario, con cifras y riesgo, ordenadas para el seguimiento (AGENTS.md §2.4, §5).
+import { z } from "zod";
 import { toBusinessDate } from "@/domain/calendar/business-date";
 import type { Prisma } from "@/generated/prisma/client";
 import type { SessionUser } from "@/server/authz/roles";
@@ -17,6 +18,9 @@ export async function listHourBags(
   user: SessionUser,
   filters: BagFilters = {},
 ): Promise<BagSummary[]> {
+  // TRAMPA: un cliente que no es uuid (/horas/clientes/x) haría fallar la consulta en vez de dar 404.
+  if (filters.customerId && !z.uuid().safeParse(filters.customerId).success)
+    return [];
   const records = await prisma.hourBag.findMany({
     where: {
       AND: [

@@ -29,7 +29,9 @@ test("los filtros se mantienen al volver de un CV y se borran con un botón", as
 
   await page.getByRole("button", { name: "Borrar filtros" }).click();
   await expect(page).not.toHaveURL(/vendedor=|q=/);
-  await expect(seller).toHaveValue("Todos los vendedores");
+  // POR QUÉ: la opción vacía se ve como placeholder, para que lo escrito no se sume a ella.
+  await expect(seller).toHaveValue("");
+  await expect(seller).toHaveAttribute("placeholder", "Todos los vendedores");
   await page.goto("/cv");
   await expect(
     page.getByRole("button", { name: "Borrar filtros" }),

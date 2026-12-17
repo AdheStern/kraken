@@ -2,7 +2,9 @@
 // Descarga de un adjunto de ticket con authz: solo si el ticket es visible para el usuario, también para la cuenta
 // de un cliente en los de su empresa si el adjunto no es interno, o si ve la solicitud de la que nació el adjunto
 // (AGENTS.md §7, §2.6, §2.9, §2.11).
+
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { recordAccess } from "@/server/audit/record-access";
 import { scopeCustomerTicketQuery } from "@/server/authz/scope-customer-ticket-query";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
@@ -22,6 +24,9 @@ export async function GET(
   if (!user)
     return new NextResponse("Inicia sesión para descargar.", { status: 401 });
   const { id } = await params;
+  // TRAMPA: un id que no es uuid haría fallar la consulta con un 500 en vez de un 404.
+  if (!z.uuid().safeParse(id).success)
+    return new NextResponse("No encontrado.", { status: 404 });
   const attachment = await prisma.ticketAttachment.findFirst({
     where: {
       id,

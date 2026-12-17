@@ -1,7 +1,9 @@
 // src/app/api/cv/attachments/[id]/route.ts
 // Descarga de un adjunto del CV con authz: solo si el CV es visible y el usuario ve sus costos, porque un adjunto
 // puede ser una cotización con costos (AGENTS.md §7, §2.9, regla 12).
+
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { recordAccess } from "@/server/audit/record-access";
 import { canSeeCvAttachments } from "@/server/authz/cv-attachment-permissions";
 import { prisma } from "@/server/db";
@@ -20,6 +22,9 @@ export async function GET(
   if (!user)
     return new NextResponse("Inicia sesión para descargar.", { status: 401 });
   const { id } = await params;
+  // TRAMPA: un id que no es uuid haría fallar la consulta con un 500 en vez de un 404.
+  if (!z.uuid().safeParse(id).success)
+    return new NextResponse("No encontrado.", { status: 404 });
   const attachment = await prisma.cvAttachment.findUnique({
     where: { id },
     select: { cvId: true, fileName: true, mimeType: true, storagePath: true },

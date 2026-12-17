@@ -20,6 +20,15 @@ test.describe("personal", () => {
       await page.goto(path);
       await expect(page.getByText(NOT_FOUND)).toBeVisible();
     });
+
+  for (const path of [
+    "/api/cv/abc/export.xlsx",
+    "/api/cv/attachments/abc",
+    "/api/tickets/attachments/abc",
+  ])
+    test(`${path} responde 404`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
+    });
 });
 
 test.describe("portal del cliente", () => {

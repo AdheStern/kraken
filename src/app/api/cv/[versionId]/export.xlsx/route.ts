@@ -1,7 +1,9 @@
 // src/app/api/cv/[versionId]/export.xlsx/route.ts
 // Descarga una versión de CV en la plantilla oficial PA-PR-03-RE-01, con authz (AGENTS.md §2.9 y §7).
 // Con ?retenciones=1 suma GROSS UP y RET DIMA, que por defecto no salen (decisión 2026-11-25).
+
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 import { toCvExportFileName } from "@/domain/sales-control/cv-export-file-name";
 import { getCvExportData } from "@/features/sales-control/queries/get-cv-export-data";
 import { recordAccess } from "@/server/audit/record-access";
@@ -27,15 +29,20 @@ export async function GET(
       status: 401,
     });
 
-  // TRAMPA: una versión fuera del alcance responde 404, igual que una inexistente, para no revelar que existe.
-  const version = await prisma.cvVersion.findFirst({
-    where: { id: versionId, cv: scopeCvQuery(user) },
-    select: {
-      cvId: true,
-      status: true,
-      cv: { select: { customer: { select: { name: true, acronym: true } } } },
-    },
-  });
+  // TRAMPA: una versión fuera del alcance responde 404, igual que una inexistente, para no revelar que existe;
+  // un id que no es uuid, también (la consulta fallaría con un 500).
+  const version = !z.uuid().safeParse(versionId).success
+    ? null
+    : await prisma.cvVersion.findFirst({
+        where: { id: versionId, cv: scopeCvQuery(user) },
+        select: {
+          cvId: true,
+          status: true,
+          cv: {
+            select: { customer: { select: { name: true, acronym: true } } },
+          },
+        },
+      });
   const access = version ? await loadCvAccess(version.cvId, versionId) : null;
   if (!version || !access)
     return new Response("No encontramos ese CV.", { status: 404 });

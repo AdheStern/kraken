@@ -124,6 +124,7 @@ function SortHeader({
     >
       <Link
         href={`/tableros/ingenieros?${params}`}
+        scroll={false}
         className="inline-flex items-center gap-1 hover:text-foreground"
       >
         {label}

@@ -30,6 +30,13 @@ test("el GG entra al tablero de ventas, ve todas las áreas y exporta a Excel", 
   await expect(table.getByText("DIMATEL")).toBeVisible();
   await expect(page.getByText(/de la meta de US\$/)).toBeVisible();
 
+  const desglose = page.getByRole("navigation", { name: "Desglose" });
+  await desglose.scrollIntoViewIfNeeded();
+  await desglose.getByRole("link", { name: "Rubro" }).click();
+  await expect(page.getByText("Ventas por rubro")).toBeVisible();
+  // POR QUÉ: cambiar de desglose no sube la página al inicio.
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Exportar a Excel" }).click();
   expect((await download).suggestedFilename()).toBe(

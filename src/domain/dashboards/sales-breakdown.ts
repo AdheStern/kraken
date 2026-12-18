@@ -1,5 +1,5 @@
 // src/domain/dashboards/sales-breakdown.ts
-// Ventas aprobadas del periodo: total, desglose por área, comercial, cliente, tecnología o ciudad y serie
+// Ventas aprobadas del periodo: total, desglose por área, comercial, cliente, rubro, tecnología o ciudad y serie
 // mensual, sobre una fila por línea de la versión aprobada vigente (AGENTS.md §6).
 import {
   addSaleAmounts,
@@ -17,6 +17,7 @@ export type SaleFact = {
   technologyId: string | null;
   cityId: string;
   customerId: string;
+  industryId: string | null;
   sellerIds: readonly string[];
   amounts: SaleAmounts;
   // POR QUÉ: solo una línea de contrato por vigencia lo trae; months es null si sus fechas no dan duración.
@@ -27,6 +28,7 @@ export type SalesDimension =
   | "AREA"
   | "COMERCIAL"
   | "CLIENTE"
+  | "RUBRO"
   | "TECNOLOGIA"
   | "CIUDAD";
 
@@ -80,6 +82,7 @@ function entriesOf(fact: SaleFact, dimension: SalesDimension): Entry[] {
 function keyOf(fact: SaleFact, dimension: SalesDimension): string | null {
   if (dimension === "AREA") return fact.areaId;
   if (dimension === "CLIENTE") return fact.customerId;
+  if (dimension === "RUBRO") return fact.industryId;
   if (dimension === "TECNOLOGIA") return fact.technologyId;
   return fact.cityId;
 }

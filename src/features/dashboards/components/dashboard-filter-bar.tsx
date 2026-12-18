@@ -57,7 +57,9 @@ export function DashboardFilterBar({
     const next = new URLSearchParams(params);
     if (value && value !== ALL) next.set(key, value);
     else next.delete(key);
-    startTransition(() => router.replace(`${pathname}?${next.toString()}`));
+    startTransition(() =>
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false }),
+    );
   }
 
   return (

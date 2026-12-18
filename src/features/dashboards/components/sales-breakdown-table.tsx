@@ -1,6 +1,7 @@
 // src/features/dashboards/components/sales-breakdown-table.tsx
-// Detalle del indicador de ventas: desglose por área, comercial, cliente, tecnología o ciudad, con la
-// participación como barra fina de una sola serie (AGENTS.md §6; la tabla es su propia vista accesible).
+// Detalle del indicador de ventas: desglose por área, comercial, cliente, rubro, tecnología o ciudad, con la
+// participación como barra fina de una sola serie (AGENTS.md §6; la tabla es su propia vista accesible). Cambiar
+// de desglose no sube la página: el usuario está mirando la tabla.
 import Link from "next/link";
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 import { formatAmount } from "@/lib/format-amount";
@@ -11,6 +12,7 @@ const DIMENSION_LABELS: Record<SalesDimension, string> = {
   AREA: "Área",
   COMERCIAL: "Comercial",
   CLIENTE: "Cliente",
+  RUBRO: "Rubro",
   TECNOLOGIA: "Tecnología",
   CIUDAD: "Ciudad",
 };
@@ -31,6 +33,7 @@ export function SalesBreakdownTable({ breakdown, query }: Props) {
             <Link
               key={key}
               href={link(key as SalesDimension)}
+              scroll={false}
               aria-current={key === breakdown.dimension ? "true" : undefined}
               className={cn(
                 "rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",

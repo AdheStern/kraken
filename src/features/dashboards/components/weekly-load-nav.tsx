@@ -40,17 +40,21 @@ export function WeeklyLoadNav({
         {label(load.days[6] ?? load.weekStart)}
       </p>
       <div className="flex gap-2">
-        <Link href={href(load.previousWeek)} className={LINK}>
+        <Link scroll={false} href={href(load.previousWeek)} className={LINK}>
           <ChevronLeft className="size-4" aria-hidden="true" />
           Anterior
         </Link>
         {load.nextWeek ? (
           <>
-            <Link href={href(load.nextWeek)} className={LINK}>
+            <Link scroll={false} href={href(load.nextWeek)} className={LINK}>
               Siguiente
               <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
-            <Link href={href()} className={cn(LINK, "border-primary/40")}>
+            <Link
+              scroll={false}
+              href={href()}
+              className={cn(LINK, "border-primary/40")}
+            >
               Esta semana
             </Link>
           </>

@@ -30,6 +30,7 @@ const fact = (over: Partial<SaleFact>): SaleFact => ({
   technologyId: "CISCO",
   cityId: "LP",
   customerId: "C1",
+  industryId: "BANCA",
   sellerIds: ["ana"],
   amounts: line("100", "50"),
   ...over,
@@ -106,14 +107,20 @@ describe("desgloses", () => {
     ]);
   });
 
-  it("agrupa por cliente, tecnología y ciudad; sin vendedor queda en su propio grupo", () => {
+  it("agrupa por cliente, rubro, tecnología y ciudad; sin vendedor queda en su propio grupo", () => {
     const facts = [
-      fact({ customerId: "C2", technologyId: null, cityId: "SC" }),
+      fact({
+        customerId: "C2",
+        industryId: null,
+        technologyId: null,
+        cityId: "SC",
+      }),
       fact({ cvId: "cv-2", sellerIds: [] }),
     ];
     const keys = (dimension: Parameters<typeof breakdownSales>[1]) =>
       breakdownSales(facts, dimension).map((g) => g.key);
     expect(keys("CLIENTE")).toEqual(["C2", "C1"]);
+    expect(keys("RUBRO")).toEqual([null, "BANCA"]);
     expect(keys("TECNOLOGIA")).toEqual([null, "CISCO"]);
     expect(keys("CIUDAD")).toEqual(["SC", "LP"]);
     expect(keys("COMERCIAL")).toEqual(["ana", null]);

@@ -1,5 +1,5 @@
 // src/features/dashboards/queries/load-dimension-labels.ts
-// Nombres legibles de las claves de un desglose (área, comercial, cliente, tecnología o ciudad). Son catálogos y
+// Nombres legibles de las claves de un desglose (área, comercial, cliente, rubro, tecnología o ciudad). Son catálogos y
 // personas ya filtrados por el alcance de los hechos; aquí solo se traducen ids.
 import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 import { prisma } from "@/server/db";
@@ -32,6 +32,13 @@ const loaders: Record<SalesDimension, (where: Where) => Promise<Row[]>> = {
         select: { id: true, name: true },
       })
     ).map((c) => ({ id: c.id, label: c.name })),
+  RUBRO: async (where) =>
+    (
+      await prisma.industry.findMany({
+        where,
+        select: { id: true, name: true },
+      })
+    ).map((r) => ({ id: r.id, label: r.name })),
   TECNOLOGIA: async (where) =>
     (
       await prisma.technology.findMany({

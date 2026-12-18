@@ -32,6 +32,7 @@ const DIMENSIONS: readonly SalesDimension[] = [
   "AREA",
   "COMERCIAL",
   "CLIENTE",
+  "RUBRO",
   "TECNOLOGIA",
   "CIUDAD",
 ];

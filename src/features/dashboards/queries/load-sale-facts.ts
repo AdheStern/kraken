@@ -92,7 +92,13 @@ const LINE_SELECT = {
       mainTechnologyId: true,
       ...VERSION_FX_SELECT,
       sellers: { select: { userId: true } },
-      cv: { select: { cityId: true, customerId: true } },
+      cv: {
+        select: {
+          cityId: true,
+          customerId: true,
+          customer: { select: { industryId: true } },
+        },
+      },
     },
   },
 } satisfies Prisma.CvLineSelect;
@@ -112,6 +118,7 @@ function toFact(line: Line, closedOn: Map<string, string>): SaleFact {
     technologyId: line.technologyId ?? version.mainTechnologyId,
     cityId: version.cv.cityId,
     customerId: version.cv.customerId,
+    industryId: version.cv.customer.industryId,
     sellerIds: version.sellers.map((s) => s.userId),
     amounts: toSaleAmounts(totals, hoursMinutes),
     ...(isTermContract(line.hourBagSpec)

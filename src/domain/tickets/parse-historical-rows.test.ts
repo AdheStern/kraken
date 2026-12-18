@@ -158,6 +158,26 @@ describe("parseHistoricalRows", () => {
     expect(issues.map((i) => i.column)).toContain(column);
   });
 
+  it("un fin menor que el inicio termina al día siguiente", () => {
+    const { tickets, issues } = parseHistoricalRows(
+      [row({ from: "20:00", to: "02:30", closedOn: "03/11/2026" })],
+      NOW,
+    );
+    expect(issues).toEqual([]);
+    expect(tickets[0].intervals[0]).toMatchObject({
+      start: lp("2026-11-02T20:00"),
+      end: lp("2026-11-03T02:30"),
+    });
+  });
+
+  it("un fin igual al inicio se rechaza", () => {
+    const { issues } = parseHistoricalRows(
+      [row({ from: "09:00", to: "09:00" })],
+      NOW,
+    );
+    expect(issues).toEqual([expect.objectContaining({ row: 0, column: "to" })]);
+  });
+
   it("dos tramos solapados de la misma persona se marcan en el posterior", () => {
     const { issues } = parseHistoricalRows(
       [row({ ref: "A" }), row({ ref: "B", from: "11:00", to: "12:00" })],

@@ -1,6 +1,7 @@
 // src/domain/tickets/historical-row-parts.ts
 // Piezas de la carga histórica de tickets: la fila tal como llega de la grilla, el registro de errores por celda y
 // el tramo de trabajo de una fila (AGENTS.md §2.6, decisión 2026-11-19).
+import { addDays } from "../dashboards/engineer-weekly";
 import {
   parseHistoricalDate,
   parseHistoricalTime,
@@ -78,14 +79,13 @@ export function parseWorkInterval(
   if (!from) log.add(index, "from", "Escribe la hora de inicio como hh:mm.");
   if (!to) log.add(index, "to", "Escribe la hora de fin como hh:mm.");
   if (!date || !from || !to) return [];
+  // REGLA: como el registro manual (§2.6), un fin menor que el inicio termina al día siguiente; «HH:mm» en 24 h
+  // se compara bien como texto.
+  const endDate = to < from ? addDays(date, 1) : date;
   const start = toBusinessInstant(date, from);
-  const end = toBusinessInstant(date, to);
+  const end = toBusinessInstant(endDate, to);
   if (end <= start)
-    return fail(
-      log,
-      index,
-      "El fin debe ser posterior al inicio; si pasa la medianoche, pártelo en dos filas.",
-    );
+    return fail(log, index, "El fin debe ser distinto del inicio.");
   if (end > now)
     return fail(log, index, "El trabajo no puede terminar en el futuro.");
   if (end.getTime() - start.getTime() > MAX_MANUAL_ENTRY_MS)

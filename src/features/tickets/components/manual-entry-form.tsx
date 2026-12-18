@@ -3,7 +3,7 @@
 // La Paz, «Ahora» pone la actual) y dónde se registra (AGENTS.md §2.6; tardío si se carga más de 48 h después).
 "use client";
 
-import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
+import { formatInTimeZone } from "date-fns-tz";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useState } from "react";
 import { RequiredMark } from "@/components/forms/required-mark";
@@ -16,15 +16,13 @@ import {
   BUSINESS_TIME_ZONE,
   toBusinessDate,
 } from "@/domain/calendar/business-date";
+import { addDays } from "@/domain/dashboards/engineer-weekly";
 import { addManualTimeEntry } from "../actions/add-manual-time-entry";
+import { toManualEntryRange } from "../manual-entry-range";
 import type { TicketTime } from "../types";
 import { useTicketAction } from "./use-ticket-action";
 
 type Props = { ticketId: string; targets: TicketTime["targets"] };
-
-// TRAMPA: las horas se escriben en hora de La Paz, no en la del navegador (regla 5).
-const toInstant = (date: string, time: string) =>
-  fromZonedTime(`${date}T${time}`, BUSINESS_TIME_ZONE).toISOString();
 
 export function ManualEntryForm({ ticketId, targets }: Props) {
   const [date, setDate] = useState(() => toBusinessDate(new Date()));
@@ -33,14 +31,15 @@ export function ManualEntryForm({ ticketId, targets }: Props) {
   const [target, setTarget] = useState<string>(targets[0]?.id ?? "ticket");
   const { run, isPending, error } = useTicketAction();
   const isComplete = Boolean(date && start && end);
+  const range = isComplete ? toManualEntryRange(date, start, end) : null;
 
   async function save() {
     const saved = await run(() =>
       addManualTimeEntry({
         ticketId,
         subtaskId: target === "ticket" ? null : target,
-        startedAt: toInstant(date, start),
-        endedAt: toInstant(date, end),
+        startedAt: range?.startedAt ?? "",
+        endedAt: range?.endedAt ?? "",
       }),
     );
     if (saved) {
@@ -86,8 +85,11 @@ export function ManualEntryForm({ ticketId, targets }: Props) {
               className="text-primary hover:underline"
               onClick={() => {
                 const now = new Date();
-                setDate(toBusinessDate(now));
-                setEnd(formatInTimeZone(now, BUSINESS_TIME_ZONE, "HH:mm"));
+                const time = formatInTimeZone(now, BUSINESS_TIME_ZONE, "HH:mm");
+                const today = toBusinessDate(now);
+                // TRAMPA: pasada la medianoche, el inicio fue ayer.
+                setDate(start && time < start ? addDays(today, -1) : today);
+                setEnd(time);
               }}
             >
               Ahora
@@ -121,6 +123,12 @@ export function ManualEntryForm({ ticketId, targets }: Props) {
           Registrar
         </Button>
       </div>
+      {range?.endsNextDay && (
+        <p className="text-[13px] text-muted-foreground">
+          Termina al día siguiente, el{" "}
+          {range.endDate.split("-").reverse().join("/")}.
+        </p>
+      )}
       {error && (
         <p
           role="alert"

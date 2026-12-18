@@ -19,7 +19,7 @@ export const ENGINEER_MANUAL: Manual = {
     {
       heading: "Registro manual",
       steps: [
-        "Si no usaste el contador, en la pestaña Registros cargas inicio y fin al terminar («Ahora» pone la hora actual). No puede solaparse con otro registro tuyo.",
+        "Si no usaste el contador, en la pestaña Registros cargas inicio y fin al terminar («Ahora» pone la hora actual). No puede solaparse con otro registro tuyo. Si pasaste la medianoche (de 22:00 a 01:00), pon la fecha en que empezaste: un fin menor que el inicio termina al día siguiente.",
         "Si lo cargas más de 48 horas después, queda marcado como tardío: registra el mismo día.",
       ],
     },

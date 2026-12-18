@@ -3,6 +3,7 @@
 // marca, persona por correo) y pasa por el alta normal y, si alguien ya lo tiene, por la entrega normal. Cada fila va en su
 // transacción: una que falla no deshace las demás y su error vuelve con su número de fila.
 import type { AssetImportRow } from "@/domain/assets/parse-asset-import-rows";
+import { toActionError } from "@/server/action-errors";
 import { prisma, runInTransaction } from "@/server/db";
 import { AssetRuleError } from "./asset-errors";
 import { assignAsset } from "./assign-asset";
@@ -35,12 +36,12 @@ export async function importAssetRows(
       });
       results.push({ row: row.row, tag });
     } catch (error) {
+      // POR QUÉ: toActionError da el motivo (regla del activo, dato repetido, número fuera de rango) y deja en
+      // el log lo inesperado, en vez de un «No se pudo cargar» sin rastro.
+      const result = toActionError(error, "importAssetRows");
       results.push({
         row: row.row,
-        error:
-          error instanceof AssetRuleError
-            ? error.message
-            : "No se pudo cargar.",
+        error: result.ok ? undefined : result.error.message,
       });
     }
   }

@@ -2,6 +2,7 @@
 // Datos del equipo: serial, compra, garantía (con aviso si venció) y el costo de compra solo para quien lo ve
 // (AGENTS.md §2.12, regla 12: el costo llega null a quien no lo ve).
 import type { ReactNode } from "react";
+import { toBusinessDate } from "@/domain/calendar/business-date";
 import { formatAmount } from "@/lib/format-amount";
 import { formatTypedDate } from "@/lib/parse-typed-date";
 import type { AssetDetail } from "../types";
@@ -16,7 +17,8 @@ type Props = {
 };
 
 export function AssetFacts({ asset, action }: Props) {
-  const today = new Date().toISOString().slice(0, 10);
+  // TRAMPA: la fecha UTC ya es mañana desde las 20:00 en La Paz (regla 5).
+  const today = toBusinessDate(new Date());
   const expired = asset.warrantyUntil !== null && asset.warrantyUntil < today;
   const rows: [string, string][] = [
     ["Serial", asset.serial ?? "—"],

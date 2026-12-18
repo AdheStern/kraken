@@ -1,7 +1,9 @@
 // src/server/inventory/count/submit-count.ts
 // Registra un conteo físico (AGENTS.md §2.8): lo compara con la foto del sistema al empezar y, si hay diferencias,
 // pide un ajuste de origen CONTEO por el delta (por cantidad y por seriales). Sin diferencias, no pide nada.
+
 import Decimal from "decimal.js";
+import { toBusinessDate } from "@/domain/calendar/business-date";
 import {
   type CountDifference,
   type CountScope,
@@ -57,7 +59,7 @@ export async function submitCount(
     warehouseId: input.warehouseId,
     areaId: null,
     origin: "CONTEO",
-    reason: `Conteo ${input.scope === "COMPLETO" ? "completo" : "parcial"} del ${input.startedAt.toISOString().slice(0, 10)}`,
+    reason: `Conteo ${input.scope === "COMPLETO" ? "completo" : "parcial"} del ${toBusinessDate(input.startedAt)}`,
     lines: differences.flatMap((d) =>
       toAdjustmentLines(d, costs.get(d.productId) ?? null),
     ),

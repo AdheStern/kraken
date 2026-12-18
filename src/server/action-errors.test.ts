@@ -52,4 +52,11 @@ describe("toActionError", () => {
       error: { code: "INVALID_STATE", message: "El serial ya fue despachado." },
     });
   });
+
+  it("un número que no cabe en su columna se reporta como dato inválido, no como falla para reintentar", () => {
+    expect(codeOf(Object.assign(new Error("x"), { code: "P2020" }))).toBe(
+      "VALIDATION",
+    );
+    expect(codeOf(new Error("numeric field overflow"))).toBe("VALIDATION");
+  });
 });

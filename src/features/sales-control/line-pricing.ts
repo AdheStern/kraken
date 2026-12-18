@@ -20,6 +20,7 @@ import {
   type AreaSaleShare,
   splitSaleByArea,
 } from "@/domain/pricing/split-sale-by-area";
+import { findLimitIssues, fitsAmount } from "./line-limits";
 import type { CvLineDraft } from "./schemas/cv-lines-schema";
 
 export type PricedLine = {
@@ -82,6 +83,8 @@ export function priceLine(line: CvLineDraft, fx: FxRates): PriceLineResult {
         field,
         message: "Monto de 0 o más, con hasta 2 decimales.",
       });
+    else if (!fitsAmount(line[field]))
+      issues.push({ field, message: "El monto es demasiado grande." });
   if (issues.length > 0 || !quantity || !unit.ok) return { ok: false, issues };
 
   const totals = computeLineTotals(
@@ -92,15 +95,16 @@ export function priceLine(line: CvLineDraft, fx: FxRates): PriceLineResult {
     },
     fx,
   );
-  return {
-    ok: true,
-    value: {
-      quantity,
-      unitCostUsd: unit.unitCostUsd,
-      pricing: unit.pricing,
-      totals,
-    },
+  const value = {
+    quantity,
+    unitCostUsd: unit.unitCostUsd,
+    pricing: unit.pricing,
+    totals,
   };
+  const limits = findLimitIssues(value);
+  return limits.length > 0
+    ? { ok: false, issues: limits }
+    : { ok: true, value };
 }
 
 export function summarizeLines(

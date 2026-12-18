@@ -84,12 +84,41 @@ describe("priceLine", () => {
     [{ unitCostUsd: "0", pricingSource: "FACTOR", factor: "2" }, "unitSaleUsd"],
     [{ unitCostUsd: "10", pricingSource: "FACTOR", factor: "2.555" }, "factor"],
     [{ quantity: "1.005" }, "quantity"],
+    // TRAMPA reproducida: lo que no cabe en su columna NUMERIC hacía fallar todo el guardado sin decir dónde.
+    [{ quantity: "1000000000000" }, "quantity"],
+    [{ unitCostUsd: "10000000000000000", unitSaleUsd: "1" }, "unitCostUsd"],
+    [{ unitCostUsd: "1", unitSaleUsd: "10000000000000000" }, "unitSaleUsd"],
+    [{ unitCostUsd: "0.01", unitSaleUsd: "10000" }, "unitSaleUsd"],
+    [
+      { unitCostUsd: "1", pricingSource: "FACTOR", factor: "1000000" },
+      "factor",
+    ],
+    [
+      {
+        quantity: "999999",
+        unitCostUsd: "1000000",
+        unitSaleUsd: "99999999999",
+      },
+      "quantity",
+    ],
+    [
+      { unitCostUsd: "1", unitSaleUsd: "1", grossUpUsd: "10000000000000000" },
+      "grossUpUsd",
+    ],
   ])("señala el campo con problema %j → %s", (overrides, field) => {
     const result = priceLine(draft(overrides), FX);
     expect(result.ok).toBe(false);
     if (!result.ok)
       expect(result.issues.map((issue) => issue.field)).toContain(field);
   });
+});
+
+it("admite los valores justo bajo los topes de sus columnas", () => {
+  const result = priceLine(
+    draft({ quantity: "1", unitCostUsd: "0.01", unitSaleUsd: "9999.99" }),
+    FX,
+  );
+  expect(result.ok && result.value.pricing.factor?.toString()).toBe("999999");
 });
 
 describe("summarizeLines", () => {

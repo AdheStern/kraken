@@ -21,6 +21,7 @@ import { IncidentRollbackError } from "@/server/tickets/incidents/incident-rollb
 const LOCKED_VERSION = /La versión .* (no admite cambios|es inmutable)/;
 // REGLA: el CHECK de stock es la última red contra el sobregiro (ADR-03); llegar a él es falta de stock.
 const STOCK_CHECK = /stock_cantidad_ck/;
+const NUMERIC_OVERFLOW = /numeric field overflow|out of range for the type/i;
 
 export function toActionError<T>(
   error: unknown,
@@ -68,6 +69,13 @@ export function toActionError<T>(
     return actionError(
       "INSUFFICIENT_STOCK",
       "Otro movimiento se llevó ese stock. Recarga la página y revisa las cantidades.",
+    );
+  }
+  // REGLA: un número que no cabe en su columna NUMERIC (§0 regla 3) es un dato mal ingresado; reintentar no sirve.
+  if (hasCode(error, "P2020") || NUMERIC_OVERFLOW.test(message)) {
+    return actionError(
+      "VALIDATION",
+      "Un número es demasiado grande para guardarse. Revisa las cantidades y los montos ingresados.",
     );
   }
   if (hasCode(error, "P2002")) {

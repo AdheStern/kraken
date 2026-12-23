@@ -10,6 +10,7 @@ import { type UseFormReturn, useFormState, useWatch } from "react-hook-form";
 import { FormField } from "@/components/forms/form-field";
 import { Input } from "@/components/ui/input";
 import { isFxRateDeviating } from "@/domain/pricing/fx-deviation";
+import { withDecimalPoint } from "@/lib/decimal-point-input";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
 import type { CvEditorHeader } from "../../types";
 import { HeaderSection } from "./header-section";
@@ -57,7 +58,7 @@ export function HeaderFx({ form, disabled, fxLocked, ...props }: Props) {
       disabled={disabled}
       // TRAMPA: readOnly y no disabled; react-hook-form no envía los campos deshabilitados.
       readOnly={fxLocked}
-      {...register(name)}
+      {...withDecimalPoint(register(name))}
     />
   );
 

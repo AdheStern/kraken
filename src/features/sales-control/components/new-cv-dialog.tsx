@@ -22,6 +22,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { withDecimalPoint } from "@/lib/decimal-point-input";
 import { createCv } from "../actions/create-cv";
 import {
   type CreateCvInput,
@@ -157,7 +158,7 @@ export function NewCvDialog({
               id="new-cv-cost-fx"
               inputMode="decimal"
               className="tabular-nums"
-              {...form.register("costFxRate")}
+              {...withDecimalPoint(form.register("costFxRate"))}
             />
           </FormField>
           <FormField
@@ -171,7 +172,7 @@ export function NewCvDialog({
               id="new-cv-sale-fx"
               inputMode="decimal"
               className="tabular-nums"
-              {...form.register("saleFxRate")}
+              {...withDecimalPoint(form.register("saleFxRate"))}
             />
           </FormField>
           <OpeningBalanceField control={form.control} />

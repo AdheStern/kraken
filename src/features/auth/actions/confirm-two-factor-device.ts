@@ -22,7 +22,15 @@ const ERRORS = {
   LIMITE: ["INVALID_STATE", "Ya tienes 5 dispositivos. Quita uno antes."],
   CODIGO: [
     "VALIDATION",
-    "El código no coincide. Escribe el que muestra ahora la app.",
+    "El código no coincide. En la app, usa la entrada que acabas de escanear (lleva el nombre de este dispositivo) y escribe el código que muestra ahora. Si quedaron entradas de Kraken de intentos anteriores, bórralas: ya no sirven.",
+  ],
+  OTRO_DISPOSITIVO: [
+    "VALIDATION",
+    "Ese código es de un dispositivo que ya tienes registrado, no del nuevo. En la app, elige la entrada que acabas de escanear (lleva el nombre de este dispositivo).",
+  ],
+  RELOJ: [
+    "VALIDATION",
+    "El código es de otra hora: el reloj del dispositivo está desfasado. Activa la fecha y hora automáticas en el dispositivo y escribe el código nuevo.",
   ],
 } as const;
 

@@ -9,6 +9,10 @@ import { runInTransaction } from "@/server/db";
 import { verifyDeviceCode } from "@/server/security/second-factor/device-codes";
 import { startDeviceEnrollment } from "@/server/security/second-factor/device-enrollment";
 import {
+  confirmedSecrets,
+  diagnoseRejectedCode,
+} from "@/server/security/second-factor/diagnose-code";
+import {
   getPasswordAccount,
   getSecretKey,
 } from "@/server/security/second-factor/password-account";
@@ -18,6 +22,14 @@ import {
   type StartDeviceInput,
   startDeviceSchema,
 } from "../schemas/two-factor-device-schemas";
+
+const CURRENT_CODE_ERRORS = {
+  CODIGO:
+    "El código de tu dispositivo actual no coincide. Escribe el que muestra ahora la app de un dispositivo ya registrado (si acabas de usarlo para entrar, espera al código siguiente).",
+  OTRO_DISPOSITIVO: "El código de tu dispositivo actual no coincide.",
+  RELOJ:
+    "El código de tu dispositivo actual es de otra hora: su reloj está desfasado. Activa la fecha y hora automáticas en ese dispositivo y escribe el código nuevo.",
+} as const;
 
 export async function startTwoFactorDevice(
   input: StartDeviceInput,
@@ -40,11 +52,14 @@ export async function startTwoFactorDevice(
           code: currentCode,
           now: new Date(),
         });
-        if (!verified)
-          return actionError(
-            "VALIDATION",
-            "El código de tu dispositivo actual no coincide.",
-          );
+        if (!verified) {
+          const diagnosis = await diagnoseRejectedCode(tx, key, {
+            secrets: await confirmedSecrets(tx, key, account.userId),
+            code: currentCode,
+            now: new Date(),
+          });
+          return actionError("VALIDATION", CURRENT_CODE_ERRORS[diagnosis]);
+        }
       }
       const started = await startDeviceEnrollment(tx, key, {
         userId: account.userId,
@@ -57,7 +72,12 @@ export async function startTwoFactorDevice(
         );
       return actionOk({
         deviceId: started.deviceId,
-        totpURI: toTotpUri(started.secret, TWO_FACTOR_ISSUER, account.email),
+        // POR QUÉ: con el nombre del dispositivo en la entrada, la app no muestra varias iguales (una por alta).
+        totpURI: toTotpUri(
+          started.secret,
+          TWO_FACTOR_ISSUER,
+          `${account.email} (${name})`,
+        ),
       });
     });
   } catch (error) {

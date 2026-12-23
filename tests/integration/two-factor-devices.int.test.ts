@@ -83,6 +83,36 @@ describe("dispositivos del segundo factor", () => {
     expect(second.result).toEqual({ backupCodes: null });
   });
 
+  it("explica el rechazo: código de un alta abandonada o de otro dispositivo, o reloj desfasado", async () => {
+    const userId = await newUser();
+    const ana = await addDevice(userId, "Ana");
+    const start = () =>
+      db.$transaction((tx) =>
+        startDeviceEnrollment(tx, KEY, { userId, name: "Luis" }),
+      );
+    const abandoned = await start();
+    const current = await start();
+    if (abandoned === "LIMITE" || current === "LIMITE")
+      throw new Error("límite");
+    const later = new Date(NOW.getTime() + 120_000);
+    const confirm = (code: string) =>
+      db.$transaction((tx) =>
+        confirmDeviceEnrollment(tx, KEY, {
+          userId,
+          deviceId: current.deviceId,
+          code,
+          now: later,
+        }),
+      );
+    expect(await confirm(codeAt(abandoned.secret, later))).toBe("CODIGO");
+    expect(await confirm(codeAt(ana.secret, later))).toBe("OTRO_DISPOSITIVO");
+    const skewed = new Date(later.getTime() - 3 * 60_000);
+    expect(await confirm(codeAt(current.secret, skewed))).toBe("RELOJ");
+    expect(await confirm(codeAt(current.secret, later))).toEqual({
+      backupCodes: null,
+    });
+  });
+
   it("no pasa de 5 dispositivos", async () => {
     const userId = await newUser();
     for (const n of [1, 2, 3, 4, 5]) await addDevice(userId, `Teléfono ${n}`);

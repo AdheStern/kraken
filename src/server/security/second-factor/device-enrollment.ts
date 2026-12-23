@@ -10,6 +10,7 @@ import {
 } from "better-auth/crypto";
 import type { Tx } from "@/server/db";
 import { MAX_TWO_FACTOR_DEVICES } from "../two-factor-policy";
+import { type CodeDiagnosis, diagnoseRejectedCode } from "./diagnose-code";
 import { lockAccount } from "./lock-account";
 import { matchTotpStep } from "./totp";
 
@@ -46,7 +47,7 @@ export type ConfirmResult =
   | { backupCodes: string[] | null }
   | "NO_ENCONTRADO"
   | "LIMITE"
-  | "CODIGO";
+  | CodeDiagnosis;
 
 export async function confirmDeviceEnrollment(
   tx: Tx,
@@ -66,7 +67,15 @@ export async function confirmDeviceEnrollment(
   if (confirmed >= MAX_TWO_FACTOR_DEVICES) return "LIMITE";
   const secret = await symmetricDecrypt({ key, data: device.secret });
   const step = matchTotpStep(secret, code, now, null);
-  if (step === null) return "CODIGO";
+  // POR QUÉ: cada alta tiene su clave y la app conserva las entradas de altas anteriores; el mensaje dice si se
+  // usó otra entrada o si la hora del teléfono está desfasada, que son los dos casos que confunden.
+  if (step === null)
+    return diagnoseRejectedCode(tx, key, {
+      secrets: [secret],
+      code,
+      now,
+      otherDevicesOf: userId,
+    });
   await tx.twoFactorDevice.update({
     where: { id: deviceId },
     data: { confirmedAt: now, lastUsedStep: step, lastUsedAt: now },

@@ -40,6 +40,22 @@ export function matchTotpStep(
   return null;
 }
 
+// Solo para explicar un código rechazado, nunca para aceptarlo: cuántos pasos de 30 s está desfasado el reloj del
+// teléfono (fuera de la tolerancia de ±1), buscando hasta `maxSteps` hacia cada lado.
+export function findTotpDrift(
+  secret: string,
+  code: string,
+  now: Date,
+  maxSteps = 20,
+): number | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  const current = toTotpStep(now);
+  for (let offset = 2; offset <= maxSteps; offset++)
+    for (const step of [current - offset, current + offset])
+      if (totpCode(secret, step) === code) return step - current;
+  return null;
+}
+
 export function toTotpUri(
   secret: string,
   issuer: string,

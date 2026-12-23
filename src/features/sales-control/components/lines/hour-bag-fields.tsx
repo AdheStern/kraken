@@ -145,6 +145,7 @@ export function HourBagFields({
           Tope de horas (opcional)
           <Input
             inputMode="decimal"
+            autoComplete="off"
             placeholder="Sin tope"
             value={spec.capHours ?? ""}
             disabled={disabled}

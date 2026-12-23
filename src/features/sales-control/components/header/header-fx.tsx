@@ -54,6 +54,7 @@ export function HeaderFx({ form, disabled, fxLocked, ...props }: Props) {
     <Input
       id={id}
       inputMode="decimal"
+      autoComplete="off"
       className="tabular-nums"
       disabled={disabled}
       // TRAMPA: readOnly y no disabled; react-hook-form no envía los campos deshabilitados.

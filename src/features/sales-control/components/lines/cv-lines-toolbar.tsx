@@ -62,6 +62,7 @@ export function CvLinesToolbar(props: Props) {
         <Input
           name="factor"
           inputMode="decimal"
+          autoComplete="off"
           placeholder="1.35"
           aria-label="Factor"
           className="h-7 w-14 rounded-md px-1.5 text-right text-xs tabular-nums md:text-xs"

@@ -157,6 +157,7 @@ export function NewCvDialog({
             <Input
               id="new-cv-cost-fx"
               inputMode="decimal"
+              autoComplete="off"
               className="tabular-nums"
               {...withDecimalPoint(form.register("costFxRate"))}
             />
@@ -171,6 +172,7 @@ export function NewCvDialog({
             <Input
               id="new-cv-sale-fx"
               inputMode="decimal"
+              autoComplete="off"
               className="tabular-nums"
               {...withDecimalPoint(form.register("saleFxRate"))}
             />

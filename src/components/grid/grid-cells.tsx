@@ -50,6 +50,8 @@ export function TextCell({
       aria-invalid={error ? true : undefined}
       title={error}
       disabled={disabled}
+      // POR QUÉ: el autocompletado del navegador tapa la celda con valores viejos de otros formularios.
+      autoComplete="off"
       className={cn(CELL, FIT, "md:text-[13px] dark:bg-transparent", className)}
       {...props}
     />

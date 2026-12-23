@@ -77,6 +77,7 @@ export function CvGroupRow({
                 <Input
                   name="factor"
                   inputMode="decimal"
+                  autoComplete="off"
                   placeholder="Factor"
                   aria-label={`Factor para ${name}`}
                   className="h-7 w-16 rounded-md px-1.5 text-right text-xs tabular-nums md:text-xs"

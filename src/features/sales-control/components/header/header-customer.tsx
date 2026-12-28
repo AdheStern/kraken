@@ -16,9 +16,10 @@ import { PhoneField } from "@/components/forms/phone-field";
 import { ValueChoices } from "@/components/forms/value-choices";
 import { Input } from "@/components/ui/input";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
-import type { CvContactOption } from "../../types";
+import type { CvContactOption, CvNewContact } from "../../types";
 import { toContactValues } from "./contact-values";
 import { HeaderSection } from "./header-section";
+import { NewContactButton } from "./new-contact-button";
 
 export type HeaderCustomerInfo = {
   name: string;
@@ -30,11 +31,18 @@ export type HeaderCustomerInfo = {
 type Props = {
   form: UseFormReturn<CvHeaderInput>;
   contacts: CvContactOption[];
+  newContact: CvNewContact | null;
   disabled: boolean;
   customer: HeaderCustomerInfo;
 };
 
-export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
+export function HeaderCustomer({
+  form,
+  contacts,
+  newContact,
+  disabled,
+  customer,
+}: Props) {
   const { errors } = useFormState({ control: form.control });
   const { control, register, setValue } = form;
   const contactName = useWatch({ control, name: "contactName" });
@@ -45,11 +53,8 @@ export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
   // POR QUÉ: la versión guarda la copia del contacto, no su id; el elegido se reconoce por el nombre.
   const chosen = contacts.find((c) => c.name === contactName.trim()) ?? null;
 
-  function pickContact(contactId: string | null) {
-    const values = toContactValues(
-      contacts.find((c) => c.id === contactId),
-      customer.address,
-    );
+  function fill(contact: CvContactOption | undefined) {
+    const values = toContactValues(contact, customer.address);
     const dirty = { shouldDirty: true };
     setValue("contactName", values.name, dirty);
     setValue("contactEmail", values.email, dirty);
@@ -81,18 +86,27 @@ export function HeaderCustomer({ form, contacts, disabled, customer }: Props) {
         htmlFor="cv-contact"
         hint={
           contacts.length === 0
-            ? "El cliente no tiene contactos: agrégalos en Administración → Clientes o escríbelo al lado."
+            ? newContact
+              ? "El cliente no tiene contactos: créalo con «+» o escríbelo al lado."
+              : "El cliente no tiene contactos: escríbelo al lado."
             : "Elegirlo llena nombre, correo, teléfono y dirección; puedes corregirlos."
         }
       >
-        <CatalogCombobox
-          id="cv-contact"
-          options={contacts}
-          value={chosen?.id ?? null}
-          onChange={pickContact}
-          disabled={disabled || contacts.length === 0}
-          placeholder="Buscar contacto"
-        />
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <CatalogCombobox
+              id="cv-contact"
+              options={contacts}
+              value={chosen?.id ?? null}
+              onChange={(id) => fill(contacts.find((c) => c.id === id))}
+              disabled={disabled || contacts.length === 0}
+              placeholder="Buscar contacto"
+            />
+          </div>
+          {newContact && !disabled && (
+            <NewContactButton newContact={newContact} onCreated={fill} />
+          )}
+        </div>
       </FormField>
       <FormField
         label="Nombre del contacto"

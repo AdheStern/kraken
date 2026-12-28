@@ -18,13 +18,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import type { CompanyRef } from "@/domain/customers/contact-company";
-import { fromContactPointDrafts } from "../contact-point-drafts";
 import type { ContactFormOptions, CustomerContactView } from "../types";
-import { contactFormDefaults } from "./contact-form-defaults";
 import { ContactPointsField } from "./contact-points-field";
 import { DuplicateMatches } from "./duplicate-matches";
 import { LabeledInput } from "./labeled-input";
 import { SiblingPositionsField } from "./sibling-positions-field";
+import { useContactForm } from "./use-contact-form";
 import { useContactSave } from "./use-contact-save";
 
 type Props = {
@@ -33,6 +32,7 @@ type Props = {
   options: ContactFormOptions;
   canManage: boolean;
   trigger: ReactElement;
+  onSaved?: (contactId: string) => void;
 };
 
 const TEXT = [
@@ -46,27 +46,23 @@ export function ContactSheet({
   options,
   canManage,
   trigger,
+  onSaved,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const defaults = contactFormDefaults(contact);
-  const [text, setText] = useState(defaults.text);
-  const [links, setLinks] = useState(defaults.links);
-  const [emails, setEmails] = useState(defaults.emails);
-  const [phones, setPhones] = useState(defaults.phones);
+  const fields = useContactForm(contact);
+  const { text, setText, links, setLinks, form } = fields;
 
   const saving = useContactSave({
     company,
     contactId: contact?.id ?? null,
     canTransfer: canManage,
-    onDone: () => setOpen(false),
+    onDone: (contactId) => {
+      setOpen(false);
+      if (!contact) fields.reset();
+      onSaved?.(contactId);
+    },
   });
   const { isPending, error, matches, mustChoose, save } = saving;
-  const form = {
-    ...text,
-    ...links,
-    emails: fromContactPointDrafts(emails),
-    phones: fromContactPointDrafts(phones),
-  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -82,6 +78,8 @@ export function ContactSheet({
           className="grid gap-3 px-4 sm:grid-cols-2"
           onSubmit={(event) => {
             event.preventDefault();
+            // TRAMPA: el envío atraviesa el portal en React; sin esto también guardaría la cabecera del CV que lo abre.
+            event.stopPropagation();
             save(form);
           }}
         >
@@ -98,8 +96,10 @@ export function ContactSheet({
             <ContactPointsField
               key={channel}
               channel={channel}
-              rows={channel === "EMAIL" ? emails : phones}
-              onChange={channel === "EMAIL" ? setEmails : setPhones}
+              rows={channel === "EMAIL" ? fields.emails : fields.phones}
+              onChange={
+                channel === "EMAIL" ? fields.setEmails : fields.setPhones
+              }
               className="sm:col-span-2"
             />
           ))}

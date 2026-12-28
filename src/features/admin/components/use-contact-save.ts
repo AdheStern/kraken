@@ -11,6 +11,7 @@ import {
   isSameCompany,
 } from "@/domain/customers/contact-company";
 import type { ContactMatch } from "@/domain/customers/contact-matching";
+import type { ActionResult } from "@/lib/action-result";
 import { findContactDuplicates } from "../actions/find-contact-duplicates";
 import { transferCustomerContact } from "../actions/transfer-customer-contact";
 import { upsertCustomerContact } from "../actions/upsert-customer-contact";
@@ -37,7 +38,7 @@ type Options = {
   company: CompanyRef;
   contactId: string | null;
   canTransfer: boolean;
-  onDone: () => void;
+  onDone: (contactId: string) => void;
 };
 
 export function useContactSave({
@@ -51,11 +52,17 @@ export function useContactSave({
   const [matches, setMatches] = useState<ContactMatch[] | null>(null);
   const [hiddenMatch, setHiddenMatch] = useState(false);
 
-  async function finish(ok: boolean) {
-    if (!ok) return;
+  async function submit(action: () => Promise<ActionResult<{ id: string }>>) {
+    const saved: { id?: string } = {};
+    await run(async () => {
+      const result = await action();
+      if (result.ok) saved.id = result.data.id;
+      return result;
+    });
+    if (!saved.id) return;
     setMatches(null);
     setHiddenMatch(false);
-    onDone();
+    onDone(saved.id);
   }
 
   async function save(form: ContactForm) {
@@ -73,14 +80,12 @@ export function useContactSave({
         return setMatches(found.data.matches);
       }
     }
-    await finish(
-      await run(() =>
-        upsertCustomerContact({
-          id: contactId,
-          ...companyInput(company),
-          ...form,
-        }),
-      ),
+    await submit(() =>
+      upsertCustomerContact({
+        id: contactId,
+        ...companyInput(company),
+        ...form,
+      }),
     );
   }
 
@@ -94,26 +99,24 @@ export function useContactSave({
       canTransfer &&
       match.isActive &&
       !isSameCompany(match.company, company.kind, company.id);
-    await finish(
-      await run(() =>
-        moves
-          ? transferCustomerContact({
-              fromContactId: match.contactId,
-              // REGLA: si se cambia de empresa deja todas las que atendía (decisión 2026-11-16).
-              alsoCloseIds: (matches ?? [])
-                .filter((m) => m.personId === match.personId && m.isActive)
-                .map((m) => m.contactId),
-              ...companyInput(company),
-              reason: "",
-              ...form,
-            })
-          : upsertCustomerContact({
-              id: null,
-              ...companyInput(company),
-              personId: match.personId,
-              ...form,
-            }),
-      ),
+    await submit(() =>
+      moves
+        ? transferCustomerContact({
+            fromContactId: match.contactId,
+            // REGLA: si se cambia de empresa deja todas las que atendía (decisión 2026-11-16).
+            alsoCloseIds: (matches ?? [])
+              .filter((m) => m.personId === match.personId && m.isActive)
+              .map((m) => m.contactId),
+            ...companyInput(company),
+            reason: "",
+            ...form,
+          })
+        : upsertCustomerContact({
+            id: null,
+            ...companyInput(company),
+            personId: match.personId,
+            ...form,
+          }),
     );
   }
 
@@ -129,9 +132,9 @@ export function useContactSave({
     createAnyway: (form: ContactForm) => {
       setMatches([]);
       setHiddenMatch(false);
-      return run(() =>
+      return submit(() =>
         upsertCustomerContact({ id: null, ...companyInput(company), ...form }),
-      ).then(finish);
+      );
     },
   };
 }

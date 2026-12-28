@@ -15,12 +15,14 @@ import { PhoneField } from "@/components/forms/phone-field";
 import { ValueChoices } from "@/components/forms/value-choices";
 import { Input } from "@/components/ui/input";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
-import type { CvContactOption } from "../../types";
+import type { CvContactOption, CvNewContact } from "../../types";
 import { toContactValues } from "./contact-values";
+import { NewContactButton } from "./new-contact-button";
 
 type Props = {
   form: UseFormReturn<CvHeaderInput>;
   contacts: CvContactOption[];
+  newContact: CvNewContact | null;
   isLoading: boolean;
   disabled: boolean;
 };
@@ -28,6 +30,7 @@ type Props = {
 export function EndContactFields({
   form,
   contacts,
+  newContact,
   isLoading,
   disabled,
 }: Props) {
@@ -42,12 +45,9 @@ export function EndContactFields({
   // POR QUÉ: la versión guarda la copia del contacto, no su id; el elegido se reconoce por el nombre.
   const chosen = contacts.find((c) => c.name === name.trim()) ?? null;
 
-  function pick(contactId: string | null) {
+  function fill(contact: CvContactOption | undefined) {
     // POR QUÉ: sin dirección de sucursal queda vacía y el servidor pone la general del cliente final.
-    const values = toContactValues(
-      contacts.find((c) => c.id === contactId),
-      "",
-    );
+    const values = toContactValues(contact, "");
     const dirty = { shouldDirty: true };
     setValue("endContactName", values.name, dirty);
     setValue("endContactEmail", values.email, dirty);
@@ -79,18 +79,27 @@ export function EndContactFields({
           isLoading
             ? "Cargando los contactos del cliente final…"
             : contacts.length === 0
-              ? "Sin contactos en el catálogo: escríbelo al lado."
+              ? newContact
+                ? "Sin contactos en el catálogo: créalo con «+» o escríbelo al lado."
+                : "Sin contactos en el catálogo: escríbelo al lado."
               : "Elegirlo llena nombre, correo, teléfono y dirección."
         }
       >
-        <CatalogCombobox
-          id="cv-end-contact"
-          options={contacts}
-          value={chosen?.id ?? null}
-          onChange={pick}
-          disabled={disabled || isLoading || contacts.length === 0}
-          placeholder="Buscar contacto"
-        />
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <CatalogCombobox
+              id="cv-end-contact"
+              options={contacts}
+              value={chosen?.id ?? null}
+              onChange={(id) => fill(contacts.find((c) => c.id === id))}
+              disabled={disabled || isLoading || contacts.length === 0}
+              placeholder="Buscar contacto"
+            />
+          </div>
+          {newContact && !disabled && (
+            <NewContactButton newContact={newContact} onCreated={fill} />
+          )}
+        </div>
       </FormField>
       {text("endContactName", "Nombre del contacto")}
       <FormField

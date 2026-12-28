@@ -36,6 +36,7 @@ import {
   type CvLinesDraft,
   getCvLines,
 } from "@/features/sales-control/queries/get-cv-lines";
+import { getCvNewContact } from "@/features/sales-control/queries/get-cv-new-contact";
 import { getCvStockCosts } from "@/features/sales-control/queries/get-cv-stock-costs";
 import type { CvEditorData } from "@/features/sales-control/types";
 import { canCreateCv } from "@/server/authz/cv-permissions";
@@ -99,6 +100,7 @@ async function CvEditor({
   const [
     options,
     contacts,
+    newContact,
     gridOptions,
     lines,
     leasing,
@@ -111,6 +113,9 @@ async function CvEditor({
   ] = await Promise.all([
     getCvFormOptions(),
     editor.canEditHeader ? getCvContactOptions(header.customerId) : [],
+    editor.canEditHeader
+      ? getCvNewContact(user, header.versionId, header.customerId)
+      : null,
     getCvGridOptions(header.customerId),
     getCvLines(header.versionId, editor.canSeeCosts),
     getCvLeasing(header.versionId, editor.canSeeCosts),
@@ -170,6 +175,7 @@ async function CvEditor({
         header={header}
         options={options}
         contacts={contacts}
+        newContact={newContact}
         canEdit={editor.canEditHeader}
         fxLocked={editor.fxLocked}
         maxFxDeviationPct={maxFxDeviationPct}

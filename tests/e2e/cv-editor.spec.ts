@@ -18,6 +18,44 @@ async function pick(page: Page, id: string, text: string) {
     .click();
 }
 
+test("un contacto nuevo se crea desde la cabecera y queda elegido", async ({
+  page,
+}) => {
+  await page.goto("/cv");
+  await page.getByRole("button", { name: "Nuevo CV" }).click();
+  await pick(page, "new-cv-city", "La Paz");
+  await pick(page, "new-cv-customer", "Banco Andino");
+  const title = `CV contacto nuevo E2E ${STAMP}`;
+  await page.locator("#new-cv-title").fill(title);
+  await page.getByRole("button", { name: "Crear CV" }).click();
+  await expect(page).toHaveURL(/\/cv\/[0-9a-f-]{36}$/);
+
+  const name = `Contacto Nuevo ${STAMP}`;
+  const email = `nuevo.${STAMP}@bancoandino.demo`;
+  await page
+    .getByRole("button", { name: "Crear un contacto del cliente" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Nuevo contacto" });
+  await dialog.getByRole("textbox", { name: "Nombre" }).fill(name);
+  await dialog.getByRole("textbox", { name: "Correo 1" }).fill(email);
+  await dialog.getByRole("button", { name: "Agregar contacto" }).click();
+  // Los contactos de corridas anteriores se llaman parecido: el aviso de duplicados puede salir.
+  const createAnyway = dialog.getByRole("button", { name: /^Es otra persona/ });
+  await expect(
+    createAnyway.or(page.getByText("Hay cambios sin guardar.")),
+  ).toBeVisible();
+  if (await createAnyway.isVisible()) await createAnyway.click();
+  await expect(dialog).toHaveCount(0);
+
+  await expect(page.locator("#cv-contact-name")).toHaveValue(name);
+  await expect(page.locator("#cv-contact-email")).toHaveValue(email);
+  await expect(page.locator("#cv-contact")).toHaveValue(new RegExp(name));
+  // Crear el contacto no guarda la cabecera: queda pendiente de guardar.
+  await expect(page.getByText("Hay cambios sin guardar.")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar cabecera" }).click();
+  await expect(page.getByText("Cabecera guardada.")).toBeVisible();
+});
+
 test("el contacto se elige del cliente y las observaciones son texto largo", async ({
   page,
 }) => {

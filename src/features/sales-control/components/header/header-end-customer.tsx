@@ -7,7 +7,7 @@ import { Link2, Unlink2 } from "lucide-react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import type { CvHeaderInput } from "../../schemas/cv-header-schema";
-import type { CvContactOption } from "../../types";
+import type { CvContactOption, CvNewContact } from "../../types";
 import { EndContactFields } from "./end-contact-fields";
 import { HeaderSection } from "./header-section";
 import { useEndCustomerContacts } from "./use-end-customer-contacts";
@@ -15,6 +15,7 @@ import { useEndCustomerContacts } from "./use-end-customer-contacts";
 type Props = {
   form: UseFormReturn<CvHeaderInput>;
   contacts: CvContactOption[];
+  newContact: CvNewContact | null;
   disabled: boolean;
   customerId: string;
 };
@@ -22,6 +23,7 @@ type Props = {
 export function HeaderEndCustomer({
   form,
   contacts,
+  newContact,
   disabled,
   customerId,
 }: Props) {
@@ -92,6 +94,8 @@ export function HeaderEndCustomer({
         <EndContactFields
           form={form}
           contacts={endContacts.contacts}
+          // POR QUÉ: el alta es del cliente del CV; con otro cliente final (CV antiguos) no se ofrece.
+          newContact={otherCustomerId ? null : newContact}
           isLoading={endContacts.isLoading}
           disabled={disabled}
         />

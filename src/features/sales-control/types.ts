@@ -2,6 +2,7 @@
 // Tipos de presentación del Control de Venta (nunca entidades Prisma completas; montos como texto).
 
 import type { LineComparison } from "@/domain/sales-control/compare-versions";
+import type { ContactFormOptions } from "@/features/admin/types";
 import type { ApprovalStatus, CvVersionStatus } from "@/generated/prisma/enums";
 import type { CustomerSnapshot } from "./customer-snapshot";
 
@@ -17,6 +18,14 @@ export type CvContactOption = Option & {
   phones: string[];
   // Dirección de su sucursal; vacía si no tiene (el CV usa entonces la dirección general del cliente).
   address: string;
+};
+
+// Alta de un contacto del cliente desde la cabecera (decisión 2026-12-28); null si quien edita no crea contactos.
+export type CvNewContact = {
+  versionId: string;
+  customerId: string;
+  options: ContactFormOptions;
+  canManage: boolean;
 };
 
 /** TC que propone el alta de un CV; `effectiveOn` (aaaa-mm-dd) es null si no hay TC oficial cargado. */

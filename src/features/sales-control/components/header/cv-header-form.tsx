@@ -24,6 +24,7 @@ import type {
   CvContactOption,
   CvEditorHeader,
   CvFormOptions,
+  CvNewContact,
 } from "../../types";
 import { HeaderCommercial } from "./header-commercial";
 import { HeaderCustomer } from "./header-customer";
@@ -34,6 +35,7 @@ type Props = {
   header: CvEditorHeader;
   options: CvFormOptions;
   contacts: CvContactOption[];
+  newContact: CvNewContact | null;
   canEdit: boolean;
   fxLocked: boolean;
   maxFxDeviationPct: string;
@@ -49,6 +51,7 @@ export function CvHeaderForm({
   header,
   options,
   contacts,
+  newContact,
   canEdit,
   fxLocked,
   maxFxDeviationPct,
@@ -102,6 +105,7 @@ export function CvHeaderForm({
           <HeaderCustomer
             form={form}
             contacts={contacts}
+            newContact={newContact}
             disabled={!canEdit}
             customer={{
               name: header.customerName,
@@ -112,6 +116,7 @@ export function CvHeaderForm({
           <HeaderEndCustomer
             form={form}
             contacts={contacts}
+            newContact={newContact}
             disabled={!canEdit}
             customerId={header.customerId}
           />

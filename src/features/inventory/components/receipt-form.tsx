@@ -113,74 +113,68 @@ export function ReceiptForm({
     return <ReceiptDone {...done} warehouse={warehouse} onRestart={restart} />;
   const totals = `${lines.length} ${lines.length === 1 ? "línea" : "líneas"} · ${formatQuantity(units.toFixed(2))} unidades · USD ${formatAmount(total.toFixed(2))}`;
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-    >
-      <PosWorkspace
-        title="Ingreso"
-        summary={lines.length === 1 ? "1 línea" : `${lines.length} líneas`}
-        products={
-          <>
-            <ReceiptHeaderFields
-              warehouses={warehouses}
-              value={header}
-              onChange={(patch) => setHeader((h) => ({ ...h, ...patch }))}
-            />
-            <Tabs defaultValue="productos" className="gap-4">
-              <TabsList className="h-12!">
-                <TabsTrigger value="productos" className="px-4">
-                  Productos
-                </TabsTrigger>
-                <TabsTrigger value="excel" className="px-4">
-                  Pegar desde Excel
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="productos">
-                <ReceiptProducts
-                  products={products}
-                  rows={rows}
-                  onOpen={(draft) =>
-                    setEditing({ draft, code: draft.row.code })
-                  }
-                />
-              </TabsContent>
-              <TabsContent value="excel">
-                <ReceiptRowsEditor
-                  rows={rows}
-                  issueRows={new Set(issues.map((i) => i.row))}
-                  onChange={setRows}
-                />
-              </TabsContent>
-            </Tabs>
-            <ReceiptItemDialog
-              draft={editing?.draft ?? null}
-              onClose={() => setEditing(null)}
-              onSave={(row) => {
-                // POR QUÉ: en un producto nuevo el código se puede corregir; la fila vieja no debe quedar.
-                const base = editing?.code
-                  ? removeReceiptRow(rows, editing.code)
-                  : rows;
-                setRows(upsertReceiptRow(base, row));
-                setEditing(null);
-              }}
-            />
-          </>
-        }
-        panel={
-          <ReceiptLinesPanel
-            rows={rows}
-            issues={issues}
-            totals={totals}
-            isPending={isPending}
-            error={error}
-            onEdit={edit}
-            onRemove={(code) => setRows(removeReceiptRow(rows, code))}
+    // TRAMPA: sin <form>: el submit de React atraviesa los portales y guardar una línea en su diálogo registraba
+    // el ingreso; además, el lector termina cada lectura con Enter.
+    <PosWorkspace
+      title="Ingreso"
+      summary={lines.length === 1 ? "1 línea" : `${lines.length} líneas`}
+      products={
+        <>
+          <ReceiptHeaderFields
+            warehouses={warehouses}
+            value={header}
+            onChange={(patch) => setHeader((h) => ({ ...h, ...patch }))}
           />
-        }
-      />
-    </form>
+          <Tabs defaultValue="productos" className="gap-4">
+            <TabsList className="h-12!">
+              <TabsTrigger value="productos" className="px-4">
+                Productos
+              </TabsTrigger>
+              <TabsTrigger value="excel" className="px-4">
+                Pegar desde Excel
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="productos">
+              <ReceiptProducts
+                products={products}
+                rows={rows}
+                onOpen={(draft) => setEditing({ draft, code: draft.row.code })}
+              />
+            </TabsContent>
+            <TabsContent value="excel">
+              <ReceiptRowsEditor
+                rows={rows}
+                issueRows={new Set(issues.map((i) => i.row))}
+                onChange={setRows}
+              />
+            </TabsContent>
+          </Tabs>
+          <ReceiptItemDialog
+            draft={editing?.draft ?? null}
+            onClose={() => setEditing(null)}
+            onSave={(row) => {
+              // POR QUÉ: en un producto nuevo el código se puede corregir; la fila vieja no debe quedar.
+              const base = editing?.code
+                ? removeReceiptRow(rows, editing.code)
+                : rows;
+              setRows(upsertReceiptRow(base, row));
+              setEditing(null);
+            }}
+          />
+        </>
+      }
+      panel={
+        <ReceiptLinesPanel
+          rows={rows}
+          issues={issues}
+          totals={totals}
+          isPending={isPending}
+          error={error}
+          onEdit={edit}
+          onSubmit={submit}
+          onRemove={(code) => setRows(removeReceiptRow(rows, code))}
+        />
+      }
+    />
   );
 }

@@ -19,6 +19,7 @@ type Props = {
   error: string | null;
   onEdit: (row: ReceiptDraftRow) => void;
   onRemove: (code: string) => void;
+  onSubmit: () => void;
 };
 
 export function ReceiptLinesPanel({
@@ -29,6 +30,7 @@ export function ReceiptLinesPanel({
   error,
   onEdit,
   onRemove,
+  onSubmit,
 }: Props) {
   const filled = rows.filter((r) => !isEmptyRow(r));
   return (
@@ -88,7 +90,8 @@ export function ReceiptLinesPanel({
         </p>
       )}
       <Button
-        type="submit"
+        type="button"
+        onClick={onSubmit}
         className="h-14 text-base"
         disabled={isPending || issues.length > 0}
       >

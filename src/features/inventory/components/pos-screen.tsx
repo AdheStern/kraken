@@ -7,6 +7,7 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
+import { PosWorkspace } from "@/components/scan/pos-workspace";
 import { useShortcuts } from "@/components/shortcuts/use-shortcuts";
 import { Button } from "@/components/ui/button";
 import { OptionSelect } from "@/components/ui/option-select";
@@ -21,7 +22,6 @@ import { type CartLine, lineQuantity } from "./pos-cart";
 import { type PosDestination, PosDestinationPicker } from "./pos-destination";
 import { PosDone } from "./pos-done";
 import { PosProductPicker } from "./pos-product-picker";
-import { PosWorkspace } from "./pos-workspace";
 
 const STORED_WAREHOUSE = "kraken.pos.almacen";
 

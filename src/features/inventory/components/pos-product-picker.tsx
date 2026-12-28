@@ -4,6 +4,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PosScanner } from "@/components/scan/pos-scanner";
 import type { PosCatalogItem } from "../types";
 import { formatQuantity } from "./inventory-labels";
 import {
@@ -13,7 +14,6 @@ import {
   lineQuantity,
   setSerials,
 } from "./pos-cart";
-import { PosScanner } from "./pos-scanner";
 import type { TileItem } from "./product-tile";
 import { ProductTileGrid } from "./product-tile-grid";
 import { type SerialPick, SerialPickerDialog } from "./serial-picker-dialog";

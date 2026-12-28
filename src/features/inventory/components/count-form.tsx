@@ -6,14 +6,14 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";
+import { PosScanner } from "@/components/scan/pos-scanner";
+import { PosWorkspace } from "@/components/scan/pos-workspace";
 import { Button } from "@/components/ui/button";
 import { submitInventoryCount } from "../actions/submit-inventory-count";
 import type { PosCatalogItem } from "../types";
 import { addCounted, countedOf, setCountedSerials } from "./count-cart";
 import { CountDone } from "./count-done";
 import { type CountLine, CountLines } from "./count-lines";
-import { PosScanner } from "./pos-scanner";
-import { PosWorkspace } from "./pos-workspace";
 import type { TileItem } from "./product-tile";
 import { ProductTileGrid } from "./product-tile-grid";
 import { SerialPickerDialog } from "./serial-picker-dialog";

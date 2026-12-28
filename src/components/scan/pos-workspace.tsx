@@ -1,4 +1,4 @@
-// src/features/inventory/components/pos-workspace.tsx
+// src/components/scan/pos-workspace.tsx
 // Marco de POS de supermercado para tablet: los productos a la izquierda y la operación en un panel fijo a la
 // derecha. En vertical el panel se pega abajo como una barra «N artículos · Ver» que se despliega.
 "use client";

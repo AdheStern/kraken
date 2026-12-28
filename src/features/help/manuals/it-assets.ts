@@ -28,6 +28,15 @@ export const IT_ASSETS_MANUAL: Manual = {
       link: { href: "/activos/nuevo", label: "Registrar un activo" },
     },
     {
+      heading: "Ingresar varios equipos con el escáner",
+      steps: [
+        "Activos → Ingreso con escáner, para monitores, audífonos, celulares y otros equipos sin piezas: elige la ciudad y llena una sola vez la categoría, la marca, el modelo, la compra y la garantía.",
+        "Escanea el serial de cada equipo con el lector o con «Cámara», uno tras otro. Si uno se repite o ya tiene etiqueta, te lo dice al momento.",
+        "«Otro modelo» suma equipos distintos al mismo ingreso. Al registrar entran todos, hasta 50, o ninguno, y ves la etiqueta que le toca a cada serial.",
+      ],
+      link: { href: "/activos/ingreso", label: "Ingreso con escáner" },
+    },
+    {
       heading: "Registrar una laptop o desktop con el script",
       steps: [
         "En el equipo, abre en el navegador la dirección de Kraken seguida de /scripts/registrar-equipo.cmd (kraken.dima.com.bo/scripts/registrar-equipo.cmd): se descarga sin iniciar sesión. También está en Nuevo activo → «Descargar script», para llevarlo en una memoria USB. Ábrelo con doble clic; si Windows muestra «Windows protegió su PC», elige «Más información» → «Ejecutar de todas formas»",

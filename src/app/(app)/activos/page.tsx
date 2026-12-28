@@ -1,7 +1,7 @@
 // src/app/(app)/activos/page.tsx
 // Activos con búsqueda por etiqueta, serial, equipo o persona (AGENTS.md §2.12). Cada quien ve los suyos; el
 // gerente de área, también los de su gente; TI, Administración y gerencia, todos.
-import { FileSpreadsheet, Plus, Search } from "lucide-react";
+import { FileSpreadsheet, Plus, ScanLine, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -56,6 +56,13 @@ async function Assets({
               >
                 <FileSpreadsheet aria-hidden="true" />
                 Cargar desde Excel
+              </Link>
+              <Link
+                href="/activos/ingreso"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <ScanLine aria-hidden="true" />
+                Ingreso con escáner
               </Link>
               <Link href="/activos/nuevo" className={buttonVariants()}>
                 <Plus aria-hidden="true" />

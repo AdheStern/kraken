@@ -1,12 +1,12 @@
 // src/features/inventory/components/receipt-form.tsx
-// Ingreso a un almacén: almacén, origen, PO# y notas; las líneas se escanean, se tocan en el catálogo o se
-// pegan desde Excel, y el panel muestra las tarjetas, los errores en vivo y el total (AGENTS.md §2.8). La
-// validación es la misma del servidor (parseReceiptRows).
+// Ingreso a un almacén: las líneas se escanean, se tocan en el catálogo o se pegan desde Excel; el panel muestra
+// las tarjetas, los errores en vivo y el total (AGENTS.md §2.8). Valida igual que el servidor (parseReceiptRows).
 "use client";
 
 import Decimal from "decimal.js";
 import { useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
+import { PosWorkspace } from "@/components/scan/pos-workspace";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   parseReceiptRows,
@@ -17,10 +17,10 @@ import { formatAmount } from "@/lib/format-amount";
 import { registerReceipt } from "../actions/register-receipt";
 import type { ReceiptProduct } from "../types";
 import { formatQuantity } from "./inventory-labels";
-import { PosWorkspace } from "./pos-workspace";
 import { ReceiptDone } from "./receipt-done";
 import {
   EMPTY_ROW,
+  isEmptyRow,
   removeReceiptRow,
   sameCode,
   upsertReceiptRow,
@@ -74,6 +74,7 @@ export function ReceiptForm({
     code: string;
   } | null>(null);
   const { lines, issues } = parseReceiptRows(rows);
+  const loaded = rows.filter((r) => !isEmptyRow(r)).length;
   const units = lines.reduce((sum, l) => sum.plus(l.quantity), new Decimal(0));
   const total = lines.reduce(
     (sum, l) => sum.plus(roundHalfUp2(l.unitCostUsd.mul(l.quantity))),
@@ -118,7 +119,7 @@ export function ReceiptForm({
     // el ingreso; además, el lector termina cada lectura con Enter.
     <PosWorkspace
       title="Ingreso"
-      summary={lines.length === 1 ? "1 línea" : `${lines.length} líneas`}
+      summary={loaded === 1 ? "1 línea" : `${loaded} líneas`}
       products={
         <>
           <ReceiptHeaderFields

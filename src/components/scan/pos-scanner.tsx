@@ -1,22 +1,29 @@
-// src/features/inventory/components/pos-scanner.tsx
-// Campo de escaneo del POS: el lector actúa como teclado y termina con Enter, o se lee con la cámara; tras cada
+// src/components/scan/pos-scanner.tsx
+// Campo de escaneo del POS, los ingresos y los activos: el lector actúa como teclado y termina con Enter, o se lee con la cámara; tras cada
 // lectura dice qué entró o por qué no, y el foco vuelve al campo.
 "use client";
 
 import { ScanLine } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
-import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
 import { useShortcuts } from "@/components/shortcuts/use-shortcuts";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { CameraScanDialog } from "./camera-scan-dialog";
 
 type Props = {
   onScan: (text: string) => { ok: boolean; message: string; close?: boolean };
   // Para que la pantalla devuelva el foco al campo tras tocar un mosaico.
   inputRef?: RefObject<HTMLInputElement | null>;
+  label?: string;
+  placeholder?: string;
 };
 
-export function PosScanner({ onScan, inputRef }: Props) {
+export function PosScanner({
+  onScan,
+  inputRef,
+  label = "Escanear serial o código",
+  placeholder = "Escanea el serial o el código",
+}: Props) {
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;
   useShortcuts({ "inv.scan": () => ref.current?.focus() });
@@ -46,8 +53,8 @@ export function PosScanner({ onScan, inputRef }: Props) {
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Escanea el serial o el código"
-            aria-label="Escanear serial o código"
+            placeholder={placeholder}
+            aria-label={label}
             className="h-14 pl-12 font-mono text-lg"
           />
         </div>

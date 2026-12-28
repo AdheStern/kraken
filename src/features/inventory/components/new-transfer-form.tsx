@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMarkCreated } from "@/components/forms/fresh-after-create";
 import { RequiredMark } from "@/components/forms/required-mark";
+import { PosWorkspace } from "@/components/scan/pos-workspace";
 import { useShortcuts } from "@/components/shortcuts/use-shortcuts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,6 @@ import type { PosCatalogItem, WarehouseTab } from "../types";
 import { CartTiles } from "./cart-tiles";
 import { type CartLine, lineQuantity } from "./pos-cart";
 import { PosProductPicker } from "./pos-product-picker";
-import { PosWorkspace } from "./pos-workspace";
 
 type Props = {
   warehouses: WarehouseTab[];

@@ -4,10 +4,10 @@
 "use client";
 
 import { useState } from "react";
+import { PosScanner } from "@/components/scan/pos-scanner";
 import { Button } from "@/components/ui/button";
 import type { ReceiptDraftRow } from "@/domain/inventory/parse-receipt-rows";
 import type { ReceiptProduct } from "../types";
-import { PosScanner } from "./pos-scanner";
 import { applyReceiptScan, findReceiptItem } from "./receipt-scan";
 
 type Props = {

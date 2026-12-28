@@ -19,9 +19,11 @@ import { cn } from "@/lib/utils";
 import { cameraErrorMessage, startCamera } from "./camera-scanner";
 
 // POR QUÉ: la cámara ve el mismo código en muchos cuadros seguidos; sin esta pausa un serial entraría varias veces.
-const REPEAT_PAUSE_MS = 2000;
+// Cuenta desde que dejó de verse: mantener la cámara sobre un código no lo suma de nuevo.
+const REPEAT_PAUSE_MS = 1500;
 
-type Feedback = { ok: boolean; message: string };
+// `close`: la lectura abre otra ventana (un producto nuevo) y la de la cámara se cierra.
+type Feedback = { ok: boolean; message: string; close?: boolean };
 type Props = {
   onScan: (text: string) => Feedback;
   // Cierra tras la primera lectura aceptada: para llenar un campo con un solo código.
@@ -67,7 +69,7 @@ export function CameraScanDialog({
         <CameraView
           onScan={(text) => {
             const result = onScan(text);
-            if (once && result.ok) setOpen(false);
+            if ((once && result.ok) || result.close) setOpen(false);
             return result;
           }}
         />
@@ -85,8 +87,8 @@ function CameraView({ onScan }: Pick<Props, "onScan">) {
   const onDecoded = useEffectEvent((text: string) => {
     const now = Date.now();
     const last = lastRef.current;
-    if (text === last.text && now - last.at < REPEAT_PAUSE_MS) return;
     lastRef.current = { text, at: now };
+    if (text === last.text && now - last.at < REPEAT_PAUSE_MS) return;
     const result = onScan(text);
     setFeedback(result);
     if (result.ok) navigator.vibrate?.(60);

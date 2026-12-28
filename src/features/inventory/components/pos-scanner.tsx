@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  onScan: (text: string) => { ok: boolean; message: string };
+  onScan: (text: string) => { ok: boolean; message: string; close?: boolean };
   // Para que la pantalla devuelva el foco al campo tras tocar un mosaico.
   inputRef?: RefObject<HTMLInputElement | null>;
 };

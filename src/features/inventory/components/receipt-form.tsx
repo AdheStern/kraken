@@ -1,5 +1,5 @@
 // src/features/inventory/components/receipt-form.tsx
-// Ingreso a un almacén: almacén, origen, PO# y notas; las líneas se cargan tocando mosaicos del catálogo o se
+// Ingreso a un almacén: almacén, origen, PO# y notas; las líneas se escanean, se tocan en el catálogo o se
 // pegan desde Excel, y el panel muestra las tarjetas, los errores en vivo y el total (AGENTS.md §2.8). La
 // validación es la misma del servidor (parseReceiptRows).
 "use client";
@@ -36,6 +36,7 @@ import {
 import { ReceiptLinesPanel } from "./receipt-lines-panel";
 import { ReceiptProducts } from "./receipt-products";
 import { ReceiptRowsEditor } from "./receipt-rows-editor";
+import { ReceiptScanner } from "./receipt-scanner";
 
 type Warehouse = { id: string; code: string; name: string };
 type Props = {
@@ -125,6 +126,21 @@ export function ReceiptForm({
             value={header}
             onChange={(patch) => setHeader((h) => ({ ...h, ...patch }))}
           />
+          <ReceiptScanner
+            rows={rows}
+            products={products}
+            onRows={setRows}
+            onNew={(code) =>
+              setEditing({
+                draft: {
+                  row: { ...EMPTY_ROW, code, quantity: "1" },
+                  isNew: true,
+                  isSerialized: false,
+                },
+                code: "",
+              })
+            }
+          />
           <Tabs defaultValue="productos" className="gap-4">
             <TabsList className="h-12!">
               <TabsTrigger value="productos" className="px-4">
@@ -172,6 +188,9 @@ export function ReceiptForm({
           error={error}
           onEdit={edit}
           onSubmit={submit}
+          onCost={(row, unitCostUsd) =>
+            setRows(rows.map((r) => (r === row ? { ...r, unitCostUsd } : r)))
+          }
           onRemove={(code) => setRows(removeReceiptRow(rows, code))}
         />
       }

@@ -1,9 +1,10 @@
 // src/features/inventory/components/receipt-lines-panel.tsx
-// Panel del ingreso: cada línea como tarjeta (tocar la edita, × la quita), los errores de validación, el total y
+// Panel del ingreso: cada línea como tarjeta (tocar la edita, el costo se escribe ahí mismo, × la quita), los errores de validación, el total y
 // «Registrar ingreso». Los montos son los del operador de inventario, nunca llegan a un ingeniero (regla 12).
 "use client";
 
 import { LoaderCircle, X } from "lucide-react";
+import { MoneyInput } from "@/components/forms/money-input";
 import { Button } from "@/components/ui/button";
 import type {
   ReceiptDraftRow,
@@ -20,6 +21,7 @@ type Props = {
   onEdit: (row: ReceiptDraftRow) => void;
   onRemove: (code: string) => void;
   onSubmit: () => void;
+  onCost: (row: ReceiptDraftRow, unitCostUsd: string) => void;
 };
 
 export function ReceiptLinesPanel({
@@ -31,14 +33,15 @@ export function ReceiptLinesPanel({
   onEdit,
   onRemove,
   onSubmit,
+  onCost,
 }: Props) {
   const filled = rows.filter((r) => !isEmptyRow(r));
   return (
     <>
       {filled.length === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          Toca un producto para cargar su cantidad y su costo, o pega las filas
-          en «Pegar desde Excel».
+          Escanea o toca un producto para sumarlo, o pega las filas en «Pegar
+          desde Excel».
         </p>
       ) : (
         <ul className="grid gap-2">
@@ -51,15 +54,22 @@ export function ReceiptLinesPanel({
               <button
                 type="button"
                 onClick={() => onEdit(row)}
-                className="grid min-h-14 flex-1 gap-0.5 rounded-xl px-3 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="grid min-h-14 min-w-0 flex-1 gap-0.5 rounded-xl px-3 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <span className="font-mono text-sm font-medium">
+                <span className="truncate font-mono text-sm font-medium">
                   {row.code.trim().toUpperCase() || "Sin código"}
                 </span>
                 <span className="text-sm text-muted-foreground tabular-nums">
-                  {row.quantity || "?"} × USD {row.unitCostUsd || "?"}
+                  {row.quantity || "?"} × USD
                 </span>
               </button>
+              <MoneyInput
+                value={row.unitCostUsd}
+                onValueChange={(value) => onCost(row, value)}
+                placeholder="Costo"
+                aria-label={`Costo unitario USD de ${row.code}`}
+                className="h-11 w-24 self-center text-right tabular-nums"
+              />
               <Button
                 type="button"
                 variant="ghost"

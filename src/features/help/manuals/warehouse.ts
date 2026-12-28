@@ -21,7 +21,9 @@ export const WAREHOUSE_MANUAL: Manual = {
       heading: "Ingresos",
       steps: [
         "Inventario → Registrar ingreso: origen (compra local, importación o inventario inicial), PO y el costo de cada línea (puede ser 0).",
-        "Toca cada producto del catálogo y escribe cantidad, costo y seriales; «Producto nuevo» crea uno «por revisar» para Administración. El código y los seriales se pueden leer con la cámara.",
+        "Escanea como en la caja, con el lector o con «Cámara»: cada lectura del código suma una unidad. Si el producto lleva serial, escanea su código una vez y después el serial de cada unidad; para cambiar de producto, escanea el siguiente código.",
+        "Un código que no existe abre «Producto nuevo»: complétalo una vez y las lecturas siguientes ya suman. El costo se escribe en la tarjeta de cada línea.",
+        "También puedes tocar cada producto del catálogo y escribir cantidad, costo y seriales; «Producto nuevo» crea uno «por revisar» para Administración. El código y los seriales se pueden leer con la cámara.",
         "Para cargas grandes, usa la pestaña «Pegar desde Excel».",
         "Los productos serializados entran con un serial por unidad.",
       ],

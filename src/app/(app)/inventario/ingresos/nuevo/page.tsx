@@ -1,5 +1,5 @@
 // src/app/(app)/inventario/ingresos/nuevo/page.tsx
-// Registrar un ingreso: compra local, importación o la carga del inventario inicial, tocando los mosaicos del
+// Registrar un ingreso: compra local, importación o la carga del inventario inicial, escaneando, tocando los mosaicos del
 // catálogo o pegando desde Excel (AGENTS.md §2.8). Solo para quien opera inventario (§2.9).
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -33,7 +33,7 @@ export default function NewReceiptPage({
       <ModuleHeading
         title="Registrar ingreso"
         tour="ingreso"
-        description="Toca cada producto para cargar su cantidad, costo y seriales, o pega las filas desde Excel (código, descripción, cantidad, costo unitario USD y seriales separados por coma). Un código que no existe crea el producto para que Administración lo revise."
+        description="Escanea como en la caja: cada lectura suma una unidad y, si el producto lleva serial, después de su código escanea el de cada unidad. También puedes tocar los productos o pegar las filas desde Excel (código, descripción, cantidad, costo unitario USD y seriales separados por coma). Un código que no existe crea el producto para que Administración lo revise."
       />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <NewReceipt searchParams={searchParams} />

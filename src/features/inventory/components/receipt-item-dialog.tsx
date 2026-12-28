@@ -5,7 +5,6 @@
 
 import { useState } from "react";
 import { MoneyInput } from "@/components/forms/money-input";
-import { RequiredMark } from "@/components/forms/required-mark";
 import { CameraScanDialog } from "@/components/scan/camera-scan-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,13 +16,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   parseReceiptRows,
   type ReceiptDraftRow,
 } from "@/domain/inventory/parse-receipt-rows";
 import { appendSerial } from "./receipt-draft";
+import { ReceiptField as Field } from "./receipt-field";
 
 // `isNew`: el código no está en el catálogo; se crea «por revisar» para Administración.
 export type ReceiptItemDraft = {
@@ -60,7 +59,9 @@ function ItemFields({
     setRow((r) => ({ ...r, ...patch }));
   const serialCount = row.serials.split(/[\s,;]+/).filter(Boolean).length;
   // POR QUÉ: en un serializado la cantidad es la de sus seriales; así no se descuadran (§2.8).
-  const effective = draft.isSerialized
+  // Un producto nuevo es serializado si trae seriales.
+  const bySerial = draft.isSerialized || serialCount > 0;
+  const effective = bySerial
     ? { ...row, quantity: serialCount > 0 ? String(serialCount) : "" }
     : row;
   const [issue] = parseReceiptRows([effective]).issues;
@@ -94,7 +95,7 @@ function ItemFields({
             <div className="flex-1">
               <Field label="Código" required>
                 <Input
-                  autoFocus
+                  autoFocus={!draft.row.code}
                   value={row.code}
                   onChange={(e) => set({ code: e.target.value })}
                   className="h-12 font-mono"
@@ -113,6 +114,7 @@ function ItemFields({
           </div>
           <Field label="Descripción">
             <Input
+              autoFocus={draft.row.code !== ""}
               value={row.description}
               onChange={(e) => set({ description: e.target.value })}
               className="h-12"
@@ -126,7 +128,7 @@ function ItemFields({
             autoFocus={!draft.isNew && !draft.isSerialized}
             inputMode="decimal"
             value={effective.quantity}
-            readOnly={draft.isSerialized}
+            readOnly={bySerial}
             placeholder={draft.isSerialized ? "según seriales" : ""}
             onChange={(e) => set({ quantity: e.target.value })}
             className="h-12 text-right text-lg tabular-nums"
@@ -180,25 +182,5 @@ function ItemFields({
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Label className="grid gap-1.5 text-[13px] font-normal text-muted-foreground">
-      <span>
-        {label}
-        {required && <RequiredMark />}
-      </span>
-      {children}
-    </Label>
   );
 }

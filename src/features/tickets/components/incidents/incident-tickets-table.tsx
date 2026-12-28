@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import type { MajorIncidentDetail } from "../../incident-types";
 import { STATUS_LABELS } from "../../ticket-labels";
+import { toTicketHref } from "../../ticket-origin";
 import { UnlinkTicketButton } from "./unlink-ticket-button";
 
 type Props = { incident: MajorIncidentDetail; actions?: ReactNode };
@@ -51,7 +52,10 @@ export function IncidentTicketsTable({ incident, actions }: Props) {
                 <TableRow key={t.id}>
                   <TableCell className="tabular-nums">
                     <Link
-                      href={`/tickets/${t.id}`}
+                      href={toTicketHref(
+                        t.id,
+                        `/tickets/incidentes/${incident.id}`,
+                      )}
                       className="font-medium underline-offset-4 hover:underline"
                     >
                       #{t.number}

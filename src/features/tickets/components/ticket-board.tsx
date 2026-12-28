@@ -6,9 +6,14 @@ import { BOARD_COLUMNS } from "../ticket-labels";
 import type { TicketCard as TicketCardData } from "../types";
 import { TicketCard } from "./ticket-card";
 
-type Props = { tickets: TicketCardData[]; isFiltered: boolean };
+type Props = {
+  tickets: TicketCardData[];
+  // La pantalla del tablero con sus filtros: a ella vuelve el ticket.
+  from: string;
+  isFiltered: boolean;
+};
 
-export function TicketBoard({ tickets, isFiltered }: Props) {
+export function TicketBoard({ tickets, from, isFiltered }: Props) {
   if (tickets.length === 0)
     return (
       <KrakenEmpty
@@ -53,6 +58,7 @@ export function TicketBoard({ tickets, isFiltered }: Props) {
                   <TicketCard
                     key={ticket.id}
                     ticket={ticket}
+                    from={from}
                     showStatus={column.statuses.length > 1}
                   />
                 ))}

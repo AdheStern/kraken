@@ -27,6 +27,7 @@ import {
   type CreateTicketInput,
   createTicketSchema,
 } from "../schemas/ticket-schemas";
+import { toTicketHref } from "../ticket-origin";
 import { NewTicketFields } from "./new-ticket-fields";
 import { hasOversizedFiles, NewTicketFiles } from "./new-ticket-files";
 import { NewTicketTemplateField } from "./new-ticket-template-field";
@@ -55,6 +56,8 @@ type Props = {
   triggerLabel?: string;
   // POR QUÉ: el alta desde un proyecto es el «Nuevo ticket» de su pantalla y toma Alt+N aunque venga prellenada.
   shortcut?: boolean;
+  // Pantalla a la que vuelve el ticket creado; por defecto, /tickets.
+  from?: string;
 };
 
 export function NewTicketDialog({
@@ -62,6 +65,7 @@ export function NewTicketDialog({
   initialValues,
   triggerLabel = "Nuevo ticket",
   shortcut = !initialValues,
+  from,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -97,9 +101,11 @@ export function NewTicketDialog({
     setOpen(false);
     // POR QUÉ: el ticket ya existe; lo que no subió se reintenta desde su pestaña Adjuntos, que lo avisa.
     router.push(
-      failed.length > 0
-        ? `/tickets/${ticketId}?adjuntosFallidos=${encodeURIComponent(failed.join(", "))}`
-        : `/tickets/${ticketId}`,
+      toTicketHref(
+        ticketId,
+        from,
+        failed.length > 0 ? { adjuntosFallidos: failed.join(", ") } : {},
+      ),
     );
   }
 

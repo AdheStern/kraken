@@ -25,6 +25,7 @@ export function ProjectTicketAction({ project, options }: Props) {
     <NewTicketDialog
       options={options}
       shortcut
+      from={`/tickets/proyectos/${project.id}?pestana=tickets`}
       initialValues={{
         ...draft,
         kind: "PROYECTO",

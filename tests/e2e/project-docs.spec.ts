@@ -50,7 +50,7 @@ test("el ticket hereda la documentación de su proyecto", async ({ page }) => {
   await page.locator("#new-ticket-title").fill(TICKET);
   await page.locator("#new-ticket-description").fill("Desde el proyecto.");
   await page.getByRole("button", { name: "Crear ticket" }).click();
-  await page.waitForURL(/\/tickets\/[0-9a-f-]{36}$/);
+  await page.waitForURL(/\/tickets\/[0-9a-f-]{36}\?volver=/);
   await page.getByRole("tab", { name: /Documentación/ }).click();
   await expect(page.getByRole("link", { name: DOC })).toBeVisible();
   await expect(page.getByText(`Desde el proyecto ${PROJECT}`)).toBeVisible();

@@ -22,6 +22,7 @@ import {
   PRIORITY_LABELS,
   STATUS_LABELS,
 } from "../ticket-labels";
+import { toOriginPath, toTicketHref } from "../ticket-origin";
 import { ConformityTag } from "./ticket-card";
 import { TicketListPagination } from "./ticket-list-pagination";
 import { TicketListSortHead } from "./ticket-list-sort-head";
@@ -65,6 +66,7 @@ export function TicketListTable({
       </KrakenEmpty>
     );
   const head = { sort, basePath, query };
+  const from = toOriginPath(basePath, query);
   return (
     <div className="flex flex-col gap-3">
       <div className="kr-surface overflow-x-auto rounded-xl">
@@ -110,7 +112,7 @@ export function TicketListTable({
               <TableRow key={t.id} className="relative">
                 <TableCell className="font-medium tabular-nums">
                   <Link
-                    href={`/tickets/${t.id}`}
+                    href={toTicketHref(t.id, from)}
                     className="after:absolute after:inset-0 hover:underline"
                   >
                     #{t.number}

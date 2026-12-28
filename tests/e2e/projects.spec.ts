@@ -2,7 +2,7 @@
 // Detalle de un proyecto (AGENTS.md §2.6, §11): el coordinador crea un proyecto del cliente demo, abre su detalle,
 // crea un ticket con el alta prellenada con el cliente y el proyecto, lo ve en el resumen, en el tablero y en la
 // lista del proyecto (y en la lista de /tickets), y ve en «Bolsas» las del cliente que sus tickets pueden usar.
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { storageFor } from "./users";
 
 const STAMP = Date.now();
@@ -10,6 +10,26 @@ const PROJECT = `Proyecto E2E ${STAMP}`;
 const TITLE = `Ticket de proyecto E2E ${STAMP}`;
 
 test.use({ storageState: storageFor("coordinador") });
+
+// Abre el ticket de la lista y «volver» repone la misma pantalla con sus filtros (§5, decisión 2026-12-28).
+async function backFromTicket(page: Page, label: string) {
+  const listUrl = page.url();
+  await page
+    .getByRole("row")
+    .filter({ hasText: TITLE })
+    .getByRole("link")
+    .click();
+  await page.waitForURL(/\/tickets\/[0-9a-f-]{36}\?volver=/);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: label, exact: true })
+    .first()
+    .click();
+  await expect(page.getByRole("row").filter({ hasText: TITLE })).toBeVisible();
+  expect(new URL(page.url()).searchParams.toString()).toBe(
+    new URL(listUrl).searchParams.toString(),
+  );
+}
 
 test("el coordinador crea un ticket desde el detalle del proyecto", async ({
   page,
@@ -48,7 +68,9 @@ test("el coordinador crea un ticket desde el detalle del proyecto", async ({
   await page.locator("#new-ticket-title").fill(TITLE);
   await page.locator("#new-ticket-description").fill("Desde el proyecto.");
   await page.getByRole("button", { name: "Crear ticket" }).click();
-  await page.waitForURL(/\/tickets\/[0-9a-f-]{36}$/);
+  await page.waitForURL(/\/tickets\/[0-9a-f-]{36}\?volver=/);
+  await page.getByRole("link", { name: PROJECT, exact: true }).first().click();
+  await page.waitForURL(`${projectUrl}?pestana=tickets`);
 
   await page.goto(projectUrl);
   await expect(page.getByText("0 de 1 terminados · 1 abierto")).toBeVisible();
@@ -60,9 +82,11 @@ test("el coordinador crea un ticket desde el detalle del proyecto", async ({
   await page.getByRole("link", { name: "Lista" }).click();
   await expect(page.getByRole("row").filter({ hasText: TITLE })).toBeVisible();
   await expect(page.getByText("Mostrando 1–1 de 1 tickets")).toBeVisible();
+  await backFromTicket(page, PROJECT);
 
   await page.goto(`/tickets?modo=lista&q=${encodeURIComponent(TITLE)}`);
   await expect(page.getByRole("row").filter({ hasText: TITLE })).toBeVisible();
+  await backFromTicket(page, "Tickets");
   await page.goto(`${projectUrl}?pestana=bolsas`);
   await expect(page.getByText(/Soporte 8x5/).first()).toBeVisible();
 });

@@ -12,17 +12,22 @@ import {
   PRIORITY_LABELS,
   STATUS_LABELS,
 } from "../ticket-labels";
+import { toTicketHref } from "../ticket-origin";
 import type { TicketCard as TicketCardData } from "../types";
 import { TicketCardMenu } from "./ticket-card-menu";
 
-type Props = { ticket: TicketCardData; showStatus?: boolean };
+type Props = {
+  ticket: TicketCardData;
+  from: string;
+  showStatus?: boolean;
+};
 
-export function TicketCard({ ticket, showStatus = false }: Props) {
+export function TicketCard({ ticket, from, showStatus = false }: Props) {
   return (
     <li className="kr-solid kr-lift relative flex flex-col gap-2 rounded-xl p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Link
-          href={`/tickets/${ticket.id}`}
+          href={toTicketHref(ticket.id, from)}
           className="mr-auto text-sm font-semibold tabular-nums after:absolute after:inset-0 after:rounded-xl hover:underline"
         >
           #{ticket.number}

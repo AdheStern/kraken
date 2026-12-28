@@ -20,6 +20,7 @@ import { getTicketFormOptions } from "@/features/tickets/queries/get-ticket-form
 import { listTickets } from "@/features/tickets/queries/list-tickets";
 import { listTicketsPage } from "@/features/tickets/queries/list-tickets-page";
 import { parseTicketListParams } from "@/features/tickets/schemas/ticket-list-params";
+import { toOriginPath } from "@/features/tickets/ticket-origin";
 import { toQueryString } from "@/lib/to-query-string";
 import { hasRole } from "@/server/authz/roles";
 import {
@@ -129,11 +130,9 @@ async function TicketsResults({
   const projectId = pick("proyecto");
   // POR QUÉ: los tickets de un proyecto viven en su detalle; el enlace viejo del tablero filtrado lleva ahí.
   if (projectId) redirect(`/tickets/proyectos/${projectId}`);
-  const [customerId, areaCode, mine] = [
-    pick("cliente"),
-    pick("area"),
-    pick("vista") === "mios",
-  ];
+  const customerId = pick("cliente");
+  const areaCode = pick("area");
+  const mine = pick("vista") === "mios";
   const text = (pick("q") ?? "").replace(/^#/, "").toLowerCase();
   // POR QUÉ: se filtra en memoria para que las opciones de los filtros no se encojan al elegir una.
   const visible = tickets.filter(
@@ -190,6 +189,7 @@ async function TicketsResults({
       ) : (
         <TicketBoard
           tickets={visible}
+          from={toOriginPath("/tickets", query)}
           isFiltered={
             Boolean(customerId || areaCode || mine) && tickets.length > 0
           }

@@ -21,6 +21,7 @@ import { getTicketBags } from "@/features/tickets/queries/get-ticket-bags";
 import { getTicketDetail } from "@/features/tickets/queries/get-ticket-detail";
 import { getTicketDocs } from "@/features/tickets/queries/get-ticket-docs";
 import { getTicketIncident } from "@/features/tickets/queries/get-ticket-incident";
+import { getTicketOriginLink } from "@/features/tickets/queries/get-ticket-origin-link";
 import { getTicketSummary } from "@/features/tickets/queries/get-ticket-summary";
 import { getTicketTime } from "@/features/tickets/queries/get-ticket-time";
 import { listTicketCannedResponses } from "@/features/tickets/queries/list-ticket-canned-responses";
@@ -48,13 +49,9 @@ export default function TicketPage({
 }: PageProps<"/tickets/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6">
-      <Link
-        href="/tickets"
-        className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Tickets
-      </Link>
+      <Suspense fallback={<Skeleton className="h-5 w-24" />}>
+        <BackLink searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={null}>
         <FailedUploadsNotice searchParams={searchParams} />
       </Suspense>
@@ -62,6 +59,25 @@ export default function TicketPage({
         <Ticket params={params} />
       </Suspense>
     </main>
+  );
+}
+
+async function BackLink({
+  searchParams,
+}: Pick<PageProps<"/tickets/[id]">, "searchParams">) {
+  const { volver } = await searchParams;
+  const { href, label } = await getTicketOriginLink(
+    await requireUser(),
+    volver,
+  );
+  return (
+    <Link
+      href={href}
+      className="flex w-fit max-w-full items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+      <span className="truncate">{label}</span>
+    </Link>
   );
 }
 

@@ -28,6 +28,7 @@ import { getTicketFormOptions } from "@/features/tickets/queries/get-ticket-form
 import { listTickets } from "@/features/tickets/queries/list-tickets";
 import { listTicketsPage } from "@/features/tickets/queries/list-tickets-page";
 import { parseTicketListParams } from "@/features/tickets/schemas/ticket-list-params";
+import { toOriginPath } from "@/features/tickets/ticket-origin";
 import type { ProjectDetailView } from "@/features/tickets/types";
 import { toQueryString } from "@/lib/to-query-string";
 import { requireUser } from "@/server/session";
@@ -153,6 +154,7 @@ async function ProjectTickets({
       ) : (
         <TicketBoard
           tickets={await listTickets(user, { projectId: project.id })}
+          from={toOriginPath(basePath, queryString)}
           isFiltered={false}
         />
       )}

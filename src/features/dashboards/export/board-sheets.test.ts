@@ -48,11 +48,23 @@ const board: SalesDashboard = {
         key: "a",
         label: "DIMANET",
         saleUsd: "1254.88",
+        ownServicesUsd: "138.32",
         marginUsd: "733.75",
         marginPct: "65.72",
         cvCount: 1,
         termContracts: 2,
         sharePct: 90.6,
+      },
+      {
+        key: "b",
+        label: "DIMAHELP",
+        saleUsd: "130.80",
+        ownServicesUsd: "130.80",
+        marginUsd: null,
+        marginPct: null,
+        cvCount: 1,
+        termContracts: 0,
+        sharePct: 9.4,
       },
     ],
   },
@@ -78,6 +90,10 @@ describe("exportación del tablero de ventas", () => {
     expect(breakdown?.getRow(1).getCell(1).value).toBe("Grupo");
     expect(breakdown?.getCell("B2").value).toBe(1254.88);
     expect(breakdown?.getCell("B2").numFmt).toBe("#,##0.00");
-    expect(breakdown?.columnCount).toBe(6);
+    expect(breakdown?.getCell("C2").value).toBe(138.32);
+    // Solo servicios: el margen va vacío, no 0.
+    expect(breakdown?.getCell("C3").value).toBe(130.8);
+    expect(breakdown?.getCell("D3").value).toBeNull();
+    expect(breakdown?.columnCount).toBe(7);
   });
 });

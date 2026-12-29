@@ -119,6 +119,13 @@ describe("tablero económico", () => {
       [ids.net, "1254.88"],
       [ids.tel, "130.80"],
     ]);
+    // El servicio propio va por fila, aparte del margen (§6).
+    expect(
+      board.breakdown.rows.map((r) => [r.ownServicesUsd, r.marginUsd]),
+    ).toEqual([
+      ["269.12", "648.17"],
+      ["0.00", "85.58"],
+    ]);
   });
 
   it("el gerente de área solo ve las líneas de su área y el comercial reparte con su colega", async () => {

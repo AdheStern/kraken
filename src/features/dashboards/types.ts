@@ -35,7 +35,10 @@ export type SalesBreakdownRow = {
   key: string | null;
   label: string;
   saleUsd: string;
-  marginUsd: string;
+  // Venta de las líneas con costo 0, que no entra al margen (§2.2).
+  ownServicesUsd: string;
+  // null = ninguna línea con costo: no hay margen que medir.
+  marginUsd: string | null;
   marginPct: string | null;
   cvCount: number;
   termContracts: number;

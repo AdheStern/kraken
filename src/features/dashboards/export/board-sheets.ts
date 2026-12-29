@@ -80,6 +80,7 @@ export function salesSheets(board: SalesDashboard): SheetSpec[] {
       columns: [
         { header: "Grupo", key: "label", width: 34 },
         { header: "Ventas (US$)", key: "sale", format: "usd" },
+        { header: "Servicios (US$)", key: "services", format: "usd" },
         { header: "Margen (US$)", key: "margin", format: "usd" },
         { header: "Margen %", key: "marginPct", format: "pct" },
         { header: "Participación %", key: "share", format: "pct" },
@@ -88,6 +89,7 @@ export function salesSheets(board: SalesDashboard): SheetSpec[] {
       rows: board.breakdown.rows.map((r) => ({
         label: r.label,
         sale: n(r.saleUsd),
+        services: n(r.ownServicesUsd),
         margin: n(r.marginUsd),
         marginPct: n(r.marginPct),
         share: r.sharePct,

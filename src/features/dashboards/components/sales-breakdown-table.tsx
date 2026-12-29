@@ -7,6 +7,7 @@ import type { SalesDimension } from "@/domain/dashboards/sales-breakdown";
 import { formatAmount } from "@/lib/format-amount";
 import { cn } from "@/lib/utils";
 import type { SalesDashboard } from "../types";
+import { ColumnHint } from "./column-hint";
 
 const DIMENSION_LABELS: Record<SalesDimension, string> = {
   AREA: "Área",
@@ -16,6 +17,11 @@ const DIMENSION_LABELS: Record<SalesDimension, string> = {
   TECNOLOGIA: "Tecnología",
   CIUDAD: "Ciudad",
 };
+
+const SERVICES_HINT =
+  "Venta de las líneas con costo 0, como los servicios profesionales. Es parte de Ventas y no entra al margen.";
+const MARGIN_HINT =
+  "Solo de las líneas con costo, sin los servicios. «—»: no hay líneas con costo.";
 
 type Props = { breakdown: SalesDashboard["breakdown"]; query: string };
 
@@ -58,12 +64,19 @@ export function SalesBreakdownTable({ breakdown, query }: Props) {
                 <th className="py-2 font-medium">
                   {DIMENSION_LABELS[breakdown.dimension]}
                 </th>
-                <th className="hidden w-[30%] py-2 font-medium sm:table-cell">
+                <th className="hidden w-[22%] py-2 font-medium sm:table-cell">
                   Participación
                 </th>
-                <th className="py-2 text-right font-medium">Ventas (US$)</th>
-                <th className="py-2 text-right font-medium">Margen (US$)</th>
-                <th className="hidden py-2 text-right font-medium sm:table-cell">
+                <th className="py-2 pl-3 text-right font-medium">
+                  Ventas (US$)
+                </th>
+                <th className="hidden py-2 pl-3 text-right font-medium sm:table-cell">
+                  <ColumnHint label="Servicios" hint={SERVICES_HINT} />
+                </th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <ColumnHint label="Margen" hint={MARGIN_HINT} />
+                </th>
+                <th className="hidden py-2 pl-3 text-right font-medium sm:table-cell">
                   CV
                 </th>
               </tr>
@@ -74,7 +87,9 @@ export function SalesBreakdownTable({ breakdown, query }: Props) {
                   key={row.key ?? "sin"}
                   className="border-t border-border/60"
                 >
-                  <td className="max-w-56 truncate py-2 pr-3">{row.label}</td>
+                  <td className="max-w-28 truncate sm:max-w-56 py-2 pr-3">
+                    {row.label}
+                  </td>
                   <td className="hidden py-2 pr-3 sm:table-cell">
                     <span className="flex items-center gap-2">
                       <span
@@ -93,18 +108,23 @@ export function SalesBreakdownTable({ breakdown, query }: Props) {
                       </span>
                     </span>
                   </td>
-                  <td className="py-2 text-right">
+                  <td className="py-2 pl-3 text-right">
                     {formatAmount(row.saleUsd)}
                   </td>
-                  <td className="py-2 text-right">
-                    {formatAmount(row.marginUsd)}
+                  <td className="hidden py-2 pl-3 text-right text-muted-foreground sm:table-cell">
+                    {Number(row.ownServicesUsd) === 0
+                      ? "—"
+                      : formatAmount(row.ownServicesUsd)}
+                  </td>
+                  <td className="py-2 pl-3 text-right">
+                    {row.marginUsd === null ? "—" : formatAmount(row.marginUsd)}
                     {row.marginPct && (
-                      <span className="ml-1 text-xs text-muted-foreground">
+                      <span className="ml-1 hidden text-xs text-muted-foreground sm:inline">
                         ({row.marginPct}%)
                       </span>
                     )}
                   </td>
-                  <td className="hidden py-2 text-right sm:table-cell">
+                  <td className="hidden py-2 pl-3 text-right sm:table-cell">
                     {row.cvCount}
                   </td>
                 </tr>

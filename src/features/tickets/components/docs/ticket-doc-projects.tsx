@@ -47,7 +47,7 @@ function emptyText(docs: TicketDocs) {
         href="/documentacion"
         className="text-primary underline-offset-4 hover:underline"
       >
-        Crea uno en Documentación
+        Crea uno en Docs. de proyectos
       </Link>
       .
     </>

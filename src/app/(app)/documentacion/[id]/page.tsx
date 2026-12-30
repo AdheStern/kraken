@@ -42,7 +42,7 @@ export default function DocProjectPage({
         className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Documentación
+        Docs. de proyectos
       </Link>
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <Project params={params} />

@@ -55,7 +55,7 @@ async function Count({
   if (!warehouse)
     return (
       <KrakenEmpty title="No hay almacenes para contar.">
-        El administrador del sistema los crea en Administración → Almacenes.
+        El administrador del sistema los crea en Configuración → Almacenes.
       </KrakenEmpty>
     );
   const startedAt = systemClock.now().toISOString();

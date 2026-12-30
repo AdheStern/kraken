@@ -31,7 +31,7 @@ export function ProjectDocProjects({ projectId, docs }: Props) {
         canLink={docs.canLink}
         empty={
           docs.canLink && docs.available.length === 0
-            ? "El cliente aún no tiene proyectos de documentación. Créalo en Documentación y enlázalo aquí."
+            ? "El cliente aún no tiene proyectos de documentación. Créalo en «Docs. de proyectos» y enlázalo aquí."
             : "Sin proyectos de documentación enlazados."
         }
         pickPlaceholder="Proyecto de documentación del cliente"

@@ -20,9 +20,9 @@ export const IT_ASSETS_MANUAL: Manual = {
     {
       heading: "Registrar un equipo",
       steps: [
-        "Activos → Nuevo activo: elige la categoría y la ciudad; entra al almacén general de esa ciudad con la siguiente etiqueta (DIMA-00001); pégale la etiqueta impresa.",
+        "Equipos y activos → Nuevo activo: elige la categoría y la ciudad; entra al almacén general de esa ciudad con la siguiente etiqueta (DIMA-00001); pégale la etiqueta impresa.",
         "Completa marca, modelo, serial y, en laptops y desktops, la ficha de TI (nombre del equipo, sistema operativo, dominio, cifrado, antivirus). La marca se elige del catálogo de tecnologías: si falta (Dell, Lenovo, Kingston…), pídela al administrador del sistema.",
-        "En los tipos que llevan capacidad (memoria USB, disco externo; se marca en Activos → Catálogo) escribe sus GB.",
+        "En los tipos que llevan capacidad (memoria USB, disco externo; se marca en Equipos y activos → Catálogo) escribe sus GB.",
         "Las piezas aparecen una fila por ranura: escribe el modelo del procesador y la capacidad y el serial de la RAM y los discos. Las filas vacías no se guardan.",
       ],
       link: { href: "/activos/nuevo", label: "Registrar un activo" },
@@ -30,7 +30,7 @@ export const IT_ASSETS_MANUAL: Manual = {
     {
       heading: "Ingresar varios equipos con el escáner",
       steps: [
-        "Activos → Ingreso con escáner, para monitores, audífonos, celulares y otros equipos sin piezas: elige la ciudad y llena una sola vez la categoría, la marca, el modelo, la compra y la garantía.",
+        "Equipos y activos → Ingreso con escáner, para monitores, audífonos, celulares y otros equipos sin piezas: elige la ciudad y llena una sola vez la categoría, la marca, el modelo, la compra y la garantía.",
         "Escanea el serial de cada equipo con el lector o con «Cámara», uno tras otro. Si uno se repite o ya tiene etiqueta, te lo dice al momento.",
         "«Otro modelo» suma equipos distintos al mismo ingreso. Al registrar entran todos, hasta 50, o ninguno, y ves la etiqueta que le toca a cada serial.",
       ],
@@ -49,7 +49,7 @@ export const IT_ASSETS_MANUAL: Manual = {
     {
       heading: "Carga inicial y lectura con cámara",
       steps: [
-        "Activos → Cargar desde Excel: pega las filas de tu planilla (una por equipo, con sus piezas); se validan todas antes de guardar.",
+        "Equipos y activos → Cargar desde Excel: pega las filas de tu planilla (una por equipo, con sus piezas); se validan todas antes de guardar.",
         "En el buscador de Activos y en el alta, el botón de la cámara lee la etiqueta o el serial del fabricante.",
       ],
       link: { href: "/activos/carga", label: "Cargar desde Excel" },
@@ -102,7 +102,7 @@ export const IT_ASSETS_MANUAL: Manual = {
       steps: [
         "Cada noche Kraken lee los equipos de Intune y de Entra y actualiza la ficha de TI de cada activo enlazado: nombre, sistema operativo y versión, dominio, cumplimiento, última conexión y, desde Intune, el cifrado.",
         "Esos campos son de solo lectura en la ficha, que dice de dónde vienen («de Intune», «de Entra») y cuándo se leyeron; el antivirus, el dominio por nombre y las notas siguen manuales.",
-        "Activos → Sin enlazar lista los equipos que no se pudieron enlazar solos (sin coincidencia o con varias). Enlázalos una vez a su activo; la ficha se completa en la próxima sincronización.",
+        "Equipos y activos → Sin enlazar lista los equipos que no se pudieron enlazar solos (sin coincidencia o con varias). Enlázalos una vez a su activo; la ficha se completa en la próxima sincronización.",
         "«Sincronizar ahora», en esa misma pantalla, corre la sincronización al momento, sin esperar a la de las 03:00: úsala tras registrar o enlazar equipos. Si falla, la tarjeta de la última sincronización dice qué revisar.",
         "Necesita el registro de app de dispositivos, que crea DIMASOFT; sin él no hay sincronización y la ficha sigue manual.",
       ],
@@ -113,7 +113,7 @@ export const IT_ASSETS_MANUAL: Manual = {
       steps: [
         "Ctrl+K encuentra un equipo por etiqueta, serial, modelo o nombre, y una pieza por su serial.",
         "Tableros → Activos muestra el parque de hoy: por estado, tipo, ciudad y antigüedad, y lo que pide atención (fuera de dominio, disco sin cifrar, sin cumplir políticas, sin conectarse en 30 días, garantías, recepciones y solicitudes pendientes) y el origen de cada ficha.",
-        "Cada mañana Kraken te avisa en la bandeja y por correo de los equipos cuya garantía vence en 60 y en 15 días (Administración → Parámetros, «Aviso de garantía»), una vez por equipo y fecha.",
+        "Cada mañana Kraken te avisa en la bandeja y por correo de los equipos cuya garantía vence en 60 y en 15 días (Configuración → Parámetros, «Aviso de garantía»), una vez por equipo y fecha.",
       ],
       link: { href: "/tableros/activos", label: "Tablero de activos" },
     },

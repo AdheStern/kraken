@@ -41,7 +41,7 @@ export function EngineersTable({
     return (
       <p className="kr-solid rounded-xl px-4 py-6 text-center text-sm text-muted-foreground">
         No hay ingenieros en tu alcance. Los roles de ingeniero se asignan por
-        grupos de Entra en Administración.
+        grupos de Entra en Configuración.
       </p>
     );
   const sorted = sortEngineerRows(rows, sort);

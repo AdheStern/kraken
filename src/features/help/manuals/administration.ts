@@ -22,10 +22,10 @@ export const ADMINISTRATION_MANUAL: Manual = {
     {
       heading: "Catálogo comercial",
       steps: [
-        "Administración → Clientes: datos, NIT y contactos. Proveedores: uno por empresa; la modalidad va en la línea del CV.",
+        "Clientes (en el menú): datos, NIT y contactos. Configuración → Proveedores: uno por empresa; la modalidad va en la línea del CV.",
         "Productos marca los creados desde un CV o desde un ingreso «por revisar»: completa sus datos y márcalos revisados.",
       ],
-      link: { href: "/admin", label: "Ir a Administración" },
+      link: { href: "/admin", label: "Ir a Configuración" },
     },
     {
       heading: "Clientes y contactos",

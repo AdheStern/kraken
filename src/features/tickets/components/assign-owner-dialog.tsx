@@ -61,7 +61,7 @@ export function AssignOwnerDialog({ ticketId, ownerId, engineers }: Props) {
         ) : (
           <p className="text-sm text-muted-foreground">
             No hay ingenieros en las áreas de este ticket. Pide al administrador
-            que asigne el rol en Administración → Usuarios.
+            que asigne el rol en Configuración → Usuarios.
           </p>
         )}
         {error && (

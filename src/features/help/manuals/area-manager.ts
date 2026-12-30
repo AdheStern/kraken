@@ -44,7 +44,7 @@ export const AREA_MANAGER_MANUAL: Manual = {
     {
       heading: "Plantillas de ticket",
       steps: [
-        "Para los trabajos que se repiten, Administración → Plantillas de ticket guarda una por área: nombre, título y prioridad sugeridos, una descripción guía y sus subtareas en orden.",
+        "Para los trabajos que se repiten, Configuración → Plantillas de ticket guarda una por área: nombre, título y prioridad sugeridos, una descripción guía y sus subtareas en orden.",
         "Al crear un ticket, elige la plantilla: suma su área, fija la prioridad, llena el título y la descripción si están vacíos y crea sus subtareas sin asignar.",
         "Editar o dar de baja una plantilla no cambia los tickets ya creados.",
       ],
@@ -53,7 +53,7 @@ export const AREA_MANAGER_MANUAL: Manual = {
     {
       heading: "Respuestas predefinidas",
       steps: [
-        "Administración → Respuestas predefinidas guarda por área los textos que se repiten al comentar: nombre, texto y si va al cliente o queda interno por defecto.",
+        "Configuración → Respuestas predefinidas guarda por área los textos que se repiten al comentar: nombre, texto y si va al cliente o queda interno por defecto.",
         "El texto admite {{numero}}, {{titulo}}, {{cliente}}, {{encargado}} y {{estado}}; nunca horas, bolsas ni montos. Una variable fuera de esa lista no deja guardar la respuesta.",
         "En la pestaña Comentarios del ticket, «Respuesta predefinida» pone el texto ya completado y marca si va al cliente; revísalo y edítalo antes de comentar.",
       ],

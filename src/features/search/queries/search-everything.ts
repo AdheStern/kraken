@@ -155,7 +155,7 @@ async function docProjects(user: SessionUser, q: Match): Promise<SearchGroup> {
     select: { id: true, name: true, customer: { select: { name: true } } },
   });
   return group(
-    "Documentación",
+    "Docs. de proyectos",
     rows.map((r) =>
       item(r.id, r.name, r.customer.name, `/documentacion/${r.id}`),
     ),

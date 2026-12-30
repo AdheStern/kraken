@@ -47,7 +47,7 @@ export default function AssetPage({ params }: PageProps<"/activos/[id]">) {
         className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Activos
+        Equipos y activos
       </Link>
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
         <Asset params={params} />

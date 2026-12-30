@@ -49,7 +49,7 @@ async function InventoryResults({
   if (tabs.length === 0)
     return (
       <KrakenEmpty title="No hay almacenes activos.">
-        El administrador del sistema los crea en Administración → Almacenes.
+        El administrador del sistema los crea en Configuración → Almacenes.
       </KrakenEmpty>
     );
   const active =

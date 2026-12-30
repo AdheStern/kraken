@@ -42,7 +42,7 @@ async function MyAssets() {
   return (
     <>
       <ModuleHeading
-        title="Activos"
+        title="Equipos y activos"
         description="Los equipos de uso interno: quién los tiene, qué piezas llevan y su ficha de TI."
       />
       <AssetsSectionNav

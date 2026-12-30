@@ -31,7 +31,7 @@ export function TicketBagsTab({
           {projection.cityWithoutOfficeHours} no tiene horario de oficina: el
           ticket no se podrá cerrar y la proyección cuenta todo como fuera de
           horario. Pide al administrador del sistema que le asigne uno en
-          Administración → Calendario.
+          Configuración → Calendario.
         </p>
       )}
       <p className="kr-surface rounded-xl px-4 py-3 text-sm" aria-live="polite">

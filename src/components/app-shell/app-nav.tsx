@@ -45,15 +45,15 @@ const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> =
     tickets: { href: "/tickets", label: "Tickets", icon: Ticket },
     solicitudes: {
       href: "/solicitudes",
-      label: "Mis solicitudes",
+      label: "Solicitar un ticket",
       icon: LifeBuoy,
     },
     horas: { href: "/horas", label: "Bolsas de horas", icon: Hourglass },
     inventario: { href: "/inventario", label: "Inventario", icon: Boxes },
-    activos: { href: "/activos", label: "Activos", icon: Laptop },
+    activos: { href: "/activos", label: "Equipos y activos", icon: Laptop },
     documentacion: {
       href: "/documentacion",
-      label: "Documentación",
+      label: "Docs. de proyectos",
       icon: FolderOpen,
     },
     aprobaciones: { href: "/aprobaciones", label: "Aprobaciones", icon: Stamp },
@@ -64,7 +64,7 @@ const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> =
     },
     admin: {
       href: "/admin",
-      label: "Administración",
+      label: "Configuración",
       icon: Settings,
     },
     clienteInicio: { href: "/cliente", label: "Inicio", icon: House },

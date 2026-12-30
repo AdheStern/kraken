@@ -45,7 +45,7 @@ export async function notifyTicketRequester(
     event: "SOLICITUD_ESTADO",
     userIds: [request.requesterId],
     title: `Tu ticket #${request.ticket.number} ${news}`,
-    body: `«${request.ticket.title}» (solicitud #${request.number}). Mira su estado en Mis solicitudes.`,
+    body: `«${request.ticket.title}» (solicitud #${request.number}). Mira su estado en «Solicitar un ticket».`,
     link: "/solicitudes",
   });
 }

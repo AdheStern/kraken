@@ -22,7 +22,7 @@ import {
 } from "@/server/authz/asset-permissions";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Activos" };
+export const metadata: Metadata = { title: "Equipos y activos" };
 
 export default function AssetsPage({ searchParams }: PageProps<"/activos">) {
   return (
@@ -45,7 +45,7 @@ async function Assets({
   return (
     <>
       <ModuleHeading
-        title="Activos"
+        title="Equipos y activos"
         description="Los equipos de uso interno: quién los tiene, qué piezas llevan y su ficha de TI."
         actions={
           canOperate && (

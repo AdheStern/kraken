@@ -58,7 +58,7 @@ async function NewReceipt({
   if (!first)
     return (
       <KrakenEmpty title="No hay almacenes donde ingresar.">
-        El administrador del sistema los crea en Administración → Almacenes.
+        El administrador del sistema los crea en Configuración → Almacenes.
       </KrakenEmpty>
     );
   const chosen = warehouses.find((w) => w.code === params.almacen) ?? first;

@@ -66,7 +66,7 @@ export const TOURS = {
     ],
   },
   documentacion: {
-    title: "Documentación",
+    title: "Docs. de proyectos",
     steps: [
       {
         element: at("doc-lista"),

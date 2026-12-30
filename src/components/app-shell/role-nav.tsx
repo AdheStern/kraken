@@ -1,5 +1,5 @@
 // src/components/app-shell/role-nav.tsx
-// Navegación según el rol: Tableros, Tickets, Mis solicitudes, Bolsas de horas, Inventario y Documentación para quien los ve (§2.6, §2.9, §2.10) y Aprobaciones solo para quien aprueba,
+// Navegación según el rol: Tableros, Tickets, Solicitar un ticket, Bolsas de horas, Inventario y Docs. de proyectos para quien los ve (§2.6, §2.9, §2.10) y Aprobaciones solo para quien aprueba,
 // con el número de pendientes (solicitudes de ticket, ajustes de inventario, aprobaciones).
 // Va dentro de un <Suspense> porque lee la sesión.
 import { visibleBoards } from "@/features/dashboards/queries/load-dashboard-context";

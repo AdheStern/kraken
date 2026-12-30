@@ -46,7 +46,7 @@ async function Pos({
   if (!warehouse)
     return (
       <KrakenEmpty title="No hay almacenes desde donde despachar.">
-        El administrador del sistema los crea en Administración → Almacenes.
+        El administrador del sistema los crea en Configuración → Almacenes.
       </KrakenEmpty>
     );
   const { items, reservations } = await getPosCatalog(user, warehouse.id);

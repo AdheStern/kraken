@@ -28,7 +28,7 @@ export default function WorkshopPage({
         className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Activos
+        Equipos y activos
       </Link>
       <ModuleHeading
         title="Mesa de taller"

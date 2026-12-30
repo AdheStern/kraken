@@ -57,8 +57,8 @@ export const FAQ: readonly FaqEntry[] = [
     id: "pedir-ticket",
     question: "Necesito soporte y no puedo crear tickets, ¿qué hago?",
     answer:
-      "Pídelo en Mis solicitudes eligiendo el área que debe atenderte. Te avisamos cuando lo crean y en cada cambio de estado.",
-    link: { href: "/solicitudes", label: "Ir a Mis solicitudes" },
+      "Pídelo en «Solicitar un ticket» eligiendo el área que debe atenderte. Te avisamos cuando lo crean y en cada cambio de estado.",
+    link: { href: "/solicitudes", label: "Solicitar un ticket" },
   },
   {
     id: "no-veo",

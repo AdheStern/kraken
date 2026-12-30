@@ -53,7 +53,7 @@ async function NewTransfer({
   if (!origin || warehouses.length < 2)
     return (
       <KrakenEmpty title="Hacen falta dos almacenes activos.">
-        El administrador del sistema los crea en Administración → Almacenes.
+        El administrador del sistema los crea en Configuración → Almacenes.
       </KrakenEmpty>
     );
   const { items } = await getPosCatalog(user, origin.id);

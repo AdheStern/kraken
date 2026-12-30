@@ -10,7 +10,7 @@ export function DocPhaseSections({ projectId, data }: Props) {
   if (data.phases.length === 0)
     return (
       <KrakenEmpty compact title="Todavía no hay fases de documentación.">
-        Pide al administrador del sistema que las cree en Administración → Fases
+        Pide al administrador del sistema que las cree en Configuración → Fases
         de documentación; aparecen aquí como carpetas.
       </KrakenEmpty>
     );

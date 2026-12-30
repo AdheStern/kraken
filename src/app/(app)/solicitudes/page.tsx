@@ -1,5 +1,5 @@
 // src/app/(app)/solicitudes/page.tsx
-// Mis solicitudes: cualquier usuario con rol pide un ticket a un área y sigue su estado (AGENTS.md §2.6
+// Solicitar un ticket: cualquier usuario con rol pide un ticket a un área y sigue su estado (AGENTS.md §2.6
 // «Solicitudes de ticket»).
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -14,13 +14,13 @@ import { canRequestTicket } from "@/server/authz/ticket-request-permissions";
 import { selectFileStore } from "@/server/files/select-file-store";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Mis solicitudes" };
+export const metadata: Metadata = { title: "Solicitar un ticket" };
 
 export default function TicketRequestsPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-8 sm:px-6">
       <ModuleHeading
-        title="Mis solicitudes"
+        title="Solicitar un ticket"
         description="Pide un ticket a un área y sigue su estado: te avisamos cuando lo atiendan y cuando se resuelva."
         actions={
           <Suspense fallback={null}>

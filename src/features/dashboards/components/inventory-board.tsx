@@ -40,7 +40,7 @@ export function InventoryBoard({ board }: { board: InventoryDashboard }) {
         {board.warehouses.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             No hay almacenes activos. El administrador del sistema los crea en
-            Administración → Almacenes.
+            Configuración → Almacenes.
           </p>
         ) : (
           <table className="w-full text-sm">

@@ -23,7 +23,7 @@ export default function NewDocProjectPage() {
         className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Documentación
+        Docs. de proyectos
       </Link>
       <ModuleHeading
         title="Nuevo proyecto"

@@ -46,7 +46,7 @@ export async function closeTicketHours(
   if (cityName)
     return actionError(
       "INVALID_STATE",
-      `${cityName} no tiene horario de oficina, así que no se puede ponderar el tiempo. Pide al administrador del sistema que le asigne uno en Administración → Calendario y vuelve a cerrar.`,
+      `${cityName} no tiene horario de oficina, así que no se puede ponderar el tiempo. Pide al administrador del sistema que le asigne uno en Configuración → Calendario y vuelve a cerrar.`,
     );
 
   const input = await loadTicketAllocation(tx, ticket);

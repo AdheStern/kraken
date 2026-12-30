@@ -7,7 +7,7 @@ type Props = { href?: string; label?: string };
 
 export function AdminBackLink({
   href = "/admin",
-  label = "Administración",
+  label = "Configuración",
 }: Props) {
   return (
     <Link

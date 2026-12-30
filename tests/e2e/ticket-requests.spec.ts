@@ -1,6 +1,6 @@
 // tests/e2e/ticket-requests.spec.ts
 // Solicitudes de ticket (AGENTS.md §2.6, §11): la comercial pide un ticket a DIMAHELP, el coordinador lo crea desde
-// la bandeja con el alta prellenada y ella ve el ticket en «Mis solicitudes»; una segunda se descarta con motivo y
+// la bandeja con el alta prellenada y ella ve el ticket en «Solicitar un ticket»; una segunda se descarta con motivo y
 // una tercera la retira ella misma.
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { storageFor } from "./users";

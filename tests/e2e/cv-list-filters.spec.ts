@@ -78,7 +78,7 @@ test("Â«Exportar ExcelÂ» descarga las filas y columnas del listado filtrado", as
   await book.xlsx.readFile(await file.path());
   const sheet = book.worksheets[0];
   const exported = (sheet.getRow(1).values as string[]).slice(1);
-  // POR QUÉ: los encabezados ordenables llevan texto para lectores de pantalla («, ordenar ascendente»).
+  // POR QUÃ‰: los encabezados ordenables llevan texto para lectores de pantalla (Â«, ordenar ascendenteÂ»).
   expect(exported).toEqual(
     headers.map((h) => h.replace(/\s*, ordenar[\s\S]*$/, "").trim()),
   );

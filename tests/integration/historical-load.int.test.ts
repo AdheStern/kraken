@@ -2,7 +2,7 @@
 // Carga histórica de trabajo previo contra la base (AGENTS.md §2.6, decisión 2026-11-19): el ticket cerrado
 // nace con sus fechas reales y descuenta como un cierre normal; repetir la referencia no duplica; un solape o
 // alguien sin permiso no deja nada escrito; los históricos no miden SLA ni quedan tardíos.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { HistoricalRow } from "@/domain/tickets/historical-row-parts";
 import {
   type HistoricalTicket,
@@ -14,6 +14,11 @@ import { importHistoricalTicket } from "@/server/tickets/import-historical-ticke
 import { saveSlaPolicy } from "./sla-fixtures";
 import { createTestPrisma, createUserWithRoles } from "./test-db";
 import { addTimeEntry, createTicketFixture, ledgerOf } from "./ticket-fixtures";
+
+vi.mock("@/server/db", async () => {
+  const { createTestPrisma: create } = await import("./test-db");
+  return { prisma: create() };
+});
 
 const db = createTestPrisma();
 afterAll(() => db.$disconnect());

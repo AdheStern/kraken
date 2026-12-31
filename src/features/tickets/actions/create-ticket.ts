@@ -6,6 +6,7 @@ import { type ActionResult, actionError } from "@/lib/action-result";
 import { recordAudit } from "@/server/audit/record-audit";
 import { runUserAction } from "@/server/run-user-action";
 import { createTicketRecord } from "@/server/tickets/create-ticket-record";
+import { toScheduledInstant } from "../schemas/scheduled-for-schema";
 import {
   type CreateTicketInput,
   createTicketSchema,
@@ -18,7 +19,15 @@ export async function createTicket(
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);
   return runUserAction("createTicket", async (tx, user) => {
-    const result = await createTicketRecord(tx, user, parsed.data, new Date());
+    const result = await createTicketRecord(
+      tx,
+      user,
+      {
+        ...parsed.data,
+        scheduledFor: toScheduledInstant(parsed.data.scheduledFor),
+      },
+      new Date(),
+    );
     if (result.ok)
       await recordAudit(tx, {
         actorId: user.id,

@@ -1,6 +1,7 @@
 // src/features/tickets/schemas/ticket-schemas.ts
 // Entradas de alta de ticket, encargado, estado y comentarios; el mismo zod valida el formulario y la action.
 import { z } from "zod";
+import { scheduledForSchema } from "./scheduled-for-schema";
 
 const userId = z.string().trim().min(1, "Elige una persona.");
 
@@ -26,6 +27,7 @@ export const createTicketSchema = z.object({
   ownerId: userId.nullable(),
   // POR QUÉ: el ticket que nace de una solicitud la deja atendida en la misma transacción (§2.6).
   requestId: z.uuid().nullable(),
+  scheduledFor: scheduledForSchema,
   // POR QUÉ: la plantilla crea sus subtareas sin asignar en la misma transacción del alta (§2.6).
   templateId: z.uuid().nullish(),
 });

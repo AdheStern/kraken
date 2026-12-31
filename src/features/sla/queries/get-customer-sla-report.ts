@@ -29,6 +29,7 @@ export type SlaReportRow = {
   modality: "H8X5" | "H24X7";
   ownerName: string | null;
   createdAt: Date;
+  scheduledFor: Date | null;
   resolvedAt: Date;
   firstResponse: SlaReportClock | null;
   resolution: SlaReportClock | null;
@@ -73,6 +74,7 @@ export async function getCustomerSlaReport(
       priority: true,
       slaModality: true,
       createdAt: true,
+      scheduledFor: true,
       resolvedAt: true,
       owner: { select: { user: { select: { name: true } } } },
       statusEvents: { select: { toStatus: true, occurredAt: true } },
@@ -103,6 +105,7 @@ export async function getCustomerSlaReport(
             to: e.toStatus,
             at: e.occurredAt,
           })),
+          scheduledFor: t.scheduledFor,
           modality: t.slaModality,
           targets: { firstResponseMinutes: 1, resolutionMinutes: 1 },
           calendar: NO_CALENDAR,
@@ -118,6 +121,7 @@ export async function getCustomerSlaReport(
           modality: t.slaModality,
           ownerName: t.owner?.user.name ?? null,
           createdAt: t.createdAt,
+          scheduledFor: t.scheduledFor,
           resolvedAt: t.resolvedAt,
           firstResponse: clock("PRIMERA_RESPUESTA"),
           resolution: clock("RESOLUCION"),

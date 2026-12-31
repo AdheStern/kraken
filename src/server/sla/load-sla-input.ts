@@ -7,7 +7,7 @@ import { resolveSlaPolicy } from "@/domain/sla/resolve-sla-policy";
 import { loadBusinessCalendar } from "@/server/calendar/load-business-calendar";
 import type { Tx } from "@/server/db";
 
-// LIMITACIÓN: el calendario se carga hasta 60 días adelante; un vencimiento posterior ignora feriados lejanos.
+// LIMITACIÓN: el calendario se carga hasta 60 días adelante de hoy o de la fecha programada; un vencimiento posterior ignora feriados lejanos.
 const HORIZON_MS = 60 * 86_400_000;
 
 export type SlaContext = {
@@ -64,7 +64,12 @@ export async function loadSlaInput(
       ? { slots: [], holidays: new Set<string>() }
       : await loadBusinessCalendar(tx, ticket.cityId, {
           from: toBusinessDate(ticket.createdAt),
-          to: toBusinessDate(new Date(now.getTime() + HORIZON_MS)),
+          to: toBusinessDate(
+            new Date(
+              Math.max(now.getTime(), ticket.scheduledFor?.getTime() ?? 0) +
+                HORIZON_MS,
+            ),
+          ),
         });
   return {
     policyId: policy.id,
@@ -81,6 +86,7 @@ export async function loadSlaInput(
         at: e.occurredAt,
       })),
       firstPublicCommentAt: comment?.createdAt ?? null,
+      scheduledFor: ticket.scheduledFor,
       modality: ticket.slaModality,
       targets: policy,
       calendar,

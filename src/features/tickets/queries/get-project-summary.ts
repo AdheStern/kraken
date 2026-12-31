@@ -30,6 +30,7 @@ export async function getProjectSummary(
       createdAt: true,
       firstResponseAt: true,
       isHistorical: true,
+      scheduledFor: true,
       resolvedAt: true,
       timeEntries: {
         select: {
@@ -61,6 +62,7 @@ export async function getProjectSummary(
       createdAt: t.createdAt,
       firstResponseAt: t.firstResponseAt,
       isHistorical: t.isHistorical,
+      scheduledFor: t.scheduledFor,
       resolvedAt: t.resolvedAt,
       entries: t.timeEntries.map((e) => ({ ...e, personId: e.user.userId })),
       movements: t.hourMovements,

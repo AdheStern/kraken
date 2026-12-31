@@ -45,6 +45,7 @@ const DEFAULTS: CreateTicketInput = {
   title: "",
   description: "",
   ownerId: null,
+  scheduledFor: null,
   requestId: null,
   templateId: null,
 };

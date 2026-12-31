@@ -36,6 +36,7 @@ export async function loadCustomerWait(
       select: {
         cityId: true,
         createdAt: true,
+        scheduledFor: true,
         resolvedAt: true,
         slaModality: true,
         customer: { select: { id: true, name: true } },
@@ -57,6 +58,7 @@ export async function loadCustomerWait(
             to: e.toStatus,
             at: e.occurredAt,
           })),
+          scheduledFor: t.scheduledFor,
           modality: t.slaModality,
           targets: {
             firstResponseMinutes: target("PRIMERA_RESPUESTA"),

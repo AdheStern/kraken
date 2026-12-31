@@ -16,6 +16,8 @@ export type SlaInput = {
   // POR QUÉ: el primer evento (alta) marca el inicio; los demás, cada cambio de estado.
   events: readonly { to: TicketStatus; at: Date }[];
   firstPublicCommentAt: Date | null;
+  // REGLA: en un ticket programado el reloj no corre antes de su fecha (§2.6, §2.7); null = desde el alta.
+  scheduledFor: Date | null;
   modality: BagModality;
   targets: { firstResponseMinutes: number; resolutionMinutes: number };
   calendar: BusinessCalendar;
@@ -108,7 +110,11 @@ function clock(
   const dueAt =
     isBreached || isPaused
       ? null
-      : dueFrom(input.now, targetMinutes - elapsedMinutes, input);
+      : dueFrom(
+          latest(input.now, input.scheduledFor),
+          targetMinutes - elapsedMinutes,
+          input,
+        );
   const status: SlaStatus = isBreached
     ? "INCUMPLIDO"
     : isPaused
@@ -144,25 +150,29 @@ function countedMs(
 ): number {
   let total = 0;
   for (const span of spans) {
-    if (!COUNTING.has(span.status) || span.start >= until) continue;
+    const start = latest(span.start, input.scheduledFor);
+    if (!COUNTING.has(span.status) || start >= until) continue;
     const end = span.end < until ? span.end : until;
+    if (end <= start) continue;
     total +=
       input.modality === "H24X7"
-        ? end.getTime() - span.start.getTime()
-        : businessMsBetween(span.start, end, input.calendar);
+        ? end.getTime() - start.getTime()
+        : businessMsBetween(start, end, input.calendar);
   }
   return total;
 }
 
 function dueFrom(
-  now: Date,
+  from: Date,
   remainingMinutes: number,
   input: SlaInput,
 ): Date | null {
   return input.modality === "H24X7"
-    ? new Date(now.getTime() + remainingMinutes * 60_000)
-    : addBusinessMinutes(now, remainingMinutes, input.calendar);
+    ? new Date(from.getTime() + remainingMinutes * 60_000)
+    : addBusinessMinutes(from, remainingMinutes, input.calendar);
 }
+
+const latest = (a: Date, b: Date | null) => (b && b > a ? b : a);
 
 function earliest(a: Date | null, b: Date | null): Date | null {
   if (!a) return b;

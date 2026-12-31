@@ -47,6 +47,7 @@ const resolution = (
   computeSla({
     events,
     firstPublicCommentAt: null,
+    scheduledFor: null,
     modality,
     targets: { firstResponseMinutes: 60, resolutionMinutes: 600 },
     calendar: LA_PAZ,

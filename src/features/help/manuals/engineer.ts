@@ -39,7 +39,7 @@ export const ENGINEER_MANUAL: Manual = {
         "«Respuesta predefinida», sobre el comentario, pone un texto de tu área ya completado con los datos del ticket; edítalo antes de comentar.",
         "Si el ticket es parte de un incidente mayor, un aviso arriba lo enlaza: las actualizaciones del incidente llegan como comentarios públicos y, al resolverse, tu ticket queda resuelto.",
         "Marcar resuelto cuando termina el trabajo; el coordinador o el gerente lo cierra.",
-        "El semáforo de SLA indica cuánto tiempo queda para responder y resolver.",
+        "El semáforo de SLA indica cuánto tiempo queda para responder y resolver. Si el ticket tiene «Programado para», cuenta desde esa fecha.",
       ],
     },
     {
@@ -47,7 +47,7 @@ export const ENGINEER_MANUAL: Manual = {
       steps: [
         "En la pestaña Documentación del ticket enlazas los proyectos de documentación de su cliente.",
         "Si el ticket es de un proyecto con documentación enlazada, la ves como «Desde el proyecto …»; la quita solo quien gestiona el proyecto.",
-        "Con el ticket resuelto o cerrado, «Escribir lección aprendida» la guarda en una fase de un proyecto enlazado; la lección recuerda el ticket y el proyecto la muestra con «Desde el ticket #N».",
+        "Con el ticket resuelto o cerrado, «Escribir lección aprendida» la guarda en una fase de un proyecto enlazado; la lección recuerda el ticket y el proyecto la muestra con «Desde el ticket» y su código.",
         "«Lecciones relacionadas», en la misma pestaña, muestra hasta 5 lecciones de otros trabajos parecidos a este ticket por su título y su descripción: léelas antes de empezar.",
         "La ve todo el personal de DIMA: no escribas costos, márgenes ni contraseñas. Las encuentras después con Ctrl+K por su título.",
       ],

@@ -8,6 +8,7 @@ import type { Tx } from "@/server/db";
 import { evaluateSla } from "@/server/sla/evaluate-sla";
 import { changeTicketStatusRecord } from "@/server/tickets/change-ticket-status-record";
 import { createTicketRecord } from "@/server/tickets/create-ticket-record";
+import { setTicketScheduleRecord } from "@/server/tickets/set-ticket-schedule";
 import { saveSlaPolicy } from "./sla-fixtures";
 import {
   createCvFixture,
@@ -138,6 +139,55 @@ describe("SLA del ticket", () => {
       status: "CUMPLIDO",
       elapsedMinutes: 100,
       metAt: at(260),
+    });
+  });
+
+  it("programar mueve el reloj a su fecha; solo quien asigna el encargado y antes de empezar", async () => {
+    const { ticketId, coordinator, engineer } = await newTicket();
+    const schedule = (
+      user: typeof coordinator,
+      scheduledFor: Date | null,
+      minute: number,
+    ) =>
+      run((tx) =>
+        setTicketScheduleRecord(
+          tx,
+          user,
+          { ticketId, scheduledFor },
+          at(minute),
+        ),
+      );
+    await evaluateSla(db, { now: () => at(50) });
+    expect(await schedule(engineer, at(5000), 55)).toMatchObject({
+      error: { code: "FORBIDDEN" },
+    });
+    expect(await schedule(coordinator, at(10), 55)).toMatchObject({
+      error: { code: "VALIDATION" },
+    });
+    expect(await schedule(coordinator, at(5000), 55)).toMatchObject({
+      ok: true,
+    });
+    expect((await measurements(ticketId)).PRIMERA_RESPUESTA).toMatchObject({
+      status: "EN_CURSO",
+      elapsedMinutes: 0,
+      dueAt: at(5060),
+      alertedAt: null,
+    });
+
+    const move = (to: "EN_PROGRESO" | "RESUELTO", minute: number) =>
+      run((tx) =>
+        changeTicketStatusRecord(tx, engineer, { ticketId, to }, at(minute)),
+      );
+    await move("EN_PROGRESO", 5010);
+    expect(await schedule(coordinator, null, 5020)).toMatchObject({
+      error: { code: "INVALID_STATE" },
+    });
+    await move("RESUELTO", 5180);
+    const sla = await measurements(ticketId);
+    expect(sla.PRIMERA_RESPUESTA.elapsedMinutes).toBe(10);
+    expect(sla.RESOLUCION).toMatchObject({
+      status: "CUMPLIDO",
+      elapsedMinutes: 180,
     });
   });
 

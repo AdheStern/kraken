@@ -152,6 +152,7 @@ async function loadTickets(
       createdAt: true,
       firstResponseAt: true,
       isHistorical: true,
+      scheduledFor: true,
       resolvedAt: true,
       closedAt: true,
       customer: { select: { name: true } },

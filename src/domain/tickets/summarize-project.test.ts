@@ -11,6 +11,7 @@ const ticket = (overrides: Partial<ProjectTicket>): ProjectTicket => ({
   createdAt: at("2026-11-02T08:00"),
   firstResponseAt: null,
   isHistorical: false,
+  scheduledFor: null,
   resolvedAt: null,
   entries: [],
   movements: [],

@@ -24,9 +24,9 @@ export function slaCompliance(outcomes: readonly SlaOutcome[]) {
 }
 
 // POR QUÉ: tiempo de calendario de la creación a la resolución: es lo que vive el cliente, no el reloj del SLA. El
-// trabajo previo cargado cuenta desde su primer tramo (toResolutionStart).
+// trabajo previo cargado cuenta desde su primer tramo y el programado, desde su fecha (toResolutionStart).
 export function medianResolutionMinutes(
-  tickets: readonly (TimedTicket & { resolvedAt: Date | null })[],
+  tickets: readonly TimedTicket[],
 ): number | null {
   return median(
     tickets.flatMap((t) =>

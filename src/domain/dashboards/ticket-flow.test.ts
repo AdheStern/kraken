@@ -21,6 +21,7 @@ const ticket = (patch: Partial<FlowTicket>): FlowTicket => ({
   createdAt: at("2031-03-10T08:00"),
   firstResponseAt: null,
   isHistorical: false,
+  scheduledFor: null,
   resolvedAt: null,
   ...patch,
 });
@@ -80,6 +81,24 @@ describe("summarizeTicketFlow", () => {
     expect(flow).toMatchObject({
       responded: 0,
       avgFirstResponseMinutes: null,
+      avgResolutionMinutes: 180,
+    });
+  });
+
+  it("un ticket programado se mide desde su fecha, no desde que se coordinó", () => {
+    const flow = summarizeTicketFlow(
+      [
+        ticket({
+          status: "RESUELTO",
+          scheduledFor: at("2031-03-18T14:00"),
+          firstResponseAt: at("2031-03-18T14:20"),
+          resolvedAt: at("2031-03-18T17:00"),
+        }),
+      ],
+      MARCH,
+    );
+    expect(flow).toMatchObject({
+      avgFirstResponseMinutes: 20,
       avgResolutionMinutes: 180,
     });
   });

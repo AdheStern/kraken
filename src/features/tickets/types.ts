@@ -76,6 +76,8 @@ export type TicketHeader = {
   areas: { id: string; code: string }[];
   owner: Person | null;
   createdAt: string;
+  // Fecha coordinada con el cliente; el SLA y la duración cuentan desde ella (§2.6).
+  scheduledFor: string | null;
   firstResponseAt: string | null;
   resolvedAt: string | null;
   closedAt: string | null;

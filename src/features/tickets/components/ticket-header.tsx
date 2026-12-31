@@ -39,6 +39,7 @@ export function TicketHeader({ ticket, actions, canRecordSlaBreach }: Props) {
     ],
     ["SLA", MODALITY_LABELS[ticket.slaModality]],
     ["Creado", formatDateTime(ticket.createdAt)],
+    ...scheduledFact(ticket.scheduledFor),
     [
       "Primera respuesta",
       ticket.firstResponseAt
@@ -123,6 +124,10 @@ export function TicketHeader({ ticket, actions, canRecordSlaBreach }: Props) {
       {actions}
     </section>
   );
+}
+
+function scheduledFact(at: string | null): [string, ReactNode][] {
+  return at ? [["Programado para", formatDateTime(at)]] : [];
 }
 
 // POR QUÉ: la respuesta del cliente o, si aún no hay, en qué punto está el ciclo (§2.11, decisión 2026-12-09).

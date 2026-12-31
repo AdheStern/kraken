@@ -18,6 +18,7 @@ export type TicketSummary = {
   pendingMinutes: number;
   durationMinutes: number | null;
   isHistorical: boolean;
+  isScheduled: boolean;
   entries: { total: number; manual: number; late: number };
   subtasks: { done: number; total: number };
   comments: number;
@@ -42,6 +43,8 @@ export async function getTicketSummary(
       createdAt: true,
       firstResponseAt: true,
       isHistorical: true,
+      scheduledFor: true,
+      resolvedAt: true,
       closedAt: true,
       _count: { select: { comments: true } },
       subtasks: { select: { id: true, title: true, status: true } },
@@ -91,6 +94,7 @@ export async function getTicketSummary(
         )
       : null,
     isHistorical: ticket.isHistorical,
+    isScheduled: ticket.scheduledFor !== null,
     entries: {
       total: ticket.timeEntries.length,
       manual: ticket.timeEntries.filter((e) => e.source === "MANUAL").length,

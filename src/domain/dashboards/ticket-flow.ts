@@ -4,6 +4,7 @@
 import {
   type TimedTicket,
   toResolutionStart,
+  toServiceStart,
 } from "../tickets/resolution-start";
 import { sharePct } from "./stats";
 
@@ -11,7 +12,6 @@ export type FlowTicket = TimedTicket & {
   customerId: string;
   customerName: string;
   status: string;
-  resolvedAt: Date | null;
 };
 
 export type TicketFlow = {
@@ -38,7 +38,7 @@ const RESOLVED = new Set(["RESUELTO", "CERRADO"]);
 
 // REGLA: el % de resolución es sobre los que entraron en el periodo, sin los cancelados; la respuesta y la
 // resolución promedian lo que ocurrió en el periodo, como el SLA y la mediana de resolución (§2.7, §6). El
-// trabajo previo cargado no tiene primera respuesta: su fecha es la del primer tramo.
+// trabajo previo cargado no tiene primera respuesta: su fecha es la del primer tramo. Uno programado se mide desde su fecha.
 export function summarizeTicketFlow(
   tickets: readonly FlowTicket[],
   period: Period,
@@ -48,7 +48,9 @@ export function summarizeTicketFlow(
   const resolved = created.filter((t) => RESOLVED.has(t.status)).length;
   const responses = tickets.flatMap((t) => {
     const at = t.isHistorical ? null : firstResponse(t);
-    return at && within(at, period) ? [minutesBetween(t.createdAt, at)] : [];
+    return at && within(at, period)
+      ? [minutesBetween(toServiceStart(t), at)]
+      : [];
   });
   const resolutions = tickets.flatMap((t) =>
     t.resolvedAt && within(t.resolvedAt, period)

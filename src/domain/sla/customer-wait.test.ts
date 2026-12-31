@@ -7,6 +7,7 @@ const T0 = new Date("2026-10-19T13:00:00Z");
 const at = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
 const base = {
   modality: "H24X7" as const,
+  scheduledFor: null,
   targets: { firstResponseMinutes: 60, resolutionMinutes: 480 },
   calendar: { slots: [], holidays: new Set<string>() },
 };
@@ -35,6 +36,29 @@ describe("toCustomerWait", () => {
       pausedMinutes: 60 + 1440,
       pauses: 2,
       latePauses: 1,
+    });
+  });
+
+  it("la vida de un ticket programado empieza en su fecha", () => {
+    const wait = toCustomerWait(
+      {
+        ...base,
+        scheduledFor: at(1000),
+        events: [
+          { to: "ASIGNADO", at: at(0) },
+          { to: "EN_PROGRESO", at: at(1010) },
+          { to: "EN_ESPERA_CLIENTE", at: at(1050) },
+          { to: "EN_PROGRESO", at: at(1080) },
+        ],
+        resolvedAt: at(1200),
+      },
+      75,
+    );
+    expect(wait).toEqual({
+      lifeMinutes: 200,
+      pausedMinutes: 30,
+      pauses: 1,
+      latePauses: 0,
     });
   });
 

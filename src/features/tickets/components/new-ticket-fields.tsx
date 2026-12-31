@@ -1,6 +1,6 @@
 // src/features/tickets/components/new-ticket-fields.tsx
-// Campos del alta de ticket: cliente, ciudad, áreas, proyecto, bolsa, SLA, prioridad, título, descripción y
-// encargado. Proyectos, bolsas e ingenieros se filtran por cliente y áreas; al cambiarlos se sueltan los que ya no
+// Campos del alta de ticket: cliente, ciudad, áreas, proyecto, bolsa, SLA, prioridad, título, descripción,
+// encargado y fecha programada. Proyectos, bolsas e ingenieros se filtran por cliente y áreas; al cambiarlos se sueltan los que ya no
 // valen.
 "use client";
 
@@ -24,6 +24,7 @@ import type { CreateTicketInput } from "../schemas/ticket-schemas";
 import { PRIORITY_LABELS } from "../ticket-labels";
 import { NewTicketBagFields } from "./new-ticket-bag-fields";
 import { staleTicketChoices, ticketChoices } from "./new-ticket-choices";
+import { NewTicketScheduleField } from "./new-ticket-schedule-field";
 
 // POR QUÉ: cliente y ciudad vacíos son "" para que zod muestre su mensaje; proyecto y encargado son opcionales.
 const REQUIRED = new Set(["customerId", "cityId"]);
@@ -178,7 +179,6 @@ export function NewTicketFields({ form, options }: Props) {
         label="Encargado (opcional)"
         htmlFor="new-ticket-ownerId"
         error={errors.ownerId?.message}
-        className="sm:col-span-2"
       >
         {combo(
           "ownerId",
@@ -186,6 +186,7 @@ export function NewTicketFields({ form, options }: Props) {
           areaIds.length ? "Asignar después" : "Elige primero las áreas",
         )}
       </FormField>
+      <NewTicketScheduleField form={form} />
     </>
   );
 }

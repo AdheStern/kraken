@@ -43,6 +43,7 @@ const ticket = (over: Partial<EngineerTicket>): EngineerTicket => ({
   createdAt: lp("2026-10-05T09:00"),
   firstResponseAt: null,
   isHistorical: false,
+  scheduledFor: null,
   resolvedAt: null,
   closedAt: null,
   chargedMinutes: 0,

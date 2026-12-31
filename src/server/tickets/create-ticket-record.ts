@@ -12,6 +12,7 @@ import { applyStatusChange } from "./apply-status-change";
 import { isTicketEngineer } from "./load-ticket-access";
 import { notifyOwnerAssigned } from "./notify-owner-assigned";
 import { prepareRequestLink } from "./prepare-request-link";
+import { scheduleIssue } from "./set-ticket-schedule";
 import {
   createTemplateSubtasks,
   loadTemplateSubtasks,
@@ -31,6 +32,8 @@ export type NewTicket = {
   title: string;
   description: string;
   ownerId: string | null;
+  // Trabajo coordinado para una fecha: el SLA y la duración cuentan desde ella (§2.6).
+  scheduledFor?: Date | null;
   requestId?: string | null;
   templateId?: string | null;
 };
@@ -46,7 +49,9 @@ export async function createTicketRecord(
       "FORBIDDEN",
       "Solo puedes crear tickets de las áreas que coordinas o gerencias.",
     );
-  const issue = await validateReferences(tx, input);
+  const issue =
+    scheduleIssue(input.scheduledFor, now) ??
+    (await validateReferences(tx, input));
   if (issue) return actionError("VALIDATION", issue);
   const bag = await loadInitialBag(tx, user, input);
   if (typeof bag === "string") return actionError("VALIDATION", bag);
@@ -70,6 +75,7 @@ export async function createTicketRecord(
       description: input.description,
       createdById: user.id,
       createdAt: now,
+      scheduledFor: input.scheduledFor ?? null,
       areas: { create: input.areaIds.map((areaId) => ({ areaId })) },
       ...(bag && { bags: { create: { bagId: bag.id, priority: 1 } } }),
     },

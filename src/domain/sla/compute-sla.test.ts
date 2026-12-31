@@ -27,6 +27,7 @@ const sla = (
   computeSla({
     events: events.map(([to, at]) => ({ to, at: lp(at) })),
     firstPublicCommentAt: null,
+    scheduledFor: null,
     modality: "H8X5",
     targets: { firstResponseMinutes: 60, resolutionMinutes: 240 },
     calendar: LA_PAZ,
@@ -126,6 +127,45 @@ describe("computeSla", () => {
       status: "CUMPLIDO",
       metAt: lp("2026-10-19T09:45"),
     });
+  });
+
+  it("programado: no corre antes de su fecha y vence contando desde ella", () => {
+    const scheduledFor = lp("2026-10-23T14:00");
+    const before = sla([["ASIGNADO", "2026-10-19T09:00"]], "2026-10-21T10:00", {
+      scheduledFor,
+    });
+    expect(before[1]).toMatchObject({ status: "EN_CURSO", elapsedMinutes: 0 });
+    expect(before[1].dueAt).toEqual(lp("2026-10-23T18:00"));
+    const [, resolution] = sla(
+      [
+        ["ASIGNADO", "2026-10-19T09:00"],
+        ["EN_PROGRESO", "2026-10-23T14:10"],
+        ["RESUELTO", "2026-10-23T16:00"],
+      ],
+      "2026-10-23T17:00",
+      { scheduledFor },
+    );
+    expect(resolution).toMatchObject({
+      status: "CUMPLIDO",
+      elapsedMinutes: 120,
+    });
+  });
+
+  it("programado y resuelto antes de su fecha: cumple sin consumir reloj, también en 24x7", () => {
+    for (const modality of ["H8X5", "H24X7"] as const)
+      expect(
+        sla(
+          [
+            ["EN_PROGRESO", "2026-10-19T09:00"],
+            ["RESUELTO", "2026-10-19T12:00"],
+          ],
+          "2026-10-19T12:00",
+          { scheduledFor: lp("2026-10-23T14:00"), modality },
+        ).map((c) => [c.status, c.elapsedMinutes]),
+      ).toEqual([
+        ["CUMPLIDO", 0],
+        ["CUMPLIDO", 0],
+      ]);
   });
 
   it("exige el evento de alta", () => {

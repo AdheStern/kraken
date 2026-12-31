@@ -86,6 +86,7 @@ describe("horas y tickets", () => {
       createdAt: created,
       firstResponseAt: null,
       isHistorical: false,
+      scheduledFor: null,
       resolvedAt: new Date(created.getTime() + minutes * 60_000),
     });
     expect(medianResolutionMinutes([after(60), after(180), after(30)])).toBe(

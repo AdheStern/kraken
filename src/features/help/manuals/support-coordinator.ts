@@ -12,6 +12,7 @@ export const SUPPORT_COORDINATOR_MANUAL: Manual = {
       steps: [
         "Tickets → Nuevo ticket: cliente, ciudad, área, prioridad y descripción. Un ticket es de soporte o de un proyecto.",
         "Si ya sabes qué bolsa paga el ticket, elígela al crearlo: queda como prioridad 1 y el SLA toma su modalidad (8x5 o 24x7).",
+        "Si el trabajo se coordinó para otro día, llena «Programado para» con su fecha y hora al crear el ticket, o después con «Programar» mientras nadie lo haya empezado: el SLA y la duración cuentan desde esa fecha.",
         "Asignar encargado: un solo ingeniero; él crea las subtareas y las reparte.",
         "Los proyectos (nombre, cliente, áreas y fechas) se crean en Tickets → Proyectos.",
       ],

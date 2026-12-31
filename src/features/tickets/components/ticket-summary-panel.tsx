@@ -43,7 +43,9 @@ export function TicketSummaryPanel({ summary: s }: { summary: TicketSummary }) {
           hint={
             s.isHistorical
               ? "Desde el primer registro hasta el cierre"
-              : "Desde que se creó hasta el cierre"
+              : s.isScheduled
+                ? "Desde la fecha programada (o desde que se atendió, si fue antes) hasta el cierre"
+                : "Desde que se creó hasta el cierre"
           }
         />
       </div>

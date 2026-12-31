@@ -48,6 +48,7 @@ describe("slaByCustomer", () => {
           createdAt: new Date("2031-03-10T12:00:00Z"),
           firstResponseAt: null,
           isHistorical: false,
+          scheduledFor: null,
           resolvedAt: null,
         },
       ],

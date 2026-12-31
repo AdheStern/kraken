@@ -29,6 +29,11 @@ export function toCustomerWait(
     .sort((a, b) => a.at.getTime() - b.at.getTime());
   if (events.length === 0)
     return { lifeMinutes: 0, pausedMinutes: 0, pauses: 0, latePauses: 0 };
+  // REGLA: la vida de un ticket programado empieza en su fecha (§2.6).
+  const start = Math.max(
+    events[0].at.getTime(),
+    input.scheduledFor?.getTime() ?? 0,
+  );
   let pausedMs = 0;
   let pauses = 0;
   let latePauses = 0;
@@ -37,11 +42,14 @@ export function toCustomerWait(
     if (events[i - 1]?.to === "EN_ESPERA_CLIENTE") return;
     pauses += 1;
     const end = events[i + 1]?.at ?? input.resolvedAt;
-    pausedMs += end.getTime() - event.at.getTime();
+    pausedMs += Math.max(
+      0,
+      end.getTime() - Math.max(event.at.getTime(), start),
+    );
     if (resolutionPctAt(input, events.slice(0, i), event.at) >= alertPct)
       latePauses += 1;
   });
-  const lifeMs = input.resolvedAt.getTime() - events[0].at.getTime();
+  const lifeMs = Math.max(0, input.resolvedAt.getTime() - start);
   return {
     lifeMinutes: Math.floor(lifeMs / MINUTE_MS),
     pausedMinutes: Math.floor(pausedMs / MINUTE_MS),

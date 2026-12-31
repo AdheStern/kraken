@@ -1,5 +1,5 @@
 // src/features/tickets/components/ticket-actions.tsx
-// Acciones del detalle según los permisos: mover el estado, asignar encargado, cerrar con descuento de horas
+// Acciones del detalle según los permisos: mover el estado, asignar encargado, programar, cerrar con descuento de horas
 // y reabrir (AGENTS.md §8; el servidor vuelve a validar cada una).
 "use client";
 
@@ -11,6 +11,7 @@ import type { TicketDetail, TicketProjection, WorkStatus } from "../types";
 import { AssignOwnerDialog } from "./assign-owner-dialog";
 import { CloseTicketDialog } from "./close-ticket-dialog";
 import { ReopenTicketDialog } from "./reopen-ticket-dialog";
+import { ScheduleTicketDialog } from "./schedule-ticket-dialog";
 import { useTicketAction } from "./use-ticket-action";
 
 type Props = Pick<TicketDetail, "ticket" | "permissions" | "engineers"> & {
@@ -27,6 +28,7 @@ export function TicketActions({
   const { transitions, canClose } = permissions;
   const isFinished =
     ticket.status === "CERRADO" || ticket.status === "CANCELADO";
+  const isWaiting = ticket.status === "NUEVO" || ticket.status === "ASIGNADO";
   const move = (to: WorkStatus) =>
     run(() => changeTicketStatus({ ticketId: ticket.id, to }));
   if (transitions.length === 0 && !canClose) return null;
@@ -67,6 +69,12 @@ export function TicketActions({
             ticketId={ticket.id}
             ownerId={ticket.owner?.id ?? null}
             engineers={engineers}
+          />
+        )}
+        {canClose && isWaiting && (
+          <ScheduleTicketDialog
+            ticketId={ticket.id}
+            scheduledFor={ticket.scheduledFor}
           />
         )}
         {transitions.includes("CANCELADO") && (

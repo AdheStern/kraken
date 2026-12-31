@@ -82,6 +82,7 @@ export async function getTicketDetail(
       areas: t.areas.map((a) => a.area),
       owner: t.owner ? toPerson(t.owner) : null,
       createdAt: t.createdAt.toISOString(),
+      scheduledFor: t.scheduledFor?.toISOString() ?? null,
       firstResponseAt: t.firstResponseAt?.toISOString() ?? null,
       resolvedAt: t.resolvedAt?.toISOString() ?? null,
       closedAt: t.closedAt?.toISOString() ?? null,

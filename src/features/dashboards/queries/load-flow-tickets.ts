@@ -27,6 +27,7 @@ export async function loadFlowTickets(
       createdAt: true,
       firstResponseAt: true,
       isHistorical: true,
+      scheduledFor: true,
       resolvedAt: true,
       customer: { select: { id: true, name: true } },
     },
@@ -38,6 +39,7 @@ export async function loadFlowTickets(
     createdAt: t.createdAt,
     firstResponseAt: t.firstResponseAt,
     isHistorical: t.isHistorical,
+    scheduledFor: t.scheduledFor,
     resolvedAt: t.resolvedAt,
   }));
 }

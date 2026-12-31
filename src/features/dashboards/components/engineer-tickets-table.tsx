@@ -62,7 +62,7 @@ export function EngineerTicketsTable({
                       href={`/tickets/${t.id}`}
                       className="text-primary hover:underline"
                     >
-                      #{t.number} {t.title}
+                      {t.code} {t.title}
                     </Link>
                     {t.slaMissed && (
                       <span className="ml-2 rounded-full bg-destructive/10 px-1.5 text-xs text-destructive">

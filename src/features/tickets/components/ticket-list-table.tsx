@@ -1,5 +1,5 @@
 // src/features/tickets/components/ticket-list-table.tsx
-// Vista de lista de tickets: tabla ordenable con número, título, cliente, áreas, prioridad, estado, encargado,
+// Vista de lista de tickets: tabla ordenable con código, título, cliente, áreas, prioridad, estado, encargado,
 // SLA y última actualización, y su paginación (AGENTS.md §5). La usan /tickets y el detalle de un proyecto.
 import Link from "next/link";
 import { PersonAvatar } from "@/components/app-shell/person-avatar";
@@ -77,9 +77,9 @@ export function TicketListTable({
           <TableHeader>
             <TableRow>
               <TicketListSortHead
-                column="numero"
-                label="#"
-                className="w-20"
+                column="codigo"
+                label="Código"
+                className="w-32"
                 {...head}
               />
               <TicketListSortHead column="titulo" label="Título" {...head} />
@@ -110,12 +110,12 @@ export function TicketListTable({
           <TableBody>
             {rows.map((t) => (
               <TableRow key={t.id} className="relative">
-                <TableCell className="font-medium tabular-nums">
+                <TableCell className="font-medium whitespace-nowrap tabular-nums">
                   <Link
                     href={toTicketHref(t.id, from)}
                     className="after:absolute after:inset-0 hover:underline"
                   >
-                    #{t.number}
+                    {t.code}
                   </Link>
                 </TableCell>
                 <TableCell className="max-w-72 truncate">{t.title}</TableCell>

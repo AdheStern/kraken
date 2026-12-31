@@ -1,6 +1,6 @@
 // src/features/dashboards/components/week-ticket-chips.tsx
 // Un día de un ingeniero en el calendario de la semana: las horas que registró y los tickets que trabajó como
-// fichas «#N título» (hasta 3 y «+K más»); un ticket que el usuario no ve va sin número ni enlace (regla 7).
+// fichas «código y título» (hasta 3 y «+K más»); un ticket que el usuario no ve va sin número ni enlace (regla 7).
 import Link from "next/link";
 import { formatMinutes } from "@/lib/format-minutes";
 import type { WeekTicketChip } from "../workload-types";
@@ -30,12 +30,10 @@ export function WeekTicketChips({
             {ticket ? (
               <Link
                 href={`/tickets/${ticket.id}`}
-                title={`#${ticket.number} ${ticket.title}`}
+                title={`${ticket.code} ${ticket.title}`}
                 className={`${CHIP} hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none`}
               >
-                <span className="font-medium tabular-nums">
-                  #{ticket.number}
-                </span>{" "}
+                <span className="font-medium tabular-nums">{ticket.code}</span>{" "}
                 {ticket.title}
               </Link>
             ) : (

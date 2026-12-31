@@ -147,7 +147,7 @@ export type TermUsageView = {
 
 export type SlaWatchRow = {
   ticketId: string;
-  number: number;
+  code: string;
   title: string;
   customerName: string;
   ownerName: string | null;
@@ -236,7 +236,7 @@ export type EngineerRow = {
 
 export type EngineerTicketRow = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   customerName: string;
   status: string;

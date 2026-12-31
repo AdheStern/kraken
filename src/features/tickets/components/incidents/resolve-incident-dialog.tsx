@@ -67,13 +67,13 @@ export function ResolveIncidentDialog({ incidentId, preview }: Props) {
           <p>
             {count === 0
               ? "Ningún ticket pasará a resuelto."
-              : `${count} ${count === 1 ? "ticket pasará" : "tickets pasarán"} a resuelto: ${preview.resolve.map((n) => `#${n}`).join(", ")}.`}
+              : `${count} ${count === 1 ? "ticket pasará" : "tickets pasarán"} a resuelto: ${preview.resolve.join(", ")}.`}
           </p>
           {preview.skipped.length > 0 && (
             <ul className="mt-2 list-disc pl-5 text-muted-foreground">
               {preview.skipped.map((s) => (
-                <li key={s.number}>
-                  #{s.number} se omite: {SKIP_REASON_LABELS[s.reason]}.
+                <li key={s.code}>
+                  {s.code} se omite: {SKIP_REASON_LABELS[s.reason]}.
                 </li>
               ))}
             </ul>

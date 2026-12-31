@@ -14,7 +14,7 @@ export async function listMajorIncidents(
     take: 200,
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       status: true,
       priority: true,
@@ -27,7 +27,7 @@ export async function listMajorIncidents(
   });
   return incidents.map((i) => ({
     id: i.id,
-    number: i.number,
+    code: i.code,
     title: i.title,
     status: i.status,
     priority: i.priority,

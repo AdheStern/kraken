@@ -25,7 +25,7 @@ export async function HeaderTimer() {
           className="text-sm"
         />
         <span className="hidden max-w-48 truncate text-muted-foreground sm:inline">
-          #{timer.ticketNumber} · {timer.subtaskTitle ?? timer.ticketTitle}
+          {timer.ticketCode} · {timer.subtaskTitle ?? timer.ticketTitle}
         </span>
       </Link>
       <TimerButtons size="sm" timer={timer} />

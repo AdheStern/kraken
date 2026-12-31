@@ -89,7 +89,7 @@ async function alert(
       ...(ticket.ownerId ? [ticket.ownerId] : []),
       ...coordinators.map((c) => c.userId),
     ],
-    title: `Ticket #${ticket.number}: ${breached ? "superó" : `va al ${clock.pct}% de`} su SLA de ${KIND_TEXT[clock.kind]}`,
+    title: `Ticket ${ticket.code}: ${breached ? "superó" : `va al ${clock.pct}% de`} su SLA de ${KIND_TEXT[clock.kind]}`,
     body: `«${ticket.title}». ${breached ? "Ya pasó el tiempo comprometido." : "Atiéndelo antes de que venza."}`,
     link: `/tickets/${ticket.id}`,
   });

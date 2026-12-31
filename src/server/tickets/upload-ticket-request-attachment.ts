@@ -31,7 +31,7 @@ export async function uploadTicketRequestAttachment(
     );
   const request = await prisma.ticketRequest.findUnique({
     where: { id: requestId },
-    select: { number: true, requesterId: true },
+    select: { code: true, requesterId: true },
   });
   // REGLA: adjunta quien pidió la solicitud, como quien la retira (§2.6).
   if (!request || !canWithdrawTicketRequest(user, request))
@@ -41,7 +41,7 @@ export async function uploadTicketRequestAttachment(
   const fileName = toSafeFileName(file.name);
   const mimeType = file.type || "application/octet-stream";
   const stored = await store.put(
-    `solicitudes/${request.number}/${randomUUID()}-${fileName}`,
+    `solicitudes/${request.code}/${randomUUID()}-${fileName}`,
     data,
     mimeType,
   );

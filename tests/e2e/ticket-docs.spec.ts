@@ -100,5 +100,7 @@ test("el coordinador enlaza el ticket, lo resuelve y escribe la lección", async
   await expect(
     phase.getByRole("button", { name: LESSON, exact: true }),
   ).toBeVisible();
-  await expect(phase.getByText(/Desde el ticket #\d+/)).toBeVisible();
+  await expect(
+    phase.getByText(/Desde el ticket (SOP|PRY)\d{2}-\d+/),
+  ).toBeVisible();
 });

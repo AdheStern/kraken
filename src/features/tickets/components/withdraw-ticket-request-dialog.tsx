@@ -17,9 +17,9 @@ import {
 } from "@/components/ui/dialog";
 import { withdrawTicketRequest } from "../actions/withdraw-ticket-request";
 
-type Props = { requestId: string; number: number };
+type Props = { requestId: string; code: string };
 
-export function WithdrawTicketRequestDialog({ requestId, number }: Props) {
+export function WithdrawTicketRequestDialog({ requestId, code }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export function WithdrawTicketRequestDialog({ requestId, number }: Props) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Retirar la solicitud #{number}</DialogTitle>
+          <DialogTitle>Retirar la solicitud {code}</DialogTitle>
           <DialogDescription>
             Úsalo si el problema se resolvió o ya no lo necesitas. Deja de
             aparecer a los coordinadores; si vuelve a pasar, crea una nueva.

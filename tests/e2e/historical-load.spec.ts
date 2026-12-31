@@ -103,7 +103,7 @@ test("el coordinador pega trabajo previo, lo carga cerrado y no lo duplica", asy
   ).toBeVisible();
 
   await page
-    .getByRole("link", { name: /^#\d+$/ })
+    .getByRole("link", { name: /^(SOP|PRY)\d{2}-[\d-]+$/ })
     .first()
     .click();
   await expect(

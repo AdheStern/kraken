@@ -34,6 +34,7 @@ export function ProjectList({ projects }: { projects: ProjectView[] }) {
               )}
             </p>
             <p className="truncate text-xs text-muted-foreground">
+              <span className="font-medium tabular-nums">{p.code}</span> ·{" "}
               {p.customerName} · {p.areaCodes.join(" / ")}
               {(p.startsOn || p.endsOn) &&
                 ` · ${p.startsOn ?? "…"} → ${p.endsOn ?? "…"}`}

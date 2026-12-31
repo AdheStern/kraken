@@ -54,7 +54,7 @@ export function CustomerTicketView({
     <div className="grid gap-5">
       <header>
         <h1 className="text-2xl font-semibold tracking-[-0.02em] break-words">
-          #{ticket.number} {ticket.title}
+          {ticket.code} {ticket.title}
         </h1>
         <p className="mt-2 text-sm whitespace-pre-line text-muted-foreground">
           {ticket.description}

@@ -15,6 +15,7 @@ export async function listProjects(user: SessionUser): Promise<ProjectView[]> {
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
     select: {
       id: true,
+      code: true,
       name: true,
       status: true,
       startsOn: true,
@@ -26,6 +27,7 @@ export async function listProjects(user: SessionUser): Promise<ProjectView[]> {
   });
   return projects.map((p) => ({
     id: p.id,
+    code: p.code,
     name: p.name,
     status: p.status,
     customerName: p.customer.name,

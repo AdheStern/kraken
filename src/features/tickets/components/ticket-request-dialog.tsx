@@ -57,7 +57,7 @@ export function TicketRequestDialog({ areas, filesEnabled }: Props) {
       return setServerError("Quita los archivos de más de 20 MB.");
     const result = await createTicketRequest(values);
     if (!result.ok) return setServerError(result.error.message);
-    const { requestId, number } = result.data;
+    const { requestId, code } = result.data;
     const failed = await uploadEach(files, (file) => {
       const data = new FormData();
       data.set("requestId", requestId);
@@ -71,7 +71,7 @@ export function TicketRequestDialog({ areas, filesEnabled }: Props) {
     // POR QUÉ: la solicitud ya existe; reenviarla la duplicaría. Se avisa y el archivo va en el ticket.
     if (failed.length > 0)
       window.alert(
-        `La solicitud #${number} se envió, pero no se subieron: ${failed.join(", ")}. Envíalos al encargado cuando tomen el ticket.`,
+        `La solicitud ${code} se envió, pero no se subieron: ${failed.join(", ")}. Envíalos al encargado cuando tomen el ticket.`,
       );
   }
 

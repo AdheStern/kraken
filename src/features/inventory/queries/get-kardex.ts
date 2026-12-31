@@ -78,7 +78,7 @@ const LINE_SELECT = {
           },
         },
       },
-      ticket: { select: { id: true, number: true } },
+      ticket: { select: { id: true, code: true } },
       transfer: { select: { number: true } },
       actor: { select: { user: { select: { name: true } } } },
     },

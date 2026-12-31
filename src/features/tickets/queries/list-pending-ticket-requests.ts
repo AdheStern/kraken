@@ -9,7 +9,7 @@ import type { RequestAttachmentView } from "./list-my-ticket-requests";
 
 export type PendingTicketRequestView = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   description: string;
   areaId: string;
@@ -31,7 +31,7 @@ export async function listPendingTicketRequests(
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       description: true,
       areaId: true,

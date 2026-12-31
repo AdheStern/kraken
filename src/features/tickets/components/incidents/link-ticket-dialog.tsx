@@ -61,7 +61,7 @@ export function LinkTicketDialog({ incidentId, tickets }: Props) {
             onChange={setTicketId}
             placeholder={
               tickets.length > 0
-                ? "Número, título o cliente"
+                ? "Código, título o cliente"
                 : "No tienes tickets abiertos para enlazar"
             }
             disabled={tickets.length === 0}

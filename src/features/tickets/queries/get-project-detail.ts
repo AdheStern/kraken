@@ -20,6 +20,7 @@ export async function getProjectDetail(
     where: { AND: [scopeProjectQuery(user), { id: projectId }] },
     select: {
       id: true,
+      code: true,
       name: true,
       status: true,
       startsOn: true,
@@ -32,6 +33,7 @@ export async function getProjectDetail(
   const areaIds = project.areas.map((a) => a.area.id);
   return {
     id: project.id,
+    code: project.code,
     name: project.name,
     status: project.status,
     customerId: project.customer.id,

@@ -26,7 +26,7 @@ export async function listLinkableTickets(
     take: LIMIT,
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       status: true,
       ownerId: true,
@@ -47,7 +47,7 @@ export async function listLinkableTickets(
     )
     .map((t) => ({
       id: t.id,
-      label: `#${t.number} · ${t.title}`,
+      label: `${t.code} · ${t.title}`,
       hint: t.customer.name,
     }));
 }

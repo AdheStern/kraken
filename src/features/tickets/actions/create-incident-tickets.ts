@@ -47,7 +47,7 @@ export async function createIncidentTickets(
       entity: "tickets.incidente_mayor",
       entityId: parsed.data.incidentId,
       action: "CREAR_TICKETS",
-      after: { ...parsed.data, tickets: result.data.map((t) => t.number) },
+      after: { ...parsed.data, tickets: result.data.map((t) => t.code) },
     });
     return result;
   });

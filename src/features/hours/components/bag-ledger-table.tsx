@@ -61,9 +61,9 @@ export function BagLedgerTable({ entries, isUncapped = false }: Props) {
                 )}
               </td>
               <td className="col-span-2 text-muted-foreground md:px-4 md:py-3">
-                {entry.ticketNumber !== null && (
+                {entry.ticketCode !== null && (
                   <span className="font-medium text-foreground">
-                    Ticket #{entry.ticketNumber}
+                    Ticket {entry.ticketCode}
                     {entry.reason ? " · " : ""}
                   </span>
                 )}

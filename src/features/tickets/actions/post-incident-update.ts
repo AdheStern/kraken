@@ -15,8 +15,8 @@ import {
 export async function postIncidentUpdate(input: IncidentUpdateInput): Promise<
   ActionResult<{
     updateId: string;
-    commented: number[];
-    notAllowed: number[];
+    commented: string[];
+    notAllowed: string[];
   }>
 > {
   const parsed = incidentUpdateSchema.safeParse(input);

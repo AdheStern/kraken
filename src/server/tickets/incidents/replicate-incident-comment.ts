@@ -7,8 +7,8 @@ import { addTicketComment } from "../add-ticket-comment";
 
 export type Replication = {
   // Números de los tickets donde quedó el comentario y de los que el actor no puede comentar.
-  commented: number[];
-  notAllowed: number[];
+  commented: string[];
+  notAllowed: string[];
   // Empresas de los tickets comentados: a sus cuentas del portal se les avisa.
   customerIds: string[];
 };
@@ -26,7 +26,7 @@ export async function replicateIncidentComment(
       status: { notIn: ["CERRADO", "CANCELADO"] },
     },
     orderBy: { number: "asc" },
-    select: { id: true, number: true, customerId: true },
+    select: { id: true, code: true, customerId: true },
   });
   const result: Replication = {
     commented: [],
@@ -43,10 +43,10 @@ export async function replicateIncidentComment(
     // POR QUÉ: un ticket enlazado por su encargado de otra área puede quedar fuera del alcance de quien publica;
     // se informa en vez de revertir la publicación para los demás.
     if (!comment.ok) {
-      result.notAllowed.push(ticket.number);
+      result.notAllowed.push(ticket.code);
       continue;
     }
-    result.commented.push(ticket.number);
+    result.commented.push(ticket.code);
     result.customerIds.push(ticket.customerId);
   }
   result.customerIds = [...new Set(result.customerIds)];

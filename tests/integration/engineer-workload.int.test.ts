@@ -101,7 +101,7 @@ describe("calendario de la semana", () => {
     expect(anaRow?.days[0]?.tickets).toEqual([
       {
         key: open.id,
-        ticket: { id: open.id, number: open.number, title: open.title },
+        ticket: { id: open.id, code: open.code, title: open.title },
       },
     ]);
     expect(anaRow?.days[2]?.tickets).toEqual([

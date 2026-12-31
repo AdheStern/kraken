@@ -141,7 +141,8 @@ async function TicketsResults({
       (!areaCode || t.areaCodes.includes(areaCode)) &&
       (!mine || t.owner?.id === user.id) &&
       (!text ||
-        String(t.number).startsWith(text) ||
+        t.code.toLowerCase().includes(text) ||
+        String(t.previousNumber) === text ||
         t.title.toLowerCase().includes(text)),
   );
   const customers = [

@@ -24,9 +24,9 @@ export async function getTicketOriginLink(
   if (kind === "incident" && id) {
     const incident = await prisma.majorIncident.findFirst({
       where: { AND: [scopeMajorIncidentQuery(user), { id }] },
-      select: { number: true },
+      select: { code: true },
     });
-    if (incident) return { href, label: `Incidente #${incident.number}` };
+    if (incident) return { href, label: `Incidente ${incident.code}` };
   }
   return { href: kind === "list" ? href : "/tickets", label: "Tickets" };
 }

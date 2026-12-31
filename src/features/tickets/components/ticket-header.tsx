@@ -56,7 +56,12 @@ export function TicketHeader({ ticket, actions, canRecordSlaBreach }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold tabular-nums">#{ticket.number}</span>
+            <span className="font-semibold tabular-nums">{ticket.code}</span>
+            {ticket.previousNumber !== null && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                antes #{ticket.previousNumber}
+              </span>
+            )}
             <Badge variant="outline">{STATUS_LABELS[ticket.status]}</Badge>
             <Badge
               variant="secondary"

@@ -72,18 +72,18 @@ describe("listTicketsForExport", () => {
       f.gg,
       params({
         q: f.prefix,
-        orden: "numero",
+        orden: "codigo",
         dir: "asc",
         filas: "10",
         pagina: "9",
       }),
     );
-    expect(rows.map((r) => r.number)).toEqual([f.mine.number, f.other.number]);
+    expect(rows.map((r) => r.code)).toEqual([f.mine.code, f.other.code].sort());
     const closed = await listTicketsForExport(
       f.gg,
       params({ q: f.prefix, estado: "CERRADO" }),
     );
-    expect(closed.map((r) => r.number)).toEqual([f.other.number]);
+    expect(closed.map((r) => r.code)).toEqual([f.other.code]);
     const inProject = await listTicketsForExport(
       f.gg,
       params({ q: f.prefix }),
@@ -98,7 +98,7 @@ describe("listTicketsForExport", () => {
       f.engineer,
       params({ q: f.prefix }),
     );
-    expect(rows.map((r) => r.number)).toEqual([f.mine.number]);
+    expect(rows.map((r) => r.code)).toEqual([f.mine.code]);
   });
 
   it("la hoja lleva etiquetas en español y fechas en hora de La Paz", async () => {

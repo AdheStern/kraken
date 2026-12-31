@@ -7,7 +7,7 @@ export type IncidentStatus = "ACTIVO" | "RESUELTO";
 
 export type MajorIncidentListItem = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   status: IncidentStatus;
   priority: TicketPriority;
@@ -20,7 +20,7 @@ export type MajorIncidentListItem = {
 
 export type IncidentTicketRow = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   customerName: string;
   status: TicketStatus;
@@ -36,8 +36,8 @@ export type IncidentUpdateView = {
 };
 
 export type IncidentResolutionPreview = {
-  resolve: number[];
-  skipped: { number: number; reason: IncidentSkipReason }[];
+  resolve: string[];
+  skipped: { code: string; reason: IncidentSkipReason }[];
 };
 
 export type MajorIncidentDetail = MajorIncidentListItem & {
@@ -64,5 +64,5 @@ export type CustomerIncidentNotice = {
   title: string;
   publicDescription: string;
   latestUpdate: { body: string; createdAt: string } | null;
-  tickets: { id: string; number: number; title: string }[];
+  tickets: { id: string; code: string; title: string }[];
 };

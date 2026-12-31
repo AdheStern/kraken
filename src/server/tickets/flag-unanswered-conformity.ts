@@ -17,7 +17,7 @@ export type FlagUnansweredResult = {
   skipped?: "FERIADO";
 };
 
-type Overdue = { id: string; number: number; areaIds: string[] };
+type Overdue = { id: string; code: string; areaIds: string[] };
 
 export const READY_TO_CLOSE_LINK =
   "/tickets?modo=lista&conformidad=listo&orden=actualizado&dir=asc";
@@ -43,7 +43,7 @@ async function findOverdue(db: PrismaClient, now: Date): Promise<Overdue[]> {
     where: { status: "RESUELTO", conformity: "PENDIENTE" },
     select: {
       id: true,
-      number: true,
+      code: true,
       cityId: true,
       status: true,
       conformity: true,
@@ -58,7 +58,7 @@ async function findOverdue(db: PrismaClient, now: Date): Promise<Overdue[]> {
     if (deadline && isPastDeadline(deadline, now))
       overdue.push({
         id: t.id,
-        number: t.number,
+        code: t.code,
         areaIds: t.areas.map((a) => a.areaId),
       });
   }
@@ -69,7 +69,7 @@ async function flagAndNotify(
   tx: Tx,
   overdue: readonly Overdue[],
 ): Promise<FlagUnansweredResult> {
-  const byUser = new Map<string, number[]>();
+  const byUser = new Map<string, string[]>();
   let flagged = 0;
   for (const t of overdue) {
     // POR QUÉ: el UPDATE condicionado reclama el aviso; si el cliente respondió entretanto, ya no está PENDIENTE.
@@ -80,17 +80,17 @@ async function flagAndNotify(
     if (claimed.count === 0) continue;
     flagged++;
     for (const userId of await closersOf(tx, t.areaIds))
-      byUser.set(userId, [...(byUser.get(userId) ?? []), t.number]);
+      byUser.set(userId, [...(byUser.get(userId) ?? []), t.code]);
   }
-  for (const [userId, numbers] of byUser)
+  for (const [userId, codes] of byUser)
     await notify(tx, {
       event: "TICKET_LISTO_PARA_CERRAR",
       userIds: [userId],
       title:
-        numbers.length === 1
-          ? `El ticket #${numbers[0]} está listo para cerrar`
-          : `${numbers.length} tickets están listos para cerrar`,
-      body: `El cliente no respondió su conformidad en el plazo (${numbers.map((n) => `#${n}`).join(", ")}). Revísalos y ciérralos; podrá calificar unos días después del cierre.`,
+        codes.length === 1
+          ? `El ticket ${codes[0]} está listo para cerrar`
+          : `${codes.length} tickets están listos para cerrar`,
+      body: `El cliente no respondió su conformidad en el plazo (${codes.join(", ")}). Revísalos y ciérralos; podrá calificar unos días después del cierre.`,
       link: READY_TO_CLOSE_LINK,
     });
   return { flagged, notified: byUser.size };

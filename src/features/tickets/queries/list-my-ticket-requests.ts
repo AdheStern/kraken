@@ -14,7 +14,7 @@ export type RequestAttachmentView = { id: string; fileName: string };
 
 export type MyTicketRequestView = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   areaCode: string;
   status: TicketRequestStatus;
@@ -23,7 +23,7 @@ export type MyTicketRequestView = {
   handledAt: string | null;
   attachments: RequestAttachmentView[];
   ticket: {
-    number: number;
+    code: string;
     status: TicketStatus;
     ownerName: string | null;
     updatedAt: string;
@@ -38,7 +38,7 @@ export async function listMyTicketRequests(
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       status: true,
       discardReason: true,
@@ -51,7 +51,7 @@ export async function listMyTicketRequests(
       },
       ticket: {
         select: {
-          number: true,
+          code: true,
           status: true,
           updatedAt: true,
           owner: { select: { user: { select: { name: true } } } },
@@ -65,7 +65,7 @@ export async function listMyTicketRequests(
     createdAt: createdAt.toISOString(),
     handledAt: handledAt?.toISOString() ?? null,
     ticket: ticket && {
-      number: ticket.number,
+      code: ticket.code,
       status: ticket.status,
       ownerName: ticket.owner?.user.name ?? null,
       updatedAt: ticket.updatedAt.toISOString(),

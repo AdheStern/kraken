@@ -69,7 +69,7 @@ export function customerSlaReportSheets(
     {
       name: "Tickets",
       columns: [
-        { header: "Número", key: "number", width: 10, format: "int" },
+        { header: "Código", key: "code", width: 16 },
         { header: "Título", key: "title", width: 44 },
         { header: "Prioridad", key: "priority", width: 11 },
         { header: "Modalidad", key: "modality", width: 10 },
@@ -82,7 +82,7 @@ export function customerSlaReportSheets(
         { header: "Min. en espera del cliente", key: "wait", format: "int" },
       ],
       rows: report.rows.map((r) => ({
-        number: r.number,
+        code: r.code,
         title: r.title,
         priority: PRIORITY_LABELS[r.priority],
         modality: r.modality === "H8X5" ? "8x5" : "24x7",

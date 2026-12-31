@@ -19,7 +19,7 @@ export function IncidentHeader({ incident, actions }: Props) {
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold tabular-nums">
-              Incidente #{incident.number}
+              Incidente {incident.code}
             </span>
             <Badge
               variant={incident.status === "ACTIVO" ? "default" : "secondary"}

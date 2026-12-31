@@ -13,7 +13,7 @@ import {
 
 export async function createTicket(
   input: CreateTicketInput,
-): Promise<ActionResult<{ ticketId: string; number: number }>> {
+): Promise<ActionResult<{ ticketId: string; code: string }>> {
   const parsed = createTicketSchema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);

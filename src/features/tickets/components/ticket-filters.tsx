@@ -1,5 +1,5 @@
 // src/features/tickets/components/ticket-filters.tsx
-// Filtros de los tickets por número o título («/» lleva al buscador), cliente, área, «solo míos» y, en la vista
+// Filtros de los tickets por código o título («/» lleva al buscador), cliente, área, «solo míos» y, en la vista
 // de lista, estado y conformidad del cliente (listos para cerrar, §2.11); viven en la URL.
 "use client";
 
@@ -75,7 +75,7 @@ export function TicketFilters({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Número o título"
+          placeholder="Código o título"
           aria-label="Buscar ticket"
           className="h-9 pl-8"
         />

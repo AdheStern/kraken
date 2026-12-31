@@ -6,7 +6,7 @@ import { z } from "zod";
 import { TicketStatus } from "@/generated/prisma/enums";
 
 export const TICKET_SORT_KEYS = [
-  "numero",
+  "codigo",
   "titulo",
   "cliente",
   "prioridad",
@@ -27,7 +27,7 @@ export type ConformityFilter = (typeof CONFORMITY_FILTERS)[number];
 
 export const TICKET_PAGE_SIZES = [10, 25, 50, 100] as const;
 export const DEFAULT_TICKET_PAGE_SIZE = 25;
-const DEFAULT_SORT: TicketSort = { key: "numero", direction: "desc" };
+const DEFAULT_SORT: TicketSort = { key: "actualizado", direction: "desc" };
 
 const text = z.string().trim().min(1).optional().catch(undefined);
 

@@ -58,7 +58,7 @@ export function IncidentTicketsTable({ incident, actions }: Props) {
                       )}
                       className="font-medium underline-offset-4 hover:underline"
                     >
-                      #{t.number}
+                      {t.code}
                     </Link>
                   </TableCell>
                   <TableCell>{t.customerName}</TableCell>
@@ -71,7 +71,7 @@ export function IncidentTicketsTable({ incident, actions }: Props) {
                       <UnlinkTicketButton
                         incidentId={incident.id}
                         ticketId={t.id}
-                        number={t.number}
+                        code={t.code}
                       />
                     )}
                   </TableCell>

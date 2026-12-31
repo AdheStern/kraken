@@ -33,7 +33,7 @@ export function CustomerTicketList({
             href={`/cliente/tickets/${t.id}`}
             className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-muted/40"
           >
-            <span className="font-medium tabular-nums">#{t.number}</span>
+            <span className="font-medium tabular-nums">{t.code}</span>
             <span className="min-w-0 flex-1 truncate">{t.title}</span>
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${PRIORITY_CLASSES[t.priority]}`}

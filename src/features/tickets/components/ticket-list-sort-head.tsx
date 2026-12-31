@@ -13,7 +13,7 @@ import {
 
 // POR QUÉ: números y fechas empiezan por lo más reciente y la prioridad por la crítica; los textos, de la A a la Z.
 const FIRST_DIRECTION: Record<TicketSortKey, "asc" | "desc"> = {
-  numero: "desc",
+  codigo: "desc",
   titulo: "asc",
   cliente: "asc",
   prioridad: "desc",

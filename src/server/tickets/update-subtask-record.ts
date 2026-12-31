@@ -44,7 +44,7 @@ export async function updateSubtaskRecord(
         completedAt: input.status === "COMPLETADA" ? now : null,
       }),
     },
-    select: { ticket: { select: { id: true, number: true } } },
+    select: { ticket: { select: { id: true, code: true } } },
   });
   if (input.assigneeId && input.assigneeId !== subtask.assigneeId)
     await notifyOwnerAssigned(

@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { unlinkTicketFromIncident } from "../../actions/unlink-ticket-from-incident";
 import { useTicketAction } from "../use-ticket-action";
 
-type Props = { incidentId: string; ticketId: string; number: number };
+type Props = { incidentId: string; ticketId: string; code: string };
 
-export function UnlinkTicketButton({ incidentId, ticketId, number }: Props) {
+export function UnlinkTicketButton({ incidentId, ticketId, code }: Props) {
   const { run, isPending, error } = useTicketAction();
   return (
     <span className="flex items-center justify-end gap-2">
@@ -22,7 +22,7 @@ export function UnlinkTicketButton({ incidentId, ticketId, number }: Props) {
         size="sm"
         variant="ghost"
         disabled={isPending}
-        aria-label={`Quitar el ticket #${number} del incidente`}
+        aria-label={`Quitar el ticket ${code} del incidente`}
         onClick={() =>
           run(() => unlinkTicketFromIncident({ incidentId, ticketId }))
         }

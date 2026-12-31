@@ -32,10 +32,10 @@ export async function notifyTicketRequester(
   const request = await tx.ticketRequest.findUnique({
     where: { ticketId },
     select: {
-      number: true,
+      code: true,
       requesterId: true,
       customerId: true,
-      ticket: { select: { number: true, title: true } },
+      ticket: { select: { code: true, title: true } },
     },
   });
   if (!request?.ticket || request.requesterId === actorId) return;
@@ -44,8 +44,8 @@ export async function notifyTicketRequester(
   await notify(tx, {
     event: "SOLICITUD_ESTADO",
     userIds: [request.requesterId],
-    title: `Tu ticket #${request.ticket.number} ${news}`,
-    body: `«${request.ticket.title}» (solicitud #${request.number}). Mira su estado en «Solicitar un ticket».`,
+    title: `Tu ticket ${request.ticket.code} ${news}`,
+    body: `«${request.ticket.title}» (solicitud ${request.code}). Mira su estado en «Solicitar un ticket».`,
     link: "/solicitudes",
   });
 }

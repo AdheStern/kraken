@@ -28,7 +28,7 @@ export async function escalateSla(
   await notify(tx, {
     event: "SLA_ESCALADO",
     userIds,
-    title: `Ticket #${ticket.number}: ${clock.status === "INCUMPLIDO" ? "incumplió" : `va al ${clock.pct}% de`} su SLA de ${KIND_TEXT[clock.kind]}`,
+    title: `Ticket ${ticket.code}: ${clock.status === "INCUMPLIDO" ? "incumplió" : `va al ${clock.pct}% de`} su SLA de ${KIND_TEXT[clock.kind]}`,
     body: `«${ticket.title}». Revísalo con su encargado y su coordinador.`,
     link: `/tickets/${ticket.id}`,
   });

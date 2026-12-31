@@ -96,7 +96,7 @@ export function engineerDetailSheets(detail: EngineerDetail): SheetSpec[] {
     {
       name: "Tickets",
       columns: [
-        { header: "Número", key: "number", format: "int" },
+        { header: "Código", key: "code", width: 16 },
         { header: "Título", key: "title", width: 40 },
         { header: "Cliente", key: "customer", width: 30 },
         { header: "Estado", key: "status", width: 16 },
@@ -106,7 +106,7 @@ export function engineerDetailSheets(detail: EngineerDetail): SheetSpec[] {
         { header: "SLA vencido", key: "slaMissed", width: 12 },
       ],
       rows: detail.tickets.map((t) => ({
-        number: t.number,
+        code: t.code,
         title: t.title,
         customer: t.customerName,
         status: t.status,

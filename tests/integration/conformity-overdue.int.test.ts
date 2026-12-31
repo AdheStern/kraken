@@ -56,7 +56,7 @@ describe("flagUnansweredConformity", () => {
     });
     const [notice, ...rest] = await readyNotices(f.coordinator.id);
     expect(rest).toHaveLength(0);
-    expect(notice.title).toContain(`#${f.ticket.number}`);
+    expect(notice.title).toContain(f.ticket.code);
     expect(notice.link).toContain("conformidad=listo");
     await flagUnansweredConformity(db, clock);
     expect(await readyNotices(f.coordinator.id)).toHaveLength(1);

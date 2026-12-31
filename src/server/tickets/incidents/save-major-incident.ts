@@ -25,7 +25,7 @@ export async function createMajorIncidentRecord(
   user: SessionUser,
   input: IncidentFields,
   now: Date,
-): Promise<ActionResult<{ incidentId: string; number: number }>> {
+): Promise<ActionResult<{ incidentId: string; code: string }>> {
   if (!canManageMajorIncident(user, input))
     return actionError("FORBIDDEN", FORBIDDEN);
   const issue = await validateReferences(tx, input);
@@ -38,9 +38,9 @@ export async function createMajorIncidentRecord(
       createdAt: now,
       areas: { create: [...new Set(areaIds)].map((areaId) => ({ areaId })) },
     },
-    select: { id: true, number: true },
+    select: { id: true, code: true },
   });
-  return actionOk({ incidentId: incident.id, number: incident.number });
+  return actionOk({ incidentId: incident.id, code: incident.code });
 }
 
 export async function updateMajorIncidentRecord(

@@ -8,7 +8,7 @@ import type { Tx } from "@/server/db";
 import { notify } from "@/server/notifications/notify";
 import { lockTicketRequest } from "./lock-ticket-request";
 
-type Link = (ticket: { id: string; number: number }) => Promise<void>;
+type Link = (ticket: { id: string; code: string }) => Promise<void>;
 
 // POR QUÉ: se valida antes de crear el ticket; una action que devuelve error confirma su transacción.
 export async function prepareRequestLink(
@@ -60,7 +60,7 @@ export async function prepareRequestLink(
     await notify(tx, {
       event: "SOLICITUD_ESTADO",
       userIds: [request.requesterId],
-      title: `Tu solicitud #${request.number} ya es el ticket #${ticket.number}`,
+      title: `Tu solicitud ${request.code} ya es el ticket ${ticket.code}`,
       body: `${user.name} creó el ticket. Te avisaremos cuando lo empiecen a atender y cuando se resuelva.`,
       link: "/solicitudes",
     });

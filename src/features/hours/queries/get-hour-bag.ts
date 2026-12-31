@@ -31,7 +31,7 @@ export async function getHourBag(
           createdAt: true,
           reason: true,
           actor: { select: { user: { select: { name: true } } } },
-          ticket: { select: { id: true, number: true } },
+          ticket: { select: { id: true, code: true } },
         },
       },
     },
@@ -54,7 +54,7 @@ export async function getHourBag(
       // POR QUÉ: sin actor = lo registró un proceso del sistema (job de vencimiento).
       actorName: m.actor?.user.name ?? "Sistema",
       ticketId: m.ticket?.id ?? null,
-      ticketNumber: m.ticket?.number ?? null,
+      ticketCode: m.ticket?.code ?? null,
     };
   });
   const today = toBusinessDate(systemClock.now());

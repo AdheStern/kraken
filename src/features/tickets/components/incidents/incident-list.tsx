@@ -30,7 +30,7 @@ export function IncidentList({
         >
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold tabular-nums">#{i.number}</span>
+              <span className="font-semibold tabular-nums">{i.code}</span>
               <Link
                 href={`/tickets/incidentes/${i.id}`}
                 className="font-medium underline-offset-4 hover:underline"

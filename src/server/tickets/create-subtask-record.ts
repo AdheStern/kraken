@@ -21,7 +21,7 @@ export async function createSubtaskRecord(
   if (issue) return issue;
   const subtask = await tx.subtask.create({
     data: { ...input, createdById: user.id },
-    select: { id: true, ticket: { select: { id: true, number: true } } },
+    select: { id: true, ticket: { select: { id: true, code: true } } },
   });
   if (input.assigneeId)
     await notifyOwnerAssigned(

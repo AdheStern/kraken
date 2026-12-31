@@ -145,7 +145,7 @@ async function loadTickets(
     orderBy: { number: "desc" },
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       status: true,
       ownerId: true,

@@ -9,10 +9,13 @@ import { canOperateInventory } from "@/server/authz/inventory-permissions";
 import { runUserAction } from "@/server/run-user-action";
 import type { DispatchTicket } from "../types";
 
-const numberSchema = z.coerce
-  .number()
-  .int("Escribe el número del ticket.")
-  .positive("Escribe el número del ticket.");
+// POR QUÉ: también acepta el número de antes de la nomenclatura, que sigue en correos y comprobantes (§2.6).
+const codeSchema = z
+  .string()
+  .trim()
+  .min(1, "Escribe el código del ticket.")
+  .max(40, "Escribe el código del ticket.")
+  .transform((text) => text.replace(/^#/, ""));
 
 export async function findDispatchTicket(
   input: string,
@@ -23,14 +26,16 @@ export async function findDispatchTicket(
         "FORBIDDEN",
         "Solo quien opera inventario despacha a tickets.",
       );
-    const parsed = numberSchema.safeParse(input.replace(/^#/, "").trim());
+    const parsed = codeSchema.safeParse(input);
     if (!parsed.success)
       return actionError("VALIDATION", parsed.error.issues[0].message);
-    const ticket = await tx.ticket.findUnique({
-      where: { number: parsed.data },
+    const ticket = await tx.ticket.findFirst({
+      where: /^\d{1,9}$/.test(parsed.data)
+        ? { previousNumber: Number(parsed.data) }
+        : { code: { equals: parsed.data, mode: "insensitive" } },
       select: {
         id: true,
-        number: true,
+        code: true,
         title: true,
         status: true,
         customer: { select: { name: true } },
@@ -39,11 +44,11 @@ export async function findDispatchTicket(
     if (!ticket || ticket.status === "CERRADO" || ticket.status === "CANCELADO")
       return actionError(
         "NOT_FOUND",
-        `No hay un ticket abierto con el número ${parsed.data}.`,
+        `No hay un ticket abierto con el código ${parsed.data}.`,
       );
     return actionOk({
       id: ticket.id,
-      number: ticket.number,
+      code: ticket.code,
       title: ticket.title,
       customerName: ticket.customer.name,
     });

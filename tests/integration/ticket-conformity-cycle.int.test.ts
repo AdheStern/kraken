@@ -105,7 +105,7 @@ describe("aviso al resolver", () => {
     const notice = await db.inboxItem.findFirstOrThrow({
       where: { userId: accountId, eventType: "TICKET_RESUELTO_CLIENTE" },
     });
-    expect(notice.title).toContain(`#${f.ticket.number}`);
+    expect(notice.title).toContain(f.ticket.code);
     expect(notice.link).toBe(`/cliente/tickets/${f.ticket.id}`);
     expect(notice.body).toMatch(/antes del \d{2}\/\d{2}\/\d{4}/);
   });

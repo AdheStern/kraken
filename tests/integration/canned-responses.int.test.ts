@@ -133,15 +133,15 @@ describe("listTicketCannedResponses", () => {
     });
     if (!created.ok) throw new Error(created.error.message);
     const { ticketId } = created.data;
-    const number = (
+    const ticketCode = (
       await db.ticket.findUniqueOrThrow({ where: { id: ticketId } })
-    ).number;
+    ).code;
 
     const options = await listTicketCannedResponses(coordinator, ticketId);
     expect(options.map((o) => o.id)).toEqual([used]);
     expect(options[0]).toMatchObject({
       isPublic: false,
-      text: `Hola ${customer.name}: el ticket #${number} (VPN caída) está Nuevo; lo atiende por asignar.`,
+      text: `Hola ${customer.name}: el ticket ${ticketCode} (VPN caída) está Nuevo; lo atiende por asignar.`,
     });
 
     const outsider = await createUserWithRoles(db, "Ingeniero", [

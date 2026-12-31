@@ -72,7 +72,7 @@ export async function findRunningEntry(tx: Tx, userId: string) {
       ticketId: true,
       subtaskId: true,
       startedAt: true,
-      ticket: { select: { number: true } },
+      ticket: { select: { code: true } },
     },
   });
 }

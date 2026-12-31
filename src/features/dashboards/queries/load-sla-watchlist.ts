@@ -38,7 +38,7 @@ export async function loadSlaWatchlist(
         ticket: {
           select: {
             id: true,
-            number: true,
+            code: true,
             title: true,
             customer: { select: { name: true } },
             owner: { select: { user: { select: { name: true } } } },
@@ -50,7 +50,7 @@ export async function loadSlaWatchlist(
   const list = toSlaWatchlist(clocks, alertPct);
   const toRow = (c: (typeof clocks)[number]): SlaWatchRow => ({
     ticketId: c.ticket.id,
-    number: c.ticket.number,
+    code: c.ticket.code,
     title: c.ticket.title,
     customerName: c.ticket.customer.name,
     ownerName: c.ticket.owner?.user.name ?? null,

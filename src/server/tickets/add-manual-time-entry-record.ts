@@ -36,12 +36,12 @@ export async function addManualTimeEntryRecord(
       startedAt: { lt: entry.endedAt },
       OR: [{ endedAt: null }, { endedAt: { gt: entry.startedAt } }],
     },
-    select: { ticket: { select: { number: true } } },
+    select: { ticket: { select: { code: true } } },
   });
   if (overlap)
     return actionError(
       "VALIDATION",
-      `Se solapa con otro registro tuyo en el ticket #${overlap.ticket.number}. Revisa las horas.`,
+      `Se solapa con otro registro tuyo en el ticket ${overlap.ticket.code}. Revisa las horas.`,
     );
   const isLate = isLateEntry(entry.endedAt, now);
   const created = await tx.timeEntry.create({

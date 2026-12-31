@@ -6,7 +6,7 @@ import { notify } from "@/server/notifications/notify";
 
 export async function notifyOwnerAssigned(
   tx: Tx,
-  ticket: { id: string; number: number },
+  ticket: { id: string; code: string },
   what: string,
   assigneeId: string,
   actor: SessionUser,
@@ -15,7 +15,7 @@ export async function notifyOwnerAssigned(
   await notify(tx, {
     event: "TICKET_ASIGNADO",
     userIds: [assigneeId],
-    title: `Ticket #${ticket.number}: ${actor.name} te asignó trabajo`,
+    title: `Ticket ${ticket.code}: ${actor.name} te asignó trabajo`,
     body: `«${what}». Ábrelo para ver el detalle y registrar tu tiempo.`,
     link: `/tickets/${ticket.id}`,
   });

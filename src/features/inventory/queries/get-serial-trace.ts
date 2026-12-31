@@ -23,7 +23,7 @@ const DOCUMENT_SELECT = {
       },
     },
   },
-  ticket: { select: { id: true, number: true } },
+  ticket: { select: { id: true, code: true } },
   transfer: { select: { number: true } },
 } as const;
 

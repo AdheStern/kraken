@@ -41,7 +41,10 @@ export function ProjectHeader({ project, tab, action }: Props) {
               )}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {project.customerName} · {project.areaCodes.join(" / ")}
+              <span className="font-semibold text-foreground tabular-nums">
+                {project.code}
+              </span>{" "}
+              · {project.customerName} · {project.areaCodes.join(" / ")}
               {(project.startsOn || project.endsOn) &&
                 ` · ${project.startsOn ?? "…"} → ${project.endsOn ?? "…"}`}
               {project.status === "ACTIVO" && scheduleText(schedule)}

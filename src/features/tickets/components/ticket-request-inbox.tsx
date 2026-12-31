@@ -30,7 +30,7 @@ export function TicketRequestInbox({ requests, options }: Props) {
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2">
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  #{r.number}
+                  {r.code}
                 </span>
                 <span className="font-medium">{r.title}</span>
               </p>
@@ -44,7 +44,7 @@ export function TicketRequestInbox({ requests, options }: Props) {
               )}
             </div>
             <div className="flex items-center gap-1">
-              <DiscardTicketRequestDialog requestId={r.id} number={r.number} />
+              <DiscardTicketRequestDialog requestId={r.id} code={r.code} />
               <NewTicketDialog
                 options={options}
                 triggerLabel="Crear ticket"

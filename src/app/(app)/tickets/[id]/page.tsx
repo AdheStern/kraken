@@ -37,9 +37,7 @@ export async function generateMetadata({
   if (!isUuid(id)) return { title: "Ticket" };
   const detail = await loadTicketDetail(await requireUser(), id);
   return {
-    title: detail
-      ? `#${detail.ticket.number} ${detail.ticket.title}`
-      : "Ticket",
+    title: detail ? `${detail.ticket.code} ${detail.ticket.title}` : "Ticket",
   };
 }
 

@@ -50,7 +50,7 @@ export type BagLedgerEntry = {
   reason: string | null;
   actorName: string;
   ticketId: string | null;
-  ticketNumber: number | null;
+  ticketCode: string | null;
 };
 
 export type BagDetail = {

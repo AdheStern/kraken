@@ -34,7 +34,7 @@ export async function listOpenTimers(filter: Filter): Promise<TimerView[]> {
       kind: true,
       occurredAt: true,
       subtaskId: true,
-      ticket: { select: { id: true, number: true, title: true } },
+      ticket: { select: { id: true, code: true, title: true } },
       subtask: { select: { title: true } },
       user: {
         select: {
@@ -65,7 +65,7 @@ export async function listOpenTimers(filter: Filter): Promise<TimerView[]> {
         image: first.user.user.image,
       },
       ticketId: first.ticket.id,
-      ticketNumber: first.ticket.number,
+      ticketCode: first.ticket.code,
       ticketTitle: first.ticket.title,
       subtaskId: first.subtaskId,
       subtaskTitle: first.subtask?.title ?? null,

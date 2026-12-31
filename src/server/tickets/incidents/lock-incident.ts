@@ -9,7 +9,7 @@ import type { Tx } from "@/server/db";
 
 export type LockedIncident = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   publicDescription: string;
   priority: TicketPriority;
@@ -32,7 +32,7 @@ export async function lockIncident(
     where: { id: incidentId },
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       publicDescription: true,
       priority: true,

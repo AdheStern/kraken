@@ -13,7 +13,7 @@ import {
 
 export async function createMajorIncident(
   input: MajorIncidentInput,
-): Promise<ActionResult<{ incidentId: string; number: number }>> {
+): Promise<ActionResult<{ incidentId: string; code: string }>> {
   const parsed = majorIncidentSchema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);

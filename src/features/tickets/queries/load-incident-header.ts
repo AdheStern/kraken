@@ -29,7 +29,7 @@ export async function loadIncidentHeader(
   if (!i) return null;
   return {
     id: i.id,
-    number: i.number,
+    code: i.code,
     title: i.title,
     status: i.status,
     priority: i.priority,

@@ -58,6 +58,8 @@ enum ProjectStatus {
 
 model Project {
   id          String        @id @default(uuid(7)) @db.Uuid
+  // POR QUÉ: lo asigna el trigger de prisma/sql/tickets-codigo.sql al insertar; el valor por defecto nunca queda guardado.
+  code        String        @unique @default("") @map("codigo")
   name        String        @map("nombre")
   customerId  String        @map("cliente_id") @db.Uuid
   startsOn    DateTime?     @map("fecha_inicio") @db.Date
@@ -90,10 +92,24 @@ model ProjectArea {
   @@schema("tickets")
 }
 
+// REGLA: último correlativo de cada serie de códigos («PRY26», «PRY26-012», «SOP26», «SOL26», «INC26»); lo mueve solo
+// tickets.siguiente_codigo con bloqueo de fila, nunca MAX()+1 (AGENTS.md §2.6).
+model TicketCodeCounter {
+  series     String @id @map("serie")
+  lastNumber Int    @map("ultimo_numero")
+
+  @@map("correlativo")
+  @@schema("tickets")
+}
+
 // TRAMPA: el horario y los feriados que ponderan el tiempo son los de cityId (ciudad del ticket), no los del ingeniero.
 model Ticket {
   id              String            @id @default(uuid(7)) @db.Uuid
   number          Int               @unique @default(autoincrement()) @map("numero")
+  // POR QUÉ: lo asigna el trigger de prisma/sql/tickets-codigo.sql al insertar; el valor por defecto nunca queda guardado.
+  code            String            @unique @default("") @map("codigo")
+  // POR QUÉ: el «#13» de antes de la nomenclatura ya salió en correos y avisos; se muestra y se busca (§2.6).
+  previousNumber  Int?              @map("numero_anterior")
   kind            TicketKind        @map("tipo")
   projectId       String?           @map("proyecto_id") @db.Uuid
   customerId      String            @map("cliente_id") @db.Uuid

@@ -97,10 +97,10 @@ export function LessonTicket({
           href={`/tickets/${ticket.id}`}
           className="text-primary underline-offset-4 hover:underline"
         >
-          #{ticket.number}
+          {ticket.code}
         </Link>
       ) : (
-        `#${ticket.number}`
+        `${ticket.code}`
       )}
     </>
   );

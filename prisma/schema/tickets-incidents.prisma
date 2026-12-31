@@ -12,6 +12,8 @@ enum MajorIncidentStatus {
 model MajorIncident {
   id                String              @id @default(uuid(7)) @db.Uuid
   number            Int                 @unique @default(autoincrement()) @map("numero")
+  // POR QUÉ: lo asigna el trigger de prisma/sql/tickets-codigo.sql al insertar; el valor por defecto nunca queda guardado.
+  code              String              @unique @default("") @map("codigo")
   title             String              @map("titulo")
   // REGLA: lo único que ven los clientes es el título, esta descripción y las actualizaciones (§2.11).
   publicDescription String              @map("descripcion_publica")

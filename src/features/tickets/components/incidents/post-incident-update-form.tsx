@@ -25,7 +25,7 @@ export function PostIncidentUpdateForm({ incidentId }: { incidentId: string }) {
         setBody("");
         setNotice(
           data.notAllowed.length > 0
-            ? `Publicada. No se comentó en ${data.notAllowed.map((n) => `#${n}`).join(", ")}: no gestionas esos tickets.`
+            ? `Publicada. No se comentó en ${data.notAllowed.join(", ")}: no gestionas esos tickets.`
             : `Publicada en ${data.commented.length} ${data.commented.length === 1 ? "ticket" : "tickets"}.`,
         );
       },

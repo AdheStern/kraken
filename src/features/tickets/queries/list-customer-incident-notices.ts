@@ -28,7 +28,7 @@ export async function listCustomerIncidentNotices(
       tickets: {
         where: own,
         orderBy: { number: "asc" },
-        select: { id: true, number: true, title: true },
+        select: { id: true, code: true, title: true },
       },
     },
   });

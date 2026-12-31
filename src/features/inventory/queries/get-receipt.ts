@@ -33,7 +33,7 @@ export async function getReceipt(
       notes: true,
       warehouse: { select: { name: true } },
       actor: { select: { user: { select: { name: true } } } },
-      ticket: { select: { number: true, title: true } },
+      ticket: { select: { code: true, title: true } },
       cvLine: {
         select: {
           description: true,
@@ -76,7 +76,7 @@ export async function getReceipt(
 }
 
 export function destinationText(m: {
-  ticket: { number: number; title: string } | null;
+  ticket: { code: string; title: string } | null;
   cvLine: {
     description: string;
     version: {
@@ -89,7 +89,7 @@ export function destinationText(m: {
     const { cv, number } = m.cvLine.version;
     return `${toCvVersionLabel(cv.code, number)} · ${cv.customer.name} · «${m.cvLine.description}»`;
   }
-  if (m.ticket) return `Ticket #${m.ticket.number} · ${m.ticket.title}`;
+  if (m.ticket) return `Ticket ${m.ticket.code} · ${m.ticket.title}`;
   return "Uso interno";
 }
 

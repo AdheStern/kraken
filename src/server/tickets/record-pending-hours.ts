@@ -28,7 +28,7 @@ export async function recordPendingHours(
     userIds: (await loadPendingAudience(tx, ticket.id)).filter(
       (id) => id !== actorId,
     ),
-    title: `Ticket #${ticket.number}: ${formatMinutes(total)} sin bolsa`,
+    title: `Ticket ${ticket.code}: ${formatMinutes(total)} sin bolsa`,
     body: `Al cerrar el ticket no alcanzó el saldo de sus bolsas: ${formatMinutes(pending.insideMinutes)} dentro y ${formatMinutes(pending.outsideMinutes)} fuera de horario. Asocia un CV con horas para aplicarlas.`,
     link: `/tickets/${ticket.id}`,
   });

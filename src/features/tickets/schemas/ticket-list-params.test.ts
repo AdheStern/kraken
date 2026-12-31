@@ -14,7 +14,7 @@ describe("parseTicketListParams", () => {
     ).toBeUndefined();
   });
 
-  it("sin parámetros es el tablero ordenado por número descendente", () => {
+  it("sin parámetros es el tablero ordenado por lo último actualizado", () => {
     expect(parseTicketListParams({})).toEqual({
       mode: "tablero",
       search: undefined,
@@ -22,7 +22,7 @@ describe("parseTicketListParams", () => {
       areaCode: undefined,
       mine: false,
       status: undefined,
-      sort: { key: "numero", direction: "desc" },
+      sort: { key: "actualizado", direction: "desc" },
       page: 1,
       pageSize: 25,
     });
@@ -62,7 +62,7 @@ describe("parseTicketListParams", () => {
     expect(p).toMatchObject({
       mode: "tablero",
       status: undefined,
-      sort: { key: "numero", direction: "desc" },
+      sort: { key: "actualizado", direction: "desc" },
       page: 1,
       pageSize: 25,
       customerId: undefined,

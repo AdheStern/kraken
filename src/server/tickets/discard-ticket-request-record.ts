@@ -37,7 +37,7 @@ export async function discardTicketRequestRecord(
     await notify(tx, {
       event: "SOLICITUD_DESCARTADA",
       userIds: [request.requesterId],
-      title: `Se descartó tu solicitud #${request.number}: ${request.title}`,
+      title: `Se descartó tu solicitud ${request.code}: ${request.title}`,
       body: `${user.name} la descartó: «${input.reason}». Si sigues con el problema, crea una solicitud nueva con más detalle.`,
       link: "/solicitudes",
     });

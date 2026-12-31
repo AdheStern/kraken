@@ -17,7 +17,7 @@ import { toTicketOrderBy, toTicketWhere } from "./list-tickets-page";
 export const MAX_EXPORT_TICKETS = 5000;
 
 export type TicketExportRow = {
-  number: number;
+  code: string;
   title: string;
   kind: TicketKind;
   status: TicketStatus;
@@ -46,7 +46,7 @@ export async function listTicketsForExport(
     orderBy: [toTicketOrderBy(params.sort), { number: "desc" }],
     take: MAX_EXPORT_TICKETS,
     select: {
-      number: true,
+      code: true,
       title: true,
       kind: true,
       status: true,
@@ -67,7 +67,7 @@ export async function listTicketsForExport(
     },
   });
   return records.map((r) => ({
-    number: r.number,
+    code: r.code,
     title: r.title,
     kind: r.kind,
     status: r.status,

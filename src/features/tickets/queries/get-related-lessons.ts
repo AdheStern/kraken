@@ -34,7 +34,7 @@ export const lessonSelect = {
   updatedAt: true,
   uploadedBy: { select: { user: { select: { name: true } } } },
   updatedBy: { select: { user: { select: { name: true } } } },
-  ticket: { select: { id: true, number: true } },
+  ticket: { select: { id: true, code: true } },
   phase: { select: { id: true, name: true, isActive: true } },
 } as const;
 
@@ -47,7 +47,7 @@ type LessonRow = {
   updatedAt: Date | null;
   uploadedBy: { user: { name: string } };
   updatedBy: { user: { name: string } } | null;
-  ticket: { id: string; number: number } | null;
+  ticket: { id: string; code: string } | null;
   phase: { id: string; name: string; isActive: boolean };
   project: { id: string; name: string };
 };

@@ -115,7 +115,7 @@ async function visibleTickets(
         { id: { in: [...new Set(attentions.map((a) => a.ticketId))] } },
       ],
     },
-    select: { id: true, number: true, title: true },
+    select: { id: true, code: true, title: true },
   });
   return new Map(rows.map((t) => [t.id, t]));
 }

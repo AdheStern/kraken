@@ -30,7 +30,7 @@ export function TicketCard({ ticket, from, showStatus = false }: Props) {
           href={toTicketHref(ticket.id, from)}
           className="mr-auto text-sm font-semibold tabular-nums after:absolute after:inset-0 after:rounded-xl hover:underline"
         >
-          #{ticket.number}
+          {ticket.code}
         </Link>
         <Badge
           variant="secondary"
@@ -40,7 +40,7 @@ export function TicketCard({ ticket, from, showStatus = false }: Props) {
         </Badge>
         <TicketCardMenu
           ticketId={ticket.id}
-          number={ticket.number}
+          code={ticket.code}
           transitions={ticket.transitions}
         />
       </div>

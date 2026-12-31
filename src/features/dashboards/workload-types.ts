@@ -16,7 +16,7 @@ export type AttentionActivity = {
 // null: un ticket que el usuario no ve; se cuenta en la carga sin número, título ni enlace (regla 7).
 export type WeekTicketChip = {
   key: string;
-  ticket: { id: string; number: number; title: string } | null;
+  ticket: { id: string; code: string; title: string } | null;
 };
 
 export type WeeklyLoadRow = {

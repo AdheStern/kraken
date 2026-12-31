@@ -33,7 +33,7 @@ export async function uploadTicketAttachment(
     );
   const ticket = await prisma.ticket.findUnique({
     where: { id: ticketId },
-    select: { number: true, status: true },
+    select: { code: true, status: true },
   });
   const access = await loadTicketAccess(prisma, ticketId);
   if (!ticket || !access)
@@ -53,7 +53,7 @@ export async function uploadTicketAttachment(
   const fileName = toSafeFileName(file.name);
   const mimeType = file.type || "application/octet-stream";
   const stored = await store.put(
-    `tickets/${ticket.number}/${randomUUID()}-${fileName}`,
+    `tickets/${ticket.code}/${randomUUID()}-${fileName}`,
     data,
     mimeType,
   );

@@ -103,7 +103,7 @@ export type PendingReservation = {
 
 export type DispatchTicket = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   customerName: string;
 };

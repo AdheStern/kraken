@@ -74,7 +74,7 @@ function WatchItem({ row }: { row: SlaWatchRow }) {
         className="truncate font-medium hover:underline"
         title={row.title}
       >
-        <span className="tabular-nums">#{row.number}</span> {row.title}
+        <span className="tabular-nums">{row.code}</span> {row.title}
       </Link>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
         <SlaBadge sla={row.sla} />

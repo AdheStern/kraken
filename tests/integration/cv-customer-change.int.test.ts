@@ -168,8 +168,7 @@ describe("changeCvCustomerInTx", () => {
     );
 
     expect(result).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
-    if (!result.ok)
-      expect(result.error.message).toContain(`#${f.ticket.number}`);
+    if (!result.ok) expect(result.error.message).toContain(f.ticket.code);
     const cv = await db.cv.findUniqueOrThrow({ where: { id: f.cv.id } });
     expect(cv.customerId).toBe(f.customer.id);
     const bag = await db.hourBag.findUniqueOrThrow({

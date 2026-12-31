@@ -21,7 +21,7 @@ export async function notifyCustomerActivity(
   const ticket = await tx.ticket.findUnique({
     where: { id: ticketId },
     select: {
-      number: true,
+      code: true,
       title: true,
       ownerId: true,
       areas: { select: { areaId: true } },
@@ -36,7 +36,7 @@ export async function notifyCustomerActivity(
       userIds: [
         ...new Set([...closers, ...(ticket.ownerId ? [ticket.ownerId] : [])]),
       ],
-      title: `El cliente no quedó conforme con el ticket cerrado #${ticket.number}`,
+      title: `El cliente no quedó conforme con el ticket cerrado ${ticket.code}`,
       body: `${user.name} explicó por qué en un comentario público de «${ticket.title}». Decide si reabrirlo; lo descontado queda firme.`,
       link: `/tickets/${ticketId}`,
     });
@@ -51,8 +51,8 @@ export async function notifyCustomerActivity(
       event: "TICKET_CONFORMIDAD",
       userIds,
       title: isSatisfied
-        ? `El cliente quedó conforme con el ticket #${ticket.number} (${activity.rating} de 5)`
-        : `El cliente no quedó conforme con el ticket #${ticket.number}`,
+        ? `El cliente quedó conforme con el ticket ${ticket.code} (${activity.rating} de 5)`
+        : `El cliente no quedó conforme con el ticket ${ticket.code}`,
       body: isSatisfied
         ? `${user.name} calificó «${ticket.title}».${activity.closed ? "" : " Ya se puede cerrar."}`
         : `${user.name} explicó por qué en un comentario público; el ticket volvió a En progreso.`,
@@ -67,7 +67,7 @@ export async function notifyCustomerActivity(
   await notify(tx, {
     event: "TICKET_ACTIVIDAD_CLIENTE",
     userIds,
-    title: `El cliente ${what} en el ticket #${ticket.number}`,
+    title: `El cliente ${what} en el ticket ${ticket.code}`,
     body: `${user.name} ${what} en «${ticket.title}». Revísalo y respóndele con un comentario público.`,
     link: `/tickets/${ticketId}`,
   });

@@ -72,7 +72,7 @@ test("la comercial ve el ticket que nació de su solicitud", async ({
   const page = await as(browser, "comercial");
   await page.goto("/solicitudes");
   const row = page.locator("li", { hasText: TITLE });
-  await expect(row).toContainText(/Ticket #\d+/);
+  await expect(row).toContainText(/Ticket (SOP|PRY)\d{2}-\d+/);
   await expect(row).toContainText("Nuevo");
 });
 

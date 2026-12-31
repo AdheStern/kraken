@@ -25,7 +25,7 @@ export async function getReturnSource(
       number: true,
       createdAt: true,
       warehouse: { select: { name: true } },
-      ticket: { select: { number: true, title: true } },
+      ticket: { select: { code: true, title: true } },
       cvLine: {
         select: {
           description: true,

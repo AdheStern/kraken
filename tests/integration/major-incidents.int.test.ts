@@ -151,7 +151,7 @@ describe("incidente mayor", () => {
     if (!result.ok) throw new Error(result.error.message);
     expect(result.data.resolved).toHaveLength(2);
     expect(result.data.skipped).toEqual([
-      { number: orphan.number, reason: "SIN_ENCARGADO" },
+      { code: orphan.code, reason: "SIN_ENCARGADO" },
     ]);
     const tickets = await db.ticket.findMany({
       where: { majorIncidentId: incidentId },

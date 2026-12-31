@@ -19,7 +19,8 @@ const RECENT_FINISHED_DAYS = 14;
 
 export const TICKET_CARD_SELECT = {
   id: true,
-  number: true,
+  code: true,
+  previousNumber: true,
   title: true,
   kind: true,
   status: true,
@@ -97,7 +98,8 @@ export function toTicketCard(
   };
   return {
     id: r.id,
-    number: r.number,
+    code: r.code,
+    previousNumber: r.previousNumber,
     title: r.title,
     kind: r.kind,
     status: r.status,

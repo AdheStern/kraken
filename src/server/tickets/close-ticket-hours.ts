@@ -66,7 +66,7 @@ export async function closeTicketHours(
       minutes: 0 - minutes,
       actorId: user.id,
       ticketId,
-      reason: `Cierre del ticket #${ticket.number}`,
+      reason: `Cierre del ticket ${ticket.code}`,
     });
   const { insideMinutes, outsideMinutes } = allocation.pending;
   // REGLA: el trabajo interno de DIMA no se vende: no queda pendiente sin bolsa ni avisa (decisión 2026-12-12).

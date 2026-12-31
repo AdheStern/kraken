@@ -9,7 +9,7 @@ import type {
 
 export type CustomerTicketRow = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   status: TicketStatus;
   priority: TicketPriority;

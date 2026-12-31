@@ -15,7 +15,7 @@ import { lockTicket } from "../lock-ticket";
 import { type LockedIncident, lockIncident } from "./lock-incident";
 
 type Link = { incidentId: string; ticketId: string };
-type Linked = { ticketNumber: number; incidentNumber: number };
+type Linked = { ticketCode: string; incidentCode: string };
 
 export async function linkIncidentTicket(
   tx: Tx,
@@ -42,15 +42,15 @@ export async function linkIncidentTicket(
   if (current && current.id !== incidentId)
     return actionError(
       "VALIDATION",
-      `El ticket #${ticket.number} ya es parte del incidente #${current.number}. Quítalo de allí primero.`,
+      `El ticket ${ticket.code} ya es parte del incidente ${current.code}. Quítalo de allí primero.`,
     );
   await tx.ticket.update({
     where: { id: ticketId },
     data: { majorIncidentId: incidentId },
   });
   return actionOk({
-    ticketNumber: ticket.number,
-    incidentNumber: incident.data.number,
+    ticketCode: ticket.code,
+    incidentCode: incident.data.code,
   });
 }
 
@@ -80,8 +80,8 @@ export async function unlinkIncidentTicket(
     data: { majorIncidentId: null },
   });
   return actionOk({
-    ticketNumber: ticket.number,
-    incidentNumber: incident.data.number,
+    ticketCode: ticket.code,
+    incidentCode: incident.data.code,
   });
 }
 
@@ -109,6 +109,6 @@ async function loadActiveIncident(
 function currentIncident(tx: Tx, ticketId: string) {
   return tx.majorIncident.findFirst({
     where: { tickets: { some: { id: ticketId } } },
-    select: { id: true, number: true },
+    select: { id: true, code: true },
   });
 }

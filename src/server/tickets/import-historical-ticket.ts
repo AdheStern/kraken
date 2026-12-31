@@ -15,11 +15,11 @@ export type ImportedTicket =
   | {
       outcome: "CREADO";
       ticketId: string;
-      number: number;
+      code: string;
       chargedMinutes: number;
       pendingMinutes: number;
     }
-  | { outcome: "OMITIDO"; ticketId: string; number: number };
+  | { outcome: "OMITIDO"; ticketId: string; code: string };
 
 // POR QUÉ: un fallo después de escribir debe revertir el ticket entero; la action lo atrapa y devuelve su motivo.
 export class HistoricalImportRollback extends Error {
@@ -36,13 +36,13 @@ export async function importHistoricalTicket(
   if (ticket.ref) {
     const existing = await tx.ticket.findUnique({
       where: { previousRef: ticket.ref },
-      select: { id: true, number: true },
+      select: { id: true, code: true },
     });
     if (existing)
       return actionOk({
         outcome: "OMITIDO",
         ticketId: existing.id,
-        number: existing.number,
+        code: existing.code,
       });
   }
   const checked = await checkHistoricalTicket(tx, user, ticket);
@@ -66,9 +66,9 @@ export async function importHistoricalTicket(
       areas: { create: input.areaIds.map((areaId) => ({ areaId })) },
       ...(bag && { bags: { create: { bagId: bag.id, priority: 1 } } }),
     },
-    select: { id: true, number: true },
+    select: { id: true, code: true },
   });
-  const ref = { ticketId: created.id, number: created.number };
+  const ref = { ticketId: created.id, code: created.code };
   await tx.timeEntry.createMany({
     data: ticket.intervals.map((i) => ({
       ticketId: created.id,

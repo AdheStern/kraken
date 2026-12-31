@@ -25,7 +25,7 @@ export function TicketIncidentBanner({
           href={`/tickets/incidentes/${incident.id}`}
           className="font-medium underline underline-offset-4"
         >
-          #{incident.number} «{incident.title}»
+          {incident.code} «{incident.title}»
         </Link>
         {isActive
           ? ". Sus actualizaciones llegan aquí como comentarios públicos."

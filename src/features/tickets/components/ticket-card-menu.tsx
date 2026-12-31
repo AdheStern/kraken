@@ -16,9 +16,9 @@ import { TRANSITION_LABELS } from "../ticket-labels";
 import type { WorkStatus } from "../types";
 import { useTicketAction } from "./use-ticket-action";
 
-type Props = { ticketId: string; number: number; transitions: WorkStatus[] };
+type Props = { ticketId: string; code: string; transitions: WorkStatus[] };
 
-export function TicketCardMenu({ ticketId, number, transitions }: Props) {
+export function TicketCardMenu({ ticketId, code, transitions }: Props) {
   const { run, isPending, error } = useTicketAction();
   if (transitions.length === 0) return null;
   return (
@@ -39,9 +39,7 @@ export function TicketCardMenu({ ticketId, number, transitions }: Props) {
           ) : (
             <EllipsisVertical aria-hidden="true" />
           )}
-          <span className="sr-only">
-            Cambiar el estado del ticket #{number}
-          </span>
+          <span className="sr-only">Cambiar el estado del ticket {code}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {transitions.map((to) => (

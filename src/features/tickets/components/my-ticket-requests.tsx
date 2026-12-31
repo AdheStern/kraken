@@ -31,7 +31,7 @@ export function MyTicketRequests({
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2">
               <span className="text-xs tabular-nums text-muted-foreground">
-                #{r.number}
+                {r.code}
               </span>
               <span className="font-medium">{r.title}</span>
             </p>
@@ -43,7 +43,7 @@ export function MyTicketRequests({
           </div>
           <div className="flex items-center gap-1">
             {r.status === "PENDIENTE" && (
-              <WithdrawTicketRequestDialog requestId={r.id} number={r.number} />
+              <WithdrawTicketRequestDialog requestId={r.id} code={r.code} />
             )}
             <RequestBadge request={r} />
           </div>
@@ -74,7 +74,7 @@ function RequestDetail({ request: r }: { request: MyTicketRequestView }) {
     );
   return (
     <p className="mt-1 text-xs">
-      Ticket #{r.ticket.number} ·{" "}
+      Ticket {r.ticket.code} ·{" "}
       {r.ticket.ownerName
         ? `a cargo de ${r.ticket.ownerName}`
         : "sin encargado todavía"}{" "}

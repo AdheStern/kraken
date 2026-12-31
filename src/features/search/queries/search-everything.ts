@@ -16,6 +16,7 @@ import { scopeDocProjectQuery } from "@/server/authz/scope-doc-project-query";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { canSeeTickets } from "@/server/authz/ticket-permissions";
 import { prisma } from "@/server/db";
+import { toTicketCodeWhere } from "@/server/tickets/ticket-code-where";
 import type { SearchGroup, SearchItem } from "../types";
 import { searchAssets } from "./search-assets";
 import { searchContacts } from "./search-contacts";
@@ -76,23 +77,22 @@ async function tickets(
   q: Match,
   isPortal: boolean,
 ): Promise<SearchGroup> {
-  const number = /^#?\d+$/.test(query) ? Number(query.replace("#", "")) : null;
   const rows = await prisma.ticket.findMany({
     where: {
       AND: [
         isPortal ? scopeCustomerTicketQuery(user) : scopeTicketQuery(user),
-        { OR: [{ title: q }, ...(number ? [{ number }] : [])] },
+        { OR: [{ title: q }, ...toTicketCodeWhere(query)] },
       ],
     },
     orderBy: { createdAt: "desc" },
     take: TAKE,
-    select: { id: true, number: true, title: true },
+    select: { id: true, code: true, title: true },
   });
   const base = isPortal ? "/cliente/tickets" : "/tickets";
   return group(
     "Tickets",
     rows.map((r) =>
-      item(r.id, `#${r.number} ${r.title}`, null, `${base}/${r.id}`),
+      item(r.id, `${r.code} ${r.title}`, null, `${base}/${r.id}`),
     ),
   );
 }

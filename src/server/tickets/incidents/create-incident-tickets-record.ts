@@ -18,7 +18,7 @@ type NewIncidentTickets = {
 
 export type CreatedTicket = {
   ticketId: string;
-  number: number;
+  code: string;
   customerId: string;
 };
 

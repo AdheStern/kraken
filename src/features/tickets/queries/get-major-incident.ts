@@ -33,16 +33,16 @@ export async function getMajorIncident(
     canManage,
   });
   const plan = planForUser(user, states);
-  const numberOf = new Map(states.map((t) => [t.id, t.number]));
+  const codeOf = new Map(states.map((t) => [t.id, t.code]));
   return {
     ...header,
     canManage,
     ticketRows: rows,
     hiddenTickets: states.length - rows.length,
     preview: {
-      resolve: plan.resolve.map((r) => numberOf.get(r.ticketId) as number),
+      resolve: plan.resolve.map((r) => codeOf.get(r.ticketId) as string),
       skipped: plan.skipped.map((s) => ({
-        number: numberOf.get(s.ticketId) as number,
+        code: codeOf.get(s.ticketId) as string,
         reason: s.reason,
       })),
     },
@@ -61,7 +61,7 @@ async function visibleRows(
     orderBy: { number: "asc" },
     select: {
       id: true,
-      number: true,
+      code: true,
       title: true,
       status: true,
       customer: { select: { name: true } },
@@ -73,7 +73,7 @@ async function visibleRows(
     const access = accessOf.get(t.id);
     return {
       id: t.id,
-      number: t.number,
+      code: t.code,
       title: t.title,
       status: t.status,
       customerName: t.customer.name,

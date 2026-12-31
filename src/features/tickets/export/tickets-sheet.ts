@@ -30,7 +30,7 @@ export function ticketsSheet(tickets: readonly TicketExportRow[]): SheetSpec {
   return {
     name: "Tickets",
     columns: [
-      { header: "Número", key: "number", width: 10, format: "int" },
+      { header: "Código", key: "code", width: 16 },
       { header: "Título", key: "title", width: 44 },
       { header: "Tipo", key: "kind", width: 12 },
       { header: "Cliente", key: "customer", width: 32 },
@@ -47,7 +47,7 @@ export function ticketsSheet(tickets: readonly TicketExportRow[]): SheetSpec {
       { header: "Actualizado", key: "updated", width: 17 },
     ],
     rows: tickets.map((t) => ({
-      number: t.number,
+      code: t.code,
       title: t.title,
       kind: KIND_LABELS[t.kind],
       customer: t.customerName,

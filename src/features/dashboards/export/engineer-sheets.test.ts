@@ -77,7 +77,7 @@ describe("engineerDetailSheets", () => {
       tickets: [
         {
           id: "t1",
-          number: 7,
+          code: "PRY26-012-07",
           title: "VPN",
           customerName: "ACME",
           status: "EN_PROGRESO",

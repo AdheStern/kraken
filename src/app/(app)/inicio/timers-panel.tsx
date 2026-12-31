@@ -23,7 +23,7 @@ export function TimersPanel({ timers }: { timers: TimerView[] }) {
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">
-                  #{timer.ticketNumber} · {timer.ticketTitle}
+                  {timer.ticketCode} · {timer.ticketTitle}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {timer.status === "CORRIENDO" ? "Corriendo" : "En pausa"}

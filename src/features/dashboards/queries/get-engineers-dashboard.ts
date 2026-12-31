@@ -77,7 +77,7 @@ function toTicketRow(
         : "COLABORADOR";
   return {
     id: t.id,
-    number: t.number,
+    code: t.code,
     title: t.title,
     customerName: t.customer.name,
     status: t.status,

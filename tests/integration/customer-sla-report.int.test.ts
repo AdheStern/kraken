@@ -81,7 +81,7 @@ describe("informe mensual de SLA del cliente", () => {
     expect(report?.period.label).toBe("mayo 2032");
     expect(report?.rows).toEqual([
       expect.objectContaining({
-        number: f.ticket.number,
+        code: f.ticket.code,
         firstResponse: expect.objectContaining({ status: "CUMPLIDO" }),
         resolution: expect.objectContaining({
           status: "INCUMPLIDO",

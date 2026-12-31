@@ -84,10 +84,10 @@ async function checkOverlaps(
         startedAt: { lt: interval.end },
         OR: [{ endedAt: null }, { endedAt: { gt: interval.start } }],
       },
-      select: { ticket: { select: { number: true } } },
+      select: { ticket: { select: { code: true } } },
     });
     if (overlap)
-      return `Un tramo se solapa con otro registro de la misma persona en el ticket #${overlap.ticket.number}.`;
+      return `Un tramo se solapa con otro registro de la misma persona en el ticket ${overlap.ticket.code}.`;
   }
   return null;
 }

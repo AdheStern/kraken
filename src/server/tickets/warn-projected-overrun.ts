@@ -24,7 +24,7 @@ export async function warnProjectedOverrun(
       status: { notIn: ["CERRADO", "CANCELADO"] },
       bags: { some: { projectionWarnedAt: null } },
     },
-    select: { id: true, number: true, title: true, cityId: true },
+    select: { id: true, code: true, title: true, cityId: true },
   });
   let warned = 0;
   for (const ticket of tickets)
@@ -32,7 +32,7 @@ export async function warnProjectedOverrun(
   return { warned };
 }
 
-type OpenTicket = { id: string; number: number; title: string; cityId: string };
+type OpenTicket = { id: string; code: string; title: string; cityId: string };
 
 async function checkTicket(
   tx: Tx,
@@ -61,7 +61,7 @@ async function checkTicket(
     await notify(tx, {
       event: "BOLSA_PROYECCION",
       userIds: audience.userIds,
-      title: `Ticket #${ticket.number}: el trabajo proyectado supera el saldo de ${audience.cvCode}`,
+      title: `Ticket ${ticket.code}: el trabajo proyectado supera el saldo de ${audience.cvCode}`,
       body: `«${ticket.title}» de ${audience.customerName}. Suma otra bolsa al ticket o gestiona un CV con más horas.`,
       link: `/tickets/${ticket.id}`,
     });

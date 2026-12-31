@@ -15,7 +15,7 @@ const LIMIT = 300;
 
 export const CUSTOMER_TICKET_SELECT = {
   id: true,
-  number: true,
+  code: true,
   title: true,
   status: true,
   priority: true,
@@ -59,7 +59,7 @@ export async function listCustomerTickets(
 
 type TicketRecord = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   status: CustomerTicketRow["status"];
   priority: CustomerTicketRow["priority"];
@@ -73,7 +73,7 @@ type TicketRecord = {
 export function toCustomerTicketRow(t: TicketRecord): CustomerTicketRow {
   return {
     id: t.id,
-    number: t.number,
+    code: t.code,
     title: t.title,
     status: t.status,
     priority: t.priority,

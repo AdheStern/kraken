@@ -29,7 +29,7 @@ export async function listTicketCannedResponses(
   const ticket = await prisma.ticket.findFirst({
     where: { AND: [{ id: ticketId }, scopeTicketQuery(user)] },
     select: {
-      number: true,
+      code: true,
       title: true,
       status: true,
       ownerId: true,
@@ -60,7 +60,7 @@ export async function listTicketCannedResponses(
     },
   });
   const values = {
-    numero: `#${ticket.number}`,
+    numero: `${ticket.code}`,
     titulo: ticket.title,
     cliente: ticket.customer.name,
     encargado: ticket.owner?.user.name ?? NO_OWNER,

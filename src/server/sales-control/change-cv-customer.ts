@@ -71,12 +71,12 @@ async function findBagUse(tx: Tx, bagIds: string[]): Promise<string | null> {
   if (bagIds.length === 0) return null;
   const inTickets = await tx.ticketBag.findMany({
     where: { bagId: { in: bagIds } },
-    select: { ticket: { select: { number: true } } },
+    select: { ticket: { select: { code: true } } },
     distinct: ["ticketId"],
     take: 5,
   });
   if (inTickets.length > 0)
-    return `Sus horas ya las usan tickets del cliente actual (${inTickets.map((t) => `#${t.ticket.number}`).join(", ")}). Quita sus bolsas de esos tickets antes de cambiar el cliente.`;
+    return `Sus horas ya las usan tickets del cliente actual (${inTickets.map((t) => `${t.ticket.code}`).join(", ")}). Quita sus bolsas de esos tickets antes de cambiar el cliente.`;
   const used = await tx.hourMovement.count({
     where: { bagId: { in: bagIds }, kind: { in: ["CONSUMO", "REVERSO"] } },
   });

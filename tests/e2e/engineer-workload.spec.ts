@@ -37,7 +37,7 @@ test("el coordinador ve las atenciones del equipo, el calendario de la semana y 
     await page.getByRole("link", { name: "Anterior" }).click();
     await page.waitForURL((url) => url.href !== previous);
   }
-  await expect(chips.first()).toHaveText(/^#\d+ /);
+  await expect(chips.first()).toHaveText(/^(SOP|PRY)\d{2}-\d+/);
 
   await calendar.getByRole("link", { name: "Elena Ingeniera (demo)" }).click();
   await page.waitForURL(/\/tableros\/ingenieros\/[0-9a-f-]{36}/);

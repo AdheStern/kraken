@@ -39,7 +39,7 @@ export function HistoricalResults({
                   href={`/tickets/${r.ticketId}`}
                   className="font-medium text-primary hover:underline"
                 >
-                  #{r.number}
+                  {r.code}
                 </Link>
                 <span className="text-muted-foreground">
                   {r.outcome === "OMITIDO"

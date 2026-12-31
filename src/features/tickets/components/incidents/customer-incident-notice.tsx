@@ -32,7 +32,7 @@ export function CustomerIncidentNotice({ notice }: { notice: Notice }) {
             href={`/cliente/tickets/${t.id}`}
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            #{t.number} {t.title}
+            {t.code} {t.title}
           </Link>
         ))}
       </p>

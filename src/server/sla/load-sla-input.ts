@@ -15,7 +15,7 @@ export type SlaContext = {
   policyId: string;
   ticket: {
     id: string;
-    number: number;
+    code: string;
     title: string;
     ownerId: string | null;
     areaIds: string[];
@@ -70,7 +70,7 @@ export async function loadSlaInput(
     policyId: policy.id,
     ticket: {
       id: ticket.id,
-      number: ticket.number,
+      code: ticket.code,
       title: ticket.title,
       ownerId: ticket.ownerId,
       areaIds: ticket.areas.map((a) => a.areaId),

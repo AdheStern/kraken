@@ -15,7 +15,9 @@ export type Person = { id: string; name: string; image: string | null };
 
 export type TicketCard = {
   id: string;
-  number: number;
+  code: string;
+  // El «#13» de antes de la nomenclatura; null en los tickets creados después.
+  previousNumber: number | null;
   title: string;
   kind: TicketKind;
   status: TicketStatus;
@@ -58,7 +60,9 @@ export type TicketPermissions = {
 
 export type TicketHeader = {
   id: string;
-  number: number;
+  code: string;
+  // El «#13» de antes de la nomenclatura; null en los tickets creados después.
+  previousNumber: number | null;
   title: string;
   description: string;
   kind: TicketKind;
@@ -169,6 +173,7 @@ export type TicketDetail = {
 
 export type ProjectView = {
   id: string;
+  code: string;
   name: string;
   status: "ACTIVO" | "CERRADO";
   customerName: string;
@@ -193,7 +198,7 @@ export type TimerView = {
   runningSince: string | null;
   person: Person;
   ticketId: string;
-  ticketNumber: number;
+  ticketCode: string;
   ticketTitle: string;
   subtaskId: string | null;
   subtaskTitle: string | null;

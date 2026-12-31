@@ -20,9 +20,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { discardTicketRequest } from "../actions/discard-ticket-request";
 
-type Props = { requestId: string; number: number };
+type Props = { requestId: string; code: string };
 
-export function DiscardTicketRequestDialog({ requestId, number }: Props) {
+export function DiscardTicketRequestDialog({ requestId, code }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -54,7 +54,7 @@ export function DiscardTicketRequestDialog({ requestId, number }: Props) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Descartar la solicitud #{number}</DialogTitle>
+          <DialogTitle>Descartar la solicitud {code}</DialogTitle>
           <DialogDescription>
             No se crea ningún ticket. Quien la pidió recibe un aviso con el
             motivo.
@@ -68,7 +68,7 @@ export function DiscardTicketRequestDialog({ requestId, number }: Props) {
           <Textarea
             rows={3}
             value={reason}
-            placeholder="Duplicada con el ticket #120, no es de esta área…"
+            placeholder="Duplicada con el ticket SOP26-0045, no es de esta área…"
             onChange={(event) => setReason(event.target.value)}
             aria-invalid={error ? true : undefined}
           />

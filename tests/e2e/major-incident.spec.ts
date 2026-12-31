@@ -64,7 +64,9 @@ test("el coordinador lleva un incidente mayor y el portal ve el aviso", async ({
   });
   await expect(notice).toBeVisible();
   await expect(notice.getByText(UPDATE)).toBeVisible();
-  await expect(notice.getByRole("link", { name: /^#\d+ / })).toHaveCount(1);
+  await expect(
+    notice.getByRole("link", { name: /^(SOP|PRY)\d{2}-\d+/ }),
+  ).toHaveCount(1);
   await expect(customerPage.getByText(INTERNAL)).toHaveCount(0);
   await expect(customerPage.getByText(/Clínica del Valle/)).toHaveCount(0);
 

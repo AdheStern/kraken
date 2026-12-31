@@ -5,7 +5,7 @@ import type { Tx } from "@/server/db";
 
 export type LockedTicket = {
   id: string;
-  number: number;
+  code: string;
   status: TicketStatus;
   customerId: string;
   cityId: string;
@@ -14,7 +14,7 @@ export type LockedTicket = {
 
 type Row = {
   id: string;
-  numero: number;
+  codigo: string;
   estado: TicketStatus;
   cliente_id: string;
   ciudad_id: string;
@@ -28,7 +28,7 @@ export async function lockTicket(
   ticketId: string,
 ): Promise<LockedTicket | null> {
   const [row] = await tx.$queryRaw<Row[]>`
-    SELECT id::text AS id, numero, estado::text AS estado,
+    SELECT id::text AS id, codigo, estado::text AS estado,
            cliente_id::text AS cliente_id, ciudad_id::text AS ciudad_id,
            proyecto_id::text AS proyecto_id
     FROM tickets.ticket
@@ -37,7 +37,7 @@ export async function lockTicket(
   if (!row) return null;
   return {
     id: row.id,
-    number: row.numero,
+    code: row.codigo,
     status: row.estado,
     customerId: row.cliente_id,
     cityId: row.ciudad_id,

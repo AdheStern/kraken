@@ -8,6 +8,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
 import { prisma } from "@/server/db";
+import { toTicketCodeWhere } from "@/server/tickets/ticket-code-where";
 import type {
   ConformityFilter,
   TicketListParams,
@@ -72,7 +73,6 @@ export function toTicketWhere(
   p: TicketListParams,
   projectId: string | undefined,
 ): Prisma.TicketWhereInput {
-  const number = p.search && /^\d+$/.test(p.search) ? Number(p.search) : null;
   return {
     projectId,
     customerId: p.customerId,
@@ -92,7 +92,7 @@ export function toTicketWhere(
         ? {
             OR: [
               { title: { contains: p.search, mode: "insensitive" } },
-              ...(number !== null ? [{ number }] : []),
+              ...toTicketCodeWhere(p.search),
             ],
           }
         : {},
@@ -105,8 +105,8 @@ export function toTicketOrderBy({
   direction,
 }: TicketSort): Prisma.TicketOrderByWithRelationInput {
   switch (key) {
-    case "numero":
-      return { number: direction };
+    case "codigo":
+      return { code: direction };
     case "titulo":
       return { title: direction };
     case "cliente":

@@ -20,7 +20,7 @@ export async function createTicketRequestRecord(
   user: SessionUser,
   input: NewTicketRequest,
   now: Date,
-): Promise<ActionResult<{ requestId: string; number: number }>> {
+): Promise<ActionResult<{ requestId: string; code: string }>> {
   if (!canRequestTicket(user) && !canCustomerRequestWork(user))
     return actionError(
       "FORBIDDEN",
@@ -40,16 +40,16 @@ export async function createTicketRequestRecord(
       customerId: user.customer?.customerId ?? null,
       createdAt: now,
     },
-    select: { id: true, number: true },
+    select: { id: true, code: true },
   });
   await notify(tx, {
     event: "SOLICITUD_NUEVA",
     userIds: await handlersOf(tx, input.areaId, user.id),
-    title: `Solicitud #${request.number} para ${area.code}: ${input.title}`,
+    title: `Solicitud ${request.code} para ${area.code}: ${input.title}`,
     body: `${user.name} pidió un ticket. Revísala y crea el ticket o descártala con un motivo.`,
     link: "/tickets/solicitudes",
   });
-  return actionOk({ requestId: request.id, number: request.number });
+  return actionOk({ requestId: request.id, code: request.code });
 }
 
 // REGLA: avisa a los coordinadores y a los gerentes del área; si no tiene ninguno activo, al GG, para que nadie

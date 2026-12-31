@@ -13,7 +13,7 @@ import {
 
 export async function linkTicketToIncident(
   input: IncidentTicketLinkInput,
-): Promise<ActionResult<{ ticketNumber: number; incidentNumber: number }>> {
+): Promise<ActionResult<{ ticketCode: string; incidentCode: string }>> {
   const parsed = incidentTicketLinkSchema.safeParse(input);
   if (!parsed.success)
     return actionError("VALIDATION", parsed.error.issues[0].message);

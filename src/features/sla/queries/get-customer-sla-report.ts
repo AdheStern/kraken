@@ -23,7 +23,7 @@ export type SlaReportClock = {
 };
 
 export type SlaReportRow = {
-  number: number;
+  code: string;
   title: string;
   priority: TicketPriority;
   modality: "H8X5" | "H24X7";
@@ -68,7 +68,7 @@ export async function getCustomerSlaReport(
     },
     orderBy: { number: "asc" },
     select: {
-      number: true,
+      code: true,
       title: true,
       priority: true,
       slaModality: true,
@@ -112,7 +112,7 @@ export async function getCustomerSlaReport(
       );
       return [
         {
-          number: t.number,
+          code: t.code,
           title: t.title,
           priority: t.priority,
           modality: t.slaModality,

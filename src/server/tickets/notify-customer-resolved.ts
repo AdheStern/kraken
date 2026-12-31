@@ -14,7 +14,7 @@ export async function notifyCustomerResolved(
   const ticket = await tx.ticket.findUniqueOrThrow({
     where: { id: ticketId },
     select: {
-      number: true,
+      code: true,
       title: true,
       customerId: true,
       cityId: true,
@@ -39,7 +39,7 @@ export async function notifyCustomerResolved(
   await notify(tx, {
     event: "TICKET_RESUELTO_CLIENTE",
     userIds: accounts.map((a) => a.userId),
-    title: `Tu ticket #${ticket.number} se resolvió`,
+    title: `Tu ticket ${ticket.code} se resolvió`,
     body: `«${ticket.title}». Cuéntanos si quedaste conforme${until}: entra al ticket y califícalo.`,
     link: `/cliente/tickets/${ticketId}`,
   });

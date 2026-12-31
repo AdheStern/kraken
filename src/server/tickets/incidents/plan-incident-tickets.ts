@@ -15,7 +15,7 @@ import type { Tx } from "@/server/db";
 
 export type IncidentTicketState = {
   id: string;
-  number: number;
+  code: string;
   status: TicketStatus;
   access: TicketAccess;
 };
@@ -29,7 +29,7 @@ export async function loadIncidentTickets(
     orderBy: { number: "asc" },
     select: {
       id: true,
-      number: true,
+      code: true,
       status: true,
       ownerId: true,
       customerId: true,
@@ -42,7 +42,7 @@ export async function loadIncidentTickets(
   });
   return tickets.map((t) => ({
     id: t.id,
-    number: t.number,
+    code: t.code,
     status: t.status,
     access: {
       areaIds: t.areas.map((a) => a.areaId),

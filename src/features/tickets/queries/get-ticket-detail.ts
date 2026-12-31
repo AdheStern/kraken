@@ -67,7 +67,8 @@ export async function getTicketDetail(
   return {
     ticket: {
       id: t.id,
-      number: t.number,
+      code: t.code,
+      previousNumber: t.previousNumber,
       title: t.title,
       description: t.description,
       kind: t.kind,

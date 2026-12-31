@@ -24,7 +24,7 @@ export async function warnStaleTimers(
       id: true,
       userId: true,
       ticket: {
-        select: { id: true, number: true, title: true, ownerId: true },
+        select: { id: true, code: true, title: true, ownerId: true },
       },
     },
   });
@@ -40,7 +40,7 @@ export async function warnStaleTimers(
       await notify(tx, {
         event: "CONTADOR_OLVIDADO",
         userIds: [entry.userId, ...(ticket.ownerId ? [ticket.ownerId] : [])],
-        title: `Ticket #${ticket.number}: un contador lleva más de 10 h corriendo`,
+        title: `Ticket ${ticket.code}: un contador lleva más de 10 h corriendo`,
         body: `«${ticket.title}». Si ya terminaste, páusalo y corrige el registro con uno manual.`,
         link: `/tickets/${ticket.id}`,
       });

@@ -15,8 +15,8 @@ import { loadIncidentTickets, planForUser } from "./plan-incident-tickets";
 import { replicateIncidentComment } from "./replicate-incident-comment";
 
 export type IncidentResolution = {
-  resolved: number[];
-  skipped: { number: number; reason: IncidentSkipReason }[];
+  resolved: string[];
+  skipped: { code: string; reason: IncidentSkipReason }[];
 };
 
 export async function resolveMajorIncidentRecord(
@@ -30,7 +30,7 @@ export async function resolveMajorIncidentRecord(
   const tickets = await loadIncidentTickets(tx, incidentId);
   const plan = planForUser(user, tickets);
   await replicateIncidentComment(tx, user, incidentId, summary, now);
-  const numberOf = new Map(tickets.map((t) => [t.id, t.number]));
+  const codeOf = new Map(tickets.map((t) => [t.id, t.code]));
   const statusOf = new Map(tickets.map((t) => [t.id, t.status]));
   for (const { ticketId, path } of plan.resolve) {
     let from = statusOf.get(ticketId) as TicketStatus;
@@ -49,9 +49,9 @@ export async function resolveMajorIncidentRecord(
     },
   });
   return actionOk({
-    resolved: plan.resolve.map((r) => numberOf.get(r.ticketId) as number),
+    resolved: plan.resolve.map((r) => codeOf.get(r.ticketId) as string),
     skipped: plan.skipped.map((s) => ({
-      number: numberOf.get(s.ticketId) as number,
+      code: codeOf.get(s.ticketId) as string,
       reason: s.reason,
     })),
   });

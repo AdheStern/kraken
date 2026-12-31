@@ -8,7 +8,7 @@ import type { IncidentStatus } from "../incident-types";
 
 export type TicketIncident = {
   id: string;
-  number: number;
+  code: string;
   title: string;
   status: IncidentStatus;
 };
@@ -24,6 +24,6 @@ export function getTicketIncident(
         scopeMajorIncidentQuery(user),
       ],
     },
-    select: { id: true, number: true, title: true, status: true },
+    select: { id: true, code: true, title: true, status: true },
   });
 }

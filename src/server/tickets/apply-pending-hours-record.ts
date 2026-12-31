@@ -65,7 +65,7 @@ export async function applyPendingHoursRecord(
     minutes: 0 - minutes,
     actorId: user.id,
     ticketId: ticket.id,
-    reason: `Horas pendientes del ticket #${ticket.number}`,
+    reason: `Horas pendientes del ticket ${ticket.code}`,
   });
   return actionOk({ minutes });
 }

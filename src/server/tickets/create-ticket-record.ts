@@ -40,7 +40,7 @@ export async function createTicketRecord(
   user: SessionUser,
   input: NewTicket,
   now: Date,
-): Promise<ActionResult<{ ticketId: string; number: number }>> {
+): Promise<ActionResult<{ ticketId: string; code: string }>> {
   if (!canCreateTicket(user, { areaIds: input.areaIds }))
     return actionError(
       "FORBIDDEN",
@@ -73,7 +73,7 @@ export async function createTicketRecord(
       areas: { create: input.areaIds.map((areaId) => ({ areaId })) },
       ...(bag && { bags: { create: { bagId: bag.id, priority: 1 } } }),
     },
-    select: { id: true, number: true },
+    select: { id: true, code: true },
   });
   await applyStatusChange(tx, {
     ticketId: ticket.id,
@@ -86,13 +86,13 @@ export async function createTicketRecord(
   if (input.ownerId)
     await assignInitialOwner(tx, user, ticket, input.ownerId, input.title, now);
   if (link) await link.data(ticket);
-  return actionOk({ ticketId: ticket.id, number: ticket.number });
+  return actionOk({ ticketId: ticket.id, code: ticket.code });
 }
 
 async function assignInitialOwner(
   tx: Tx,
   user: SessionUser,
-  ticket: { id: string; number: number },
+  ticket: { id: string; code: string },
   ownerId: string,
   title: string,
   now: Date,

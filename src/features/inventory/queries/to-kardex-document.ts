@@ -10,7 +10,7 @@ type Source = {
   cvLine: {
     version: { number: number; cv: { id: string; code: string } };
   } | null;
-  ticket: { id: string; number: number } | null;
+  ticket: { id: string; code: string } | null;
   transfer: { number: number } | null;
 };
 
@@ -26,7 +26,7 @@ export function toKardexDocument(source: Source): KardexDocument | null {
   if (source.ticket)
     return {
       kind: "TICKET",
-      label: `Ticket #${source.ticket.number}`,
+      label: `Ticket ${source.ticket.code}`,
       href: `/tickets/${source.ticket.id}`,
     };
   if (source.transfer)

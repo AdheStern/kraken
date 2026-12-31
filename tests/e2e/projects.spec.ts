@@ -55,6 +55,7 @@ test("el coordinador crea un ticket desde el detalle del proyecto", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: PROJECT }),
   ).toBeVisible();
+  await expect(page.getByText(/^PRY\d{2}-\d{3,}$/)).toBeVisible();
 
   await page.getByRole("button", { name: "Nuevo ticket" }).click();
   await expect(page.locator("#new-ticket-customerId")).toHaveValue(

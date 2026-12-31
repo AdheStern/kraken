@@ -150,6 +150,8 @@ async function loadTickets(
       status: true,
       ownerId: true,
       createdAt: true,
+      firstResponseAt: true,
+      isHistorical: true,
       resolvedAt: true,
       closedAt: true,
       customer: { select: { name: true } },

@@ -3,6 +3,7 @@
 // actividad; null si no es visible o no está cerrado (AGENTS.md §2.6, §2.9 "Tickets: ver").
 import { toBagName } from "@/domain/hours/bag-name";
 import { toCvVersionLabel } from "@/domain/sales-control/cv-code";
+import { toResolutionStart } from "@/domain/tickets/resolution-start";
 import { summarizeTicketWork } from "@/domain/tickets/summarize-ticket-work";
 import type { SessionUser } from "@/server/authz/roles";
 import { scopeTicketQuery } from "@/server/authz/scope-ticket-query";
@@ -16,6 +17,7 @@ export type TicketSummary = {
   chargedMinutes: number;
   pendingMinutes: number;
   durationMinutes: number | null;
+  isHistorical: boolean;
   entries: { total: number; manual: number; late: number };
   subtasks: { done: number; total: number };
   comments: number;
@@ -38,6 +40,8 @@ export async function getTicketSummary(
     },
     select: {
       createdAt: true,
+      firstResponseAt: true,
+      isHistorical: true,
       closedAt: true,
       _count: { select: { comments: true } },
       subtasks: { select: { id: true, title: true, status: true } },
@@ -82,9 +86,11 @@ export async function getTicketSummary(
     ),
     durationMinutes: ticket.closedAt
       ? Math.round(
-          (ticket.closedAt.getTime() - ticket.createdAt.getTime()) / 60_000,
+          (ticket.closedAt.getTime() - toResolutionStart(ticket).getTime()) /
+            60_000,
         )
       : null,
+    isHistorical: ticket.isHistorical,
     entries: {
       total: ticket.timeEntries.length,
       manual: ticket.timeEntries.filter((e) => e.source === "MANUAL").length,

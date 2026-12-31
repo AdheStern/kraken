@@ -40,7 +40,11 @@ export function TicketSummaryPanel({ summary: s }: { summary: TicketSummary }) {
           value={
             s.durationMinutes === null ? "—" : formatMinutes(s.durationMinutes)
           }
-          hint="Desde que se creó hasta el cierre"
+          hint={
+            s.isHistorical
+              ? "Desde el primer registro hasta el cierre"
+              : "Desde que se creó hasta el cierre"
+          }
         />
       </div>
       <p className="text-sm text-muted-foreground">{activityLine(s)}</p>

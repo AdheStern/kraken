@@ -41,6 +41,8 @@ const ticket = (over: Partial<EngineerTicket>): EngineerTicket => ({
   isOwner: true,
   status: "EN_PROGRESO",
   createdAt: lp("2026-10-05T09:00"),
+  firstResponseAt: null,
+  isHistorical: false,
   resolvedAt: null,
   closedAt: null,
   chargedMinutes: 0,

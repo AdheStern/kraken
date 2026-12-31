@@ -9,6 +9,7 @@ import {
   type SlaOutcome,
   slaCompliance,
 } from "../dashboards/ticket-kpis";
+import type { TimedTicket } from "./resolution-start";
 import {
   summarizeTicketWork,
   type TicketMovement,
@@ -16,9 +17,8 @@ import {
 } from "./summarize-ticket-work";
 import type { TicketStatus } from "./ticket-state-machine";
 
-export type ProjectTicket = {
+export type ProjectTicket = TimedTicket & {
   status: TicketStatus;
-  createdAt: Date;
   resolvedAt: Date | null;
   entries: readonly WorkEntry[];
   movements: readonly TicketMovement[];
@@ -76,13 +76,7 @@ export function summarizeProject(
     byPerson: work.byPerson,
     byBag: work.byBag,
     sla: slaCompliance(tickets.flatMap((t) => t.slaOutcomes)),
-    medianResolutionMinutes: medianResolutionMinutes(
-      tickets.flatMap((t) =>
-        t.resolvedAt
-          ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
-          : [],
-      ),
-    ),
+    medianResolutionMinutes: medianResolutionMinutes(tickets),
     weeks: projectWeeks(entries),
   };
 }

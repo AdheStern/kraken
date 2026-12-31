@@ -28,6 +28,8 @@ export async function getProjectSummary(
     select: {
       status: true,
       createdAt: true,
+      firstResponseAt: true,
+      isHistorical: true,
       resolvedAt: true,
       timeEntries: {
         select: {
@@ -57,6 +59,8 @@ export async function getProjectSummary(
     tickets.map((t) => ({
       status: t.status,
       createdAt: t.createdAt,
+      firstResponseAt: t.firstResponseAt,
+      isHistorical: t.isHistorical,
       resolvedAt: t.resolvedAt,
       entries: t.timeEntries.map((e) => ({ ...e, personId: e.user.userId })),
       movements: t.hourMovements,

@@ -118,12 +118,11 @@ export async function loadTicketKpis(
       count: open.find((g) => g.status === status)?._count._all ?? 0,
     })),
     medianResolutionMinutes: medianResolutionMinutes(
-      flowTickets.flatMap((t) =>
-        t.resolvedAt &&
-        t.resolvedAt >= period.start &&
-        t.resolvedAt < period.end
-          ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
-          : [],
+      flowTickets.filter(
+        (t) =>
+          t.resolvedAt &&
+          t.resolvedAt >= period.start &&
+          t.resolvedAt < period.end,
       ),
     ),
     lateEntriesPct: lateEntriesPct(entries),

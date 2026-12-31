@@ -6,6 +6,10 @@ import {
   splitByBusinessHours,
   type TimeInterval,
 } from "../calendar/split-by-business-hours";
+import {
+  type TimedTicket,
+  toResolutionStart,
+} from "../tickets/resolution-start";
 import { median, sharePct } from "./stats";
 
 export type SlaOutcome = "EN_CURSO" | "PAUSADO" | "CUMPLIDO" | "INCUMPLIDO";
@@ -19,13 +23,21 @@ export function slaCompliance(outcomes: readonly SlaOutcome[]) {
   return { met, missed, pct: sharePct(met, met + missed) };
 }
 
-// POR QUÉ: tiempo de calendario de la creación a la resolución: es lo que vive el cliente, no el reloj del SLA.
+// POR QUÉ: tiempo de calendario de la creación a la resolución: es lo que vive el cliente, no el reloj del SLA. El
+// trabajo previo cargado cuenta desde su primer tramo (toResolutionStart).
 export function medianResolutionMinutes(
-  tickets: readonly { createdAt: Date; resolvedAt: Date }[],
+  tickets: readonly (TimedTicket & { resolvedAt: Date | null })[],
 ): number | null {
   return median(
-    tickets.map((t) =>
-      Math.floor((t.resolvedAt.getTime() - t.createdAt.getTime()) / MINUTE_MS),
+    tickets.flatMap((t) =>
+      t.resolvedAt
+        ? [
+            Math.floor(
+              (t.resolvedAt.getTime() - toResolutionStart(t).getTime()) /
+                MINUTE_MS,
+            ),
+          ]
+        : [],
     ),
   );
 }

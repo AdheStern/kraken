@@ -53,7 +53,7 @@ export function ProjectSummaryPanel({ summary: s, weekChart }: Props) {
               ? "—"
               : formatMinutes(s.medianResolutionMinutes)
           }
-          hint="De la creación a la resolución"
+          hint="De la creación (o del primer registro, si es trabajo previo) a la resolución"
         />
       </div>
       {s.weeks.length > 0 && weekChart}

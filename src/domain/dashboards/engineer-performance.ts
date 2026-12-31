@@ -2,8 +2,10 @@
 // Desempeño de un ingeniero en un periodo: su tiempo real (dentro y fuera de horario), utilización, tickets a cargo
 // y en los que participó, horas descontadas, SLA, mediana de resolución, satisfacción del cliente y calidad de sus
 // registros (AGENTS.md §6).
+
 import type { BusinessCalendar } from "../calendar/business-calendar";
 import type { TimeInterval } from "../calendar/split-by-business-hours";
+import type { TimedTicket } from "../tickets/resolution-start";
 import {
   customerSatisfaction,
   lateEntriesPct,
@@ -22,11 +24,10 @@ export type EngineerEntry = TimeInterval & {
   calendar: BusinessCalendar;
 };
 
-export type EngineerTicket = {
+export type EngineerTicket = TimedTicket & {
   id: string;
   isOwner: boolean;
   status: string;
-  createdAt: Date;
   resolvedAt: Date | null;
   closedAt: Date | null;
   // Neto descontado de sus bolsas (summarizeTicketWork), en minutos.
@@ -112,13 +113,7 @@ export function summarizeEngineer(input: {
           within(t.resolvedAt, window),
       ).length,
     ),
-    medianResolutionMinutes: medianResolutionMinutes(
-      resolvedInWindow.flatMap((t) =>
-        t.resolvedAt
-          ? [{ createdAt: t.createdAt, resolvedAt: t.resolvedAt }]
-          : [],
-      ),
-    ),
+    medianResolutionMinutes: medianResolutionMinutes(resolvedInWindow),
     entries: entryQuality(clipped),
     subtasksCompleted: input.subtasksCompleted,
     minutesByTicket: minutesByTicket(entries, window),

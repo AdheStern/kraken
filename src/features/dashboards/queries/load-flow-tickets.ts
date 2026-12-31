@@ -26,6 +26,7 @@ export async function loadFlowTickets(
       status: true,
       createdAt: true,
       firstResponseAt: true,
+      isHistorical: true,
       resolvedAt: true,
       customer: { select: { id: true, name: true } },
     },
@@ -36,6 +37,7 @@ export async function loadFlowTickets(
     status: t.status,
     createdAt: t.createdAt,
     firstResponseAt: t.firstResponseAt,
+    isHistorical: t.isHistorical,
     resolvedAt: t.resolvedAt,
   }));
 }

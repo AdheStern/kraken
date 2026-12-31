@@ -1,14 +1,16 @@
 // src/domain/dashboards/ticket-flow.ts
 // Flujo de tickets de un periodo (AGENTS.md §6): cuántos entraron, qué % de ellos ya está resuelto y los promedios
 // de primera respuesta y de resolución, en total y por cliente. Tiempo de calendario, no el reloj del SLA (§2.7).
+import {
+  type TimedTicket,
+  toResolutionStart,
+} from "../tickets/resolution-start";
 import { sharePct } from "./stats";
 
-export type FlowTicket = {
+export type FlowTicket = TimedTicket & {
   customerId: string;
   customerName: string;
   status: string;
-  createdAt: Date;
-  firstResponseAt: Date | null;
   resolvedAt: Date | null;
 };
 
@@ -35,7 +37,8 @@ const MINUTE_MS = 60_000;
 const RESOLVED = new Set(["RESUELTO", "CERRADO"]);
 
 // REGLA: el % de resolución es sobre los que entraron en el periodo, sin los cancelados; la respuesta y la
-// resolución promedian lo que ocurrió en el periodo, como el SLA y la mediana de resolución (§2.7, §6).
+// resolución promedian lo que ocurrió en el periodo, como el SLA y la mediana de resolución (§2.7, §6). El
+// trabajo previo cargado no tiene primera respuesta: su fecha es la del primer tramo.
 export function summarizeTicketFlow(
   tickets: readonly FlowTicket[],
   period: Period,
@@ -44,12 +47,12 @@ export function summarizeTicketFlow(
   const cancelled = created.filter((t) => t.status === "CANCELADO").length;
   const resolved = created.filter((t) => RESOLVED.has(t.status)).length;
   const responses = tickets.flatMap((t) => {
-    const at = firstResponse(t);
+    const at = t.isHistorical ? null : firstResponse(t);
     return at && within(at, period) ? [minutesBetween(t.createdAt, at)] : [];
   });
   const resolutions = tickets.flatMap((t) =>
     t.resolvedAt && within(t.resolvedAt, period)
-      ? [minutesBetween(t.createdAt, t.resolvedAt)]
+      ? [minutesBetween(toResolutionStart(t), t.resolvedAt)]
       : [],
   );
   return {

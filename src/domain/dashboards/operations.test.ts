@@ -84,6 +84,8 @@ describe("horas y tickets", () => {
     const created = lp("2026-10-12T09:00");
     const after = (minutes: number) => ({
       createdAt: created,
+      firstResponseAt: null,
+      isHistorical: false,
       resolvedAt: new Date(created.getTime() + minutes * 60_000),
     });
     expect(medianResolutionMinutes([after(60), after(180), after(30)])).toBe(

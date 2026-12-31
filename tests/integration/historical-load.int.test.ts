@@ -8,6 +8,7 @@ import {
   type HistoricalTicket,
   parseHistoricalRows,
 } from "@/domain/tickets/parse-historical-rows";
+import { getTicketSummary } from "@/features/tickets/queries/get-ticket-summary";
 import type { SessionUser } from "@/server/authz/roles";
 import { importHistoricalTicket } from "@/server/tickets/import-historical-ticket";
 import { saveSlaPolicy } from "./sla-fixtures";
@@ -114,6 +115,17 @@ describe("importHistoricalTicket", () => {
     const again = await load(f.coordinator, ticket);
     expect(again).toMatchObject({ ok: true, data: { outcome: "OMITIDO" } });
     expect(await ledgerOf(db, f.bags[0].id)).toMatchObject({ balance: 480 });
+  });
+
+  it("la duración cuenta desde el primer tramo, no desde que se coordinó (§6)", async () => {
+    const result = await load(
+      f.coordinator,
+      parse({ openedOn: "05/10/2026", workDate: "13/10/2026", bagId: "" }),
+    );
+    if (!result.ok) throw new Error(result.error.message);
+    expect(
+      await getTicketSummary(f.coordinator, result.data.ticketId),
+    ).toMatchObject({ isHistorical: true, durationMinutes: 120 });
   });
 
   it("un ticket en progreso queda abierto con su tiempo y sin descontar", async () => {

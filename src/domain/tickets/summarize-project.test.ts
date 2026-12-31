@@ -9,6 +9,8 @@ const at = (iso: string) => new Date(`${iso}:00-04:00`);
 const ticket = (overrides: Partial<ProjectTicket>): ProjectTicket => ({
   status: "EN_PROGRESO",
   createdAt: at("2026-11-02T08:00"),
+  firstResponseAt: null,
+  isHistorical: false,
   resolvedAt: null,
   entries: [],
   movements: [],
@@ -80,6 +82,19 @@ describe("summarizeProject", () => {
       { weekStart: "2026-11-02", minutes: 60 },
       { weekStart: "2026-11-09", minutes: 45 },
     ]);
+  });
+
+  it("mide el trabajo previo cargado desde su primer tramo, no desde que se coordinó", () => {
+    const summary = summarizeProject([
+      ticket({
+        status: "CERRADO",
+        isHistorical: true,
+        createdAt: at("2026-12-08T08:30"),
+        firstResponseAt: at("2026-12-16T14:00"),
+        resolvedAt: at("2026-12-16T17:00"),
+      }),
+    ]);
+    expect(summary.medianResolutionMinutes).toBe(180);
   });
 
   it("un proyecto sin tickets no tiene avance ni semanas", () => {

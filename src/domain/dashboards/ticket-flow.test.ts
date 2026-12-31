@@ -20,6 +20,7 @@ const ticket = (patch: Partial<FlowTicket>): FlowTicket => ({
   status: "EN_PROGRESO",
   createdAt: at("2031-03-10T08:00"),
   firstResponseAt: null,
+  isHistorical: false,
   resolvedAt: null,
   ...patch,
 });
@@ -62,6 +63,25 @@ describe("summarizeTicketFlow", () => {
       MARCH,
     );
     expect([flow.responded, flow.avgFirstResponseMinutes]).toEqual([2, 60]);
+  });
+
+  it("el trabajo previo cargado se mide desde su primer tramo y no tiene primera respuesta", () => {
+    const flow = summarizeTicketFlow(
+      [
+        ticket({
+          status: "CERRADO",
+          isHistorical: true,
+          firstResponseAt: at("2031-03-18T14:00"),
+          resolvedAt: at("2031-03-18T17:00"),
+        }),
+      ],
+      MARCH,
+    );
+    expect(flow).toMatchObject({
+      responded: 0,
+      avgFirstResponseMinutes: null,
+      avgResolutionMinutes: 180,
+    });
   });
 
   it("sin tickets no inventa porcentajes ni promedios", () => {

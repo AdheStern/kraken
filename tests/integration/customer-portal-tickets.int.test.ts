@@ -78,7 +78,11 @@ describe("portal de clientes: tickets", () => {
     });
     await db.ticket.update({
       where: { id: f.ticket.id },
-      data: { status: "CERRADO", closedAt: new Date() },
+      data: {
+        status: "CERRADO",
+        closedAt: new Date(),
+        scheduledFor: new Date("2026-12-16T18:00:00Z"),
+      },
     });
 
     const detail = await getCustomerTicket(
@@ -87,6 +91,7 @@ describe("portal de clientes: tickets", () => {
     );
     expect(detail?.comments.map((c) => c.body)).toEqual(["Avance"]);
     expect(detail?.chargedMinutes).toBe(90);
+    expect(detail?.scheduledFor).toBe("2026-12-16T18:00:00.000Z");
   });
 });
 

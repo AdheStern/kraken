@@ -11,6 +11,7 @@ export const CUSTOMER_PORTAL_MANUAL: Manual = {
       heading: "Tus tickets",
       steps: [
         "Tickets lista los de tu empresa, abiertos y cerrados. Abre uno para ver su avance y sus comentarios públicos.",
+        "Si el trabajo se coordinó para otro día, el ticket muestra «Programado para» con su fecha y hora.",
         "Un ticket cerrado muestra las horas que se descontaron de tu contrato.",
         "Cuando DIMA lo resuelve te avisa y te pregunta si quedaste conforme: califica de 1 a 5 estrellas o, si algo falta, cuéntalo y el ticket vuelve a trabajarse. En Inicio, «Esperan tu respuesta» lista los que faltan.",
         "Responde dentro del plazo que te indica el aviso; después, DIMA puede cerrar el ticket. Aun cerrado, puedes calificarlo durante unos días: si no quedaste conforme, DIMA revisa tu motivo y decide si lo reabre.",

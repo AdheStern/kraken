@@ -15,6 +15,8 @@ export type CustomerTicketRow = {
   priority: TicketPriority;
   ownerName: string | null;
   createdAt: string;
+  // Fecha coordinada para el trabajo (§2.6); null si no se programó.
+  scheduledFor: string | null;
   closedAt: string | null;
   // Horas descontadas de sus bolsas, en minutos; 0 mientras no se cierra.
   chargedMinutes: number;

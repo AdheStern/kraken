@@ -1,6 +1,6 @@
 // src/server/tickets/set-ticket-schedule.ts
-// Programa un ticket para una fecha, la cambia o la quita mientras no se haya empezado a atender, y recalcula su SLA,
-// que corre desde ella (AGENTS.md §2.6, §2.7).
+// Programa un ticket para una fecha, la cambia o la quita mientras no se haya empezado a atender, recalcula su SLA,
+// que corre desde ella, y avisa al encargado (AGENTS.md §2.6, §2.7).
 import { type ActionResult, actionError, actionOk } from "@/lib/action-result";
 import type { SessionUser } from "@/server/authz/roles";
 import { canCloseTicket } from "@/server/authz/ticket-permissions";
@@ -8,6 +8,7 @@ import type { Tx } from "@/server/db";
 import { refreshTicketSla } from "@/server/sla/refresh-ticket-sla";
 import { loadTicketAccess } from "./load-ticket-access";
 import { lockTicket } from "./lock-ticket";
+import { notifyTicketSchedule } from "./notify-ticket-schedule";
 
 const MAX_AHEAD_MS = 366 * 86_400_000;
 
@@ -37,10 +38,11 @@ export async function setTicketScheduleRecord(
     );
   const issue = scheduleIssue(scheduledFor, now);
   if (issue) return actionError("VALIDATION", issue);
-  const { scheduledFor: before } = await tx.ticket.findUniqueOrThrow({
-    where: { id: ticketId },
-    select: { scheduledFor: true },
-  });
+  const { scheduledFor: before, ...current } =
+    await tx.ticket.findUniqueOrThrow({
+      where: { id: ticketId },
+      select: { scheduledFor: true, title: true, ownerId: true },
+    });
   await tx.ticket.update({ where: { id: ticketId }, data: { scheduledFor } });
   // POR QUÉ: con una fecha futura el reloj vuelve a cero; sus avisos deben poder salir otra vez.
   if (scheduledFor)
@@ -49,6 +51,12 @@ export async function setTicketScheduleRecord(
       data: { alertedAt: null, escalatedAt: null },
     });
   await refreshTicketSla(tx, ticketId, now);
+  await notifyTicketSchedule(tx, {
+    ticket: { ...ticket, ...current },
+    before,
+    after: scheduledFor,
+    actor: user,
+  });
   return actionOk({ before, after: scheduledFor });
 }
 

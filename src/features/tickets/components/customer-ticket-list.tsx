@@ -50,6 +50,9 @@ export function CustomerTicketList({
             )}
             <span className="w-full text-xs text-muted-foreground sm:w-auto">
               {t.ownerName ?? "Sin encargado"} · {formatDateTime(t.createdAt)}
+              {t.scheduledFor &&
+                !t.closedAt &&
+                ` · Programado para ${formatDateTime(t.scheduledFor)}`}
               {t.closedAt &&
                 ` · ${formatMinutes(t.chargedMinutes)} descontadas`}
             </span>

@@ -39,7 +39,7 @@ export const ENGINEER_MANUAL: Manual = {
         "«Respuesta predefinida», sobre el comentario, pone un texto de tu área ya completado con los datos del ticket; edítalo antes de comentar.",
         "Si el ticket es parte de un incidente mayor, un aviso arriba lo enlaza: las actualizaciones del incidente llegan como comentarios públicos y, al resolverse, tu ticket queda resuelto.",
         "Marcar resuelto cuando termina el trabajo; el coordinador o el gerente lo cierra.",
-        "El semáforo de SLA indica cuánto tiempo queda para responder y resolver. Si el ticket tiene «Programado para», cuenta desde esa fecha.",
+        "El semáforo de SLA indica cuánto tiempo queda para responder y resolver. Si el ticket tiene «Programado para», cuenta desde esa fecha; si alguien la cambia, te llega un aviso.",
       ],
     },
     {

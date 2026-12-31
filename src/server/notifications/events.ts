@@ -26,6 +26,7 @@ export const NOTIFICATION_EVENTS = {
   AJUSTE_SOLICITADO: "Un ajuste de inventario espera tu decisión",
   AJUSTE_DECIDIDO: "Se decidió tu ajuste de inventario",
   TICKET_ASIGNADO: "Te asignaron un ticket o una subtarea",
+  TICKET_PROGRAMADO: "Cambió la fecha programada de tu ticket",
   TICKET_ACTIVIDAD_CLIENTE: "Un cliente comentó o adjuntó en su ticket",
   TICKET_CONFORMIDAD: "Un cliente respondió si quedó conforme con su ticket",
   TICKET_RESUELTO_CLIENTE: "Se resolvió un ticket de tu empresa",

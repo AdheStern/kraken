@@ -30,6 +30,14 @@ export function CustomerTicketView({
     ["Prioridad", PRIORITY_LABELS[ticket.priority]],
     ["Encargado", ticket.ownerName ?? "Sin asignar todavía"],
     ["Abierto", formatDateTime(ticket.createdAt)],
+    ...(ticket.scheduledFor
+      ? [
+          ["Programado para", formatDateTime(ticket.scheduledFor)] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
     ["Resuelto", ticket.resolvedAt ? formatDateTime(ticket.resolvedAt) : "—"],
     [
       "Horas descontadas",

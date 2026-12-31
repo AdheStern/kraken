@@ -20,6 +20,7 @@ export const CUSTOMER_TICKET_SELECT = {
   status: true,
   priority: true,
   createdAt: true,
+  scheduledFor: true,
   closedAt: true,
   owner: { select: { user: { select: { name: true } } } },
   hourMovements: {
@@ -64,6 +65,7 @@ type TicketRecord = {
   status: CustomerTicketRow["status"];
   priority: CustomerTicketRow["priority"];
   createdAt: Date;
+  scheduledFor: Date | null;
   closedAt: Date | null;
   owner: { user: { name: string } } | null;
   hourMovements: { bagId: string; minutes: number }[];
@@ -79,6 +81,7 @@ export function toCustomerTicketRow(t: TicketRecord): CustomerTicketRow {
     priority: t.priority,
     ownerName: t.owner?.user.name ?? null,
     createdAt: t.createdAt.toISOString(),
+    scheduledFor: t.scheduledFor?.toISOString() ?? null,
     closedAt: t.closedAt?.toISOString() ?? null,
     chargedMinutes: summarizeTicketWork([], t.hourMovements).chargedMinutes,
     awaitsAnswer: false,

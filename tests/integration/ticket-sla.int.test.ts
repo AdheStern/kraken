@@ -174,6 +174,15 @@ describe("SLA del ticket", () => {
       alertedAt: null,
     });
 
+    // Guardar la misma fecha no vuelve a avisar.
+    await schedule(coordinator, at(5000), 56);
+    const notices = await db.inboxItem.findMany({
+      where: { userId: engineer.id, eventType: "TICKET_PROGRAMADO" },
+    });
+    expect(notices).toHaveLength(1);
+    // T0 + 5000 min = 23/10/2026 00:20 UTC, 20:20 del día anterior en La Paz.
+    expect(notices[0].title).toContain("22/10/2026 a las 20:20");
+
     const move = (to: "EN_PROGRESO" | "RESUELTO", minute: number) =>
       run((tx) =>
         changeTicketStatusRecord(tx, engineer, { ticketId, to }, at(minute)),

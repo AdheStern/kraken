@@ -50,7 +50,7 @@ test("el coordinador crea una respuesta y la usa en un comentario", async ({
   const body = page.locator("[data-comment-body]");
   await expect(body).toHaveValue(
     new RegExp(
-      `^Hola Banco Andino.*: recibimos el ticket #\\d+ \\(${TITLE}\\)\\.$`,
+      `^Hola Banco Andino.*: recibimos el ticket SOP\\d{2}-\\d+ \\(${TITLE}\\)\\.$`,
     ),
   );
   await expect(

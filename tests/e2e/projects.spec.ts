@@ -55,7 +55,10 @@ test("el coordinador crea un ticket desde el detalle del proyecto", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: PROJECT }),
   ).toBeVisible();
-  await expect(page.getByText(/^PRY\d{2}-\d{3,}$/)).toBeVisible();
+  // TRAMPA: la lista de proyectos sigue montada y oculta (<Activity>) con sus propios códigos.
+  await expect(
+    page.getByText(/^PRY\d{2}-\d{3,}$/).filter({ visible: true }),
+  ).toHaveCount(1);
 
   await page.getByRole("button", { name: "Nuevo ticket" }).click();
   await expect(page.locator("#new-ticket-customerId")).toHaveValue(

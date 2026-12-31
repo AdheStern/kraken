@@ -10,7 +10,7 @@ export const ADMINISTRATION_MANUAL: Manual = {
     {
       heading: "Control de Venta",
       steps: [
-        "Control de Venta lista todos los CV, en cualquier estado; en cada versión ves sus costos y su margen.",
+        "Control de Venta lista todos los CV, en cualquier estado; en cada versión ves sus costos y su margen. «Exportar Excel» descarga un consolidado con las columnas de la tabla y todos los CV que cumplen tus filtros.",
         "Editas el borrador de cualquier CV (cabecera, TC, líneas y leasing); enviarlo a aprobación, anularlo o crear una versión nueva lo hacen el comercial y las gerencias.",
         "Ajustas el TC de costo y el de venta en cualquier versión y estado, salvo anulada, desde la cabecera: fuera del borrador cambian sus montos en Bs y el ajuste queda con tu nombre y la hora bajo el TC.",
         "En la versión aprobada vigente completas observaciones, PO#, rango de activación y seriales de las líneas, y notas, seriales y PO# del leasing; guarda con el botón de la grilla o Ctrl+S. Para cargar muchos seriales, marca la columna «Seriales» en «Columnas opcionales»: uno por renglón (Alt+Enter), o pega la columna desde Excel. GROSS UP y RET DIMA (también en «Columnas opcionales») los corriges en cualquier versión y estado; la tarjeta de totales muestra su suma. El color de las filas y los seriales también los cambias en cualquier estado, salvo en un CV anulado.",

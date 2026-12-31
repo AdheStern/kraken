@@ -5,6 +5,7 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { listCvPage } from "@/features/sales-control/queries/list-cv-page";
 import { listCvs } from "@/features/sales-control/queries/list-cvs";
+import { listCvsForExport } from "@/features/sales-control/queries/list-cvs-for-export";
 import { parseCvListParams } from "@/features/sales-control/schemas/cv-list-params";
 import {
   createCvFixture,
@@ -150,6 +151,25 @@ describe("listCvPage", () => {
     } as const);
     expect(beyond).toMatchObject({ page: 2, pageCount: 2, firstIndex: 3 });
     expect(beyond.rows.map((r) => r.id)).toEqual([ids[2]]);
+  });
+
+  it("el Excel trae todas las páginas en el mismo orden y nada fuera del alcance", async () => {
+    const { f, ids } = await threeCvs();
+    const general = await createUserWithRoles(db, "Gerencia", [
+      { code: "GERENTE_GENERAL" },
+    ]);
+    const outsider = await createUserWithRoles(db, "Comercial", [
+      { code: "COMERCIAL" },
+    ]);
+    const params = {
+      ...parseCvListParams({ q: f.customer.name, orden: "venta", dir: "desc" }),
+      page: 2,
+      pageSize: 1,
+    };
+
+    const exported = await listCvsForExport(general, params);
+    expect(exported.map((r) => r.id)).toEqual([ids[1], ids[0], ids[2]]);
+    expect(await listCvsForExport(outsider, params)).toEqual([]);
   });
 
   it("filtra por área y no muestra CV fuera del alcance", async () => {

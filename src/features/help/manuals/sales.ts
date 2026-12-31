@@ -37,6 +37,7 @@ export const SALES_MANUAL: Manual = {
         "Para cambiar un CV aprobado también se crea una versión nueva; la aprobada sigue vigente hasta que se apruebe la nueva.",
         "En la versión aprobada sí puedes completar, sin versión nueva, observaciones, PO#, rango de activación y seriales de las líneas, y notas, seriales y PO# del leasing: no cambian montos. Si hay una versión nueva en borrador, en aprobación u observada, el cambio también llega a ella.",
         "Comparar versiones muestra líneas agregadas, quitadas y modificadas. El Excel se exporta con la plantilla oficial; «Excel con GROSS UP y RET DIMA» suma esas dos columnas.",
+        "En el listado, «Exportar Excel» descarga un consolidado con las columnas de la tabla y todos los CV que cumplen tus filtros, no solo la página que ves.",
       ],
     },
     {

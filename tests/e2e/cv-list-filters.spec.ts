@@ -1,8 +1,9 @@
 // tests/e2e/cv-list-filters.spec.ts
 // Filtros del listado de CV (AGENTS.md §5, decisión 2026-11-23): el vendedor filtra, los filtros siguen al volver
 // de un CV, «Borrar filtros» los quita sin que vuelvan y volver a la página 1 o a las filas por defecto no repone
-// lo recordado.
+// lo recordado. «Exportar Excel» descarga lo filtrado con las columnas de la tabla (decisión 2026-12-31).
 import { expect, test } from "@playwright/test";
+import ExcelJS from "exceljs";
 import { storageFor } from "./users";
 
 test.use({ storageState: storageFor("gg") });
@@ -55,4 +56,28 @@ test("volver a las filas por defecto no repone las recordadas", async ({
   await page.waitForTimeout(500);
   await expect(page).not.toHaveURL(/filas=/);
   await expect(pageSize).toHaveValue("25 por página");
+});
+
+test("«Exportar Excel» descarga las filas y columnas del listado filtrado", async ({
+  page,
+}) => {
+  await page.goto("/cv?q=LP&filas=10");
+  const table = page.getByRole("table");
+  await expect(table).toBeVisible();
+  const headers = await table.getByRole("columnheader").allInnerTexts();
+  const firstCode = await page
+    .locator('main a[href^="/cv/"]')
+    .first()
+    .innerText();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Exportar Excel" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("Controles de Venta.xlsx");
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.readFile(await file.path());
+  const sheet = book.worksheets[0];
+  const exported = (sheet.getRow(1).values as string[]).slice(1);
+  expect(exported).toEqual(headers.map((h) => h.trim()));
+  expect(sheet.getCell("A2").value).toBe(firstCode.trim());
 });

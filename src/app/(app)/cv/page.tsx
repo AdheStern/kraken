@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModuleHeading } from "@/components/app-shell/module-heading";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CvListExportLink } from "@/features/sales-control/components/cv-list-export-link";
 import { CvListFilters } from "@/features/sales-control/components/cv-list-filters";
 import { CvListTable } from "@/features/sales-control/components/cv-list-table";
 import { NewCvDialog } from "@/features/sales-control/components/new-cv-dialog";
@@ -28,6 +29,7 @@ export default function CvListPage({ searchParams }: PageProps<"/cv">) {
         description="Tus CV y los que puedes ver por tu rol."
         actions={
           <Suspense fallback={<Skeleton className="h-8 w-28" />}>
+            <ExportAction searchParams={searchParams} />
             <NewCvAction />
           </Suspense>
         }
@@ -43,6 +45,14 @@ export default function CvListPage({ searchParams }: PageProps<"/cv">) {
       </Suspense>
     </main>
   );
+}
+
+async function ExportAction({
+  searchParams,
+}: Pick<PageProps<"/cv">, "searchParams">) {
+  const user = await requireUser();
+  if (!canListCvs(user)) return null;
+  return <CvListExportLink query={toQueryString(await searchParams)} />;
 }
 
 async function NewCvAction() {
@@ -88,11 +98,6 @@ async function CvListResults({
   const raw = await searchParams;
   const params = parseCvListParams(raw);
   const page = await listCvPage(user, params);
-  const query = new URLSearchParams(
-    Object.entries(raw).flatMap(([k, v]) =>
-      typeof v === "string" ? [[k, v]] : [],
-    ),
-  ).toString();
   const isFiltered = Boolean(
     params.search ||
       params.status ||
@@ -104,8 +109,16 @@ async function CvListResults({
     <CvListTable
       page={page}
       sort={params.sort}
-      query={query}
+      query={toQueryString(raw)}
       isFiltered={isFiltered}
     />
   );
+}
+
+function toQueryString(raw: Awaited<PageProps<"/cv">["searchParams"]>): string {
+  return new URLSearchParams(
+    Object.entries(raw).flatMap(([k, v]) =>
+      typeof v === "string" ? [[k, v]] : [],
+    ),
+  ).toString();
 }

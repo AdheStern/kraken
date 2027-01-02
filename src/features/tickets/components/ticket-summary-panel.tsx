@@ -50,7 +50,7 @@ export function TicketSummaryPanel({ summary: s }: { summary: TicketSummary }) {
         />
       </div>
       <p className="text-sm text-muted-foreground">{activityLine(s)}</p>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Breakdown
           title="Por persona"
           empty="Nadie registró tiempo."
@@ -123,7 +123,7 @@ export function Breakdown({
             <li key={r.id} className="flex flex-col gap-1 text-sm">
               <span className="flex items-center gap-2">
                 {r.lead}
-                <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                <span className="min-w-0 flex-1 break-words">{r.label}</span>
                 <span className="font-medium tabular-nums">
                   {formatMinutes(r.minutes)}
                 </span>

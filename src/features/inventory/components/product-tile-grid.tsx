@@ -50,7 +50,7 @@ export function ProductTileGrid({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar producto por código, descripción o serial"
+          placeholder="Código, descripción o serial"
           aria-label="Buscar producto"
           className="h-12 pl-9"
         />

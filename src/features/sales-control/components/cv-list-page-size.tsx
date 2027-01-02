@@ -33,7 +33,7 @@ export function CvListPageSize({ value }: { value: number }) {
         rememberCvListHref(href);
         router.replace(href, { scroll: false });
       }}
-      className="w-36"
+      className="w-44 shrink-0"
       aria-label="Filas por página"
     />
   );

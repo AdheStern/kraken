@@ -89,7 +89,7 @@ async function Assets({
               name="q"
               type="search"
               defaultValue={search}
-              placeholder="Etiqueta, serial, equipo o persona"
+              placeholder="Etiqueta, serial o persona"
               aria-label="Buscar activos"
               className="h-9 pl-9"
             />

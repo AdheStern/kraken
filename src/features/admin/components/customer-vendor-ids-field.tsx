@@ -35,7 +35,7 @@ export function CustomerVendorIdsField({
     onChange(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
-    <fieldset className="grid gap-2 sm:col-span-2">
+    <fieldset className="grid gap-2 lg:col-span-2">
       <legend className="mb-1.5 text-sm font-medium">
         IDs de cliente por fabricante
       </legend>
@@ -49,7 +49,7 @@ export function CustomerVendorIdsField({
       {rows.map((row, index) => (
         <div
           key={row.key}
-          className="grid gap-2 rounded-lg border p-2 sm:grid-cols-[minmax(0,14rem)_minmax(0,10rem)_minmax(0,1fr)_auto] sm:border-0 sm:p-0"
+          className="grid gap-2 rounded-lg border p-2 lg:grid-cols-[minmax(0,14rem)_minmax(0,10rem)_minmax(0,1fr)_auto] lg:border-0 lg:p-0"
         >
           <CatalogCombobox
             options={technologies.filter(

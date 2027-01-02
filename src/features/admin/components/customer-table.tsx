@@ -30,7 +30,7 @@ export function CustomerTable({ customers, search }: Props) {
         <li
           key={c.id}
           className={cn(
-            "relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_8rem_9rem_7rem_auto]",
+            "relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 text-sm lg:grid-cols-[minmax(0,1fr)_8rem_9rem_7rem_auto]",
             !c.isActive && "text-muted-foreground",
           )}
         >
@@ -40,13 +40,13 @@ export function CustomerTable({ customers, search }: Props) {
           >
             {c.name}
           </Link>
-          <span className="hidden tabular-nums text-muted-foreground sm:block">
+          <span className="hidden tabular-nums text-muted-foreground lg:block">
             {c.taxId ? `NIT ${c.taxId}` : "Sin NIT"}
           </span>
-          <span className="hidden truncate text-muted-foreground sm:block">
+          <span className="hidden truncate text-muted-foreground lg:block">
             {c.city ?? "—"}
           </span>
-          <span className="hidden text-muted-foreground sm:block">
+          <span className="hidden text-muted-foreground lg:block">
             {c.isActive
               ? `${c.contactCount} ${c.contactCount === 1 ? "contacto" : "contactos"}`
               : "Dado de baja"}

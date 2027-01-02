@@ -37,7 +37,7 @@ export function CvListPagination({
   const isLast = page.page === page.pageCount;
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+    <div className="flex flex-col items-center gap-3 lg:flex-row lg:justify-between">
       <output className="text-sm text-muted-foreground tabular-nums">{`Mostrando ${page.firstIndex}–${page.lastIndex} de ${page.total} CV`}</output>
       {page.pageCount > 1 && (
         <Pagination className="mx-0 w-auto">

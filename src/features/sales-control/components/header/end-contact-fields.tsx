@@ -142,7 +142,7 @@ export function EndContactFields({
           />
         )}
       />
-      {text("endContactAddress", "Dirección", "sm:col-span-2 lg:col-span-4")}
+      {text("endContactAddress", "Dirección", "sm:col-span-full")}
     </>
   );
 }

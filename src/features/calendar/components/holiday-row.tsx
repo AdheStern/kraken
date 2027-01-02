@@ -85,11 +85,13 @@ export function HolidayRow({ holiday, cities, onError }: Props) {
     );
 
   return (
-    <li className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto_auto_auto] items-center gap-2 px-4 py-2 text-sm">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:grid-cols-[6.5rem_minmax(0,1fr)_auto_auto_auto] items-center gap-2 px-4 py-2 text-sm">
       <span className="tabular-nums text-muted-foreground">
         {dateFormat.format(new Date(`${holiday.date}T00:00:00Z`))}
       </span>
-      <span className="truncate">{holiday.name}</span>
+      <span className="col-span-full row-start-1 break-words sm:col-span-1 sm:row-start-auto">
+        {holiday.name}
+      </span>
       <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
         {holiday.cityCode ?? "Nacional"}
       </span>

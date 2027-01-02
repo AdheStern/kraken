@@ -29,10 +29,7 @@ export function TicketTimer({ ticketId, time }: Props) {
             runningSince={shown?.runningSince ?? null}
             className="block text-4xl"
           />
-          <p
-            className="truncate text-xs text-muted-foreground"
-            aria-live="polite"
-          >
+          <p className="text-xs text-muted-foreground" aria-live="polite">
             {timerCaption(shown, time.viewerId) ??
               "Sin contador en el ticket. La hora la pone el servidor; cerrar la pestaña no pierde tiempo."}
           </p>

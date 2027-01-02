@@ -69,7 +69,7 @@ export function HeaderCustomer({
         htmlFor="cv-customer"
         hint="Se fija al crear el CV."
         // POR QUÉ: la razón social suele ser larga; en una columna se cortaba.
-        className="sm:col-span-2 lg:col-span-3"
+        className="sm:col-span-2 xl:col-span-3"
       >
         <Input id="cv-customer" value={customer.name} readOnly disabled />
       </FormField>
@@ -164,7 +164,7 @@ export function HeaderCustomer({
         htmlFor="cv-contact-address"
         hint="La de la sucursal del contacto o, si no tiene, la dirección general del cliente; puedes corregirla."
         error={errors.contactAddress?.message}
-        className="sm:col-span-2 lg:col-span-4"
+        className="sm:col-span-full"
       >
         <Input
           id="cv-contact-address"

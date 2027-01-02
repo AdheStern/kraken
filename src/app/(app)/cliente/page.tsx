@@ -73,7 +73,10 @@ async function Home({
         <CustomerIncidentNotice key={notice.id} notice={notice} />
       ))}
       {awaiting.length > 0 && (
-        <section aria-labelledby="esperan-respuesta" className="grid gap-2">
+        <section
+          aria-labelledby="esperan-respuesta"
+          className="grid grid-cols-1 gap-2"
+        >
           <h2 id="esperan-respuesta" className="text-sm font-medium">
             Esperan tu respuesta
           </h2>

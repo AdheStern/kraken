@@ -43,7 +43,7 @@ export function UserTable({ users, search, kind }: Props) {
           )}
         >
           <PersonAvatar name={u.name} image={u.image} />
-          <div className="min-w-0 flex-1 sm:flex-none sm:basis-64">
+          <div className="min-w-0 flex-1 lg:flex-none lg:basis-64">
             <Link
               href={`/admin/usuarios/${u.id}`}
               className="block truncate font-medium after:absolute after:inset-0 hover:underline"
@@ -53,11 +53,11 @@ export function UserTable({ users, search, kind }: Props) {
             <p className="truncate text-muted-foreground">{u.email}</p>
           </div>
           {kind === "dima" && (
-            <span className="hidden w-10 text-muted-foreground sm:block">
+            <span className="hidden w-10 text-muted-foreground lg:block">
               {u.city ?? "—"}
             </span>
           )}
-          <div className="hidden min-w-0 flex-1 flex-wrap gap-1.5 sm:flex">
+          <div className="hidden min-w-0 flex-1 flex-wrap gap-1.5 lg:flex">
             {!u.isActive ? (
               <span className="text-muted-foreground">Dado de baja</span>
             ) : u.customerName ? (

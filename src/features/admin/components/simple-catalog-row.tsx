@@ -71,12 +71,14 @@ export function SimpleCatalogRow({ kind, item }: Props) {
       ) : (
         <div
           className={cn(
-            "flex items-center gap-2 text-sm",
+            "flex flex-wrap items-center gap-2 text-sm",
             !item.isActive && "text-muted-foreground",
           )}
         >
           {item.code && <Code value={item.code} />}
-          <span className="min-w-0 flex-1 truncate">{item.name}</span>
+          <span className="min-w-0 flex-1 basis-32 break-words">
+            {item.name}
+          </span>
           {item.taxId && (
             <span className="tabular-nums text-muted-foreground">
               NIT {item.taxId}

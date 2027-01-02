@@ -21,7 +21,7 @@ type Props = { warehouses: Option[]; areas: Option[] };
 const EMPTY = { code: "", delta: "", unitCostUsd: "", serials: "" };
 const FIELDS = [
   ["code", "Código", "w-36 font-mono"],
-  ["delta", "Diferencia (+3, −2)", "w-36 text-right"],
+  ["delta", "Diferencia (+3, −2)", "w-44 text-right"],
   ["unitCostUsd", "Costo USD si no hay stock", "w-48 text-right"],
   ["serials", "Seriales", "min-w-40 flex-1 font-mono"],
 ] as const;

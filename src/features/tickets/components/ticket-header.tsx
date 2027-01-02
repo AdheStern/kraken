@@ -117,7 +117,7 @@ export function TicketHeader({ ticket, actions, canRecordSlaBreach }: Props) {
         {facts.map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="truncate tabular-nums">{value}</dd>
+            <dd className="break-words tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>

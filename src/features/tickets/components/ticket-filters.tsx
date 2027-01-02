@@ -90,7 +90,7 @@ export function TicketFilters({
       />
       <OptionSelect
         aria-label="Filtrar por área"
-        className="h-9 sm:w-44"
+        className="h-9 sm:w-52"
         value={params.get("area")}
         options={areas}
         emptyLabel="Todas las áreas"
@@ -99,7 +99,7 @@ export function TicketFilters({
       {canFilterStatus && (
         <OptionSelect
           aria-label="Filtrar por estado"
-          className="h-9 sm:w-44"
+          className="h-9 sm:w-52"
           value={params.get("estado")}
           options={STATUS_OPTIONS}
           emptyLabel="Todos los estados"
@@ -119,7 +119,7 @@ export function TicketFilters({
       {canFilterMine && (
         <OptionSelect
           aria-label="Filtrar por encargado"
-          className="h-9 sm:w-44"
+          className="h-9 sm:w-52"
           value={params.get("vista")}
           options={MINE_OPTIONS}
           emptyLabel="Todos los tickets"

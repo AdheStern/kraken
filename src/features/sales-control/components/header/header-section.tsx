@@ -10,10 +10,8 @@ export function HeaderSection({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="grid gap-4 border-t pt-5 first:border-t-0 first:pt-0 sm:grid-cols-2 lg:grid-cols-4">
-      <legend className="mb-1 text-sm font-semibold sm:col-span-2 lg:col-span-4">
-        {title}
-      </legend>
+    <fieldset className="grid gap-4 border-t pt-5 first:border-t-0 first:pt-0 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <legend className="mb-1 pr-3 text-sm font-semibold">{title}</legend>
       {children}
     </fieldset>
   );

@@ -107,9 +107,7 @@ async function Users({
           label: (
             <>
               {v.label}
-              <span className="ml-1.5 tabular-nums opacity-70">
-                {counts[v.key]}
-              </span>
+              <span className="ml-1.5 tabular-nums">{counts[v.key]}</span>
             </>
           ),
         }))}

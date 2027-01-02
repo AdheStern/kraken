@@ -32,10 +32,10 @@ export function UserRolesPanel({ user, options }: Props) {
           {user.roles.map((r) => (
             <li
               key={r.id}
-              className="flex items-center gap-3 px-4 py-2 text-sm"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm"
             >
               <RoleChip role={r} />
-              <span className="flex-1 text-xs text-muted-foreground">
+              <span className="min-w-24 flex-1 text-xs text-muted-foreground">
                 {r.source === "ENTRA"
                   ? "Desde un grupo de Entra ID"
                   : "Asignado a mano"}

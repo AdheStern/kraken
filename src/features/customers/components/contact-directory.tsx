@@ -39,7 +39,7 @@ export function ContactDirectory({
                 {c.name}
                 {!c.isActive && " (anterior)"}
               </span>
-              <span className="block truncate text-muted-foreground">
+              <span className="block break-words text-muted-foreground">
                 {[
                   c.position,
                   c.company.kind === "PROVEEDOR"
@@ -51,7 +51,7 @@ export function ContactDirectory({
               </span>
             </span>
             <span className="min-w-0">
-              <span className="block truncate">
+              <span className="block break-words">
                 {[contactPointsText(c.emails), contactPointsText(c.phones)]
                   .filter(Boolean)
                   .join(" · ") || "Sin correo ni teléfono"}

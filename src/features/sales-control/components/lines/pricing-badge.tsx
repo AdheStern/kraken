@@ -21,7 +21,7 @@ export function PricingBadge({
       role="img"
       title={title}
       aria-label={title}
-      className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded px-1 text-[10px] font-semibold ${
+      className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded px-1 text-[11px] font-semibold ${
         isApproximate
           ? "bg-warning/15 text-warning"
           : source === "FACTOR"

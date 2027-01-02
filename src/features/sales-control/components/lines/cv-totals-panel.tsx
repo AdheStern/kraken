@@ -41,7 +41,7 @@ export function CvTotalsPanel({
   return (
     <aside
       data-tour="cv-totales"
-      className="grid content-start gap-4 kr-surface rounded-xl p-4 lg:grid-cols-[minmax(180px,auto)_minmax(0,1fr)_minmax(220px,280px)] lg:gap-6 2xl:sticky 2xl:top-14 2xl:self-start 2xl:grid-cols-1 2xl:gap-4"
+      className="grid content-start gap-4 kr-surface rounded-xl p-4 xl:grid-cols-[minmax(180px,auto)_minmax(0,1fr)_minmax(220px,280px)] xl:gap-6 2xl:sticky 2xl:top-14 2xl:self-start 2xl:grid-cols-1 2xl:gap-4"
       aria-label="Totales del CV"
     >
       <CvSaleTotal
@@ -51,7 +51,7 @@ export function CvTotalsPanel({
         finalPrice={finalPrice}
       />
       {canSeeCosts && (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm sm:grid-cols-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 2xl:grid-cols-2 2xl:border-t 2xl:border-l-0 2xl:pt-3 2xl:pl-0">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm sm:grid-cols-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6 2xl:grid-cols-2 2xl:border-t 2xl:border-l-0 2xl:pt-3 2xl:pl-0">
           <Metric
             label="Costo USD"
             value={formatAmount(totals.totalCostUsd.toFixed(2))}
@@ -103,7 +103,7 @@ export function CvTotalsPanel({
         </p>
       )}
       {approvers && (
-        <div className="grid content-start gap-2 border-t pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 2xl:border-t 2xl:border-l-0 2xl:pt-3 2xl:pl-0">
+        <div className="grid content-start gap-2 border-t pt-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6 2xl:border-t 2xl:border-l-0 2xl:pt-3 2xl:pl-0">
           <p className="text-xs font-medium text-muted-foreground">
             Aprobarán al enviar
           </p>

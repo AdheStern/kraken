@@ -25,7 +25,7 @@ export function BagLedgerTable({ entries, isUncapped = false }: Props) {
   return (
     <div className="kr-solid overflow-hidden rounded-xl">
       <table className="w-full text-sm">
-        <thead className="hidden border-b text-left text-xs text-muted-foreground md:table-header-group">
+        <thead className="hidden border-b text-left text-xs text-muted-foreground lg:table-header-group">
           <tr>
             <th className="px-4 py-2.5 font-medium">Fecha</th>
             <th className="px-4 py-2.5 font-medium">Movimiento</th>
@@ -38,29 +38,29 @@ export function BagLedgerTable({ entries, isUncapped = false }: Props) {
           {entries.map((entry) => (
             <tr
               key={entry.id}
-              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 md:table-row md:px-0 md:py-0"
+              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 lg:table-row lg:px-0 lg:py-0"
             >
-              <td className="text-muted-foreground tabular-nums md:px-4 md:py-3 md:whitespace-nowrap">
+              <td className="text-muted-foreground tabular-nums lg:px-4 lg:py-3 lg:whitespace-nowrap">
                 {dateTime.format(new Date(entry.createdAt))}
               </td>
-              <td className="row-start-2 font-medium md:px-4 md:py-3">
+              <td className="row-start-2 font-medium lg:px-4 lg:py-3">
                 {MOVEMENT_LABELS[entry.kind]}
               </td>
               <td
                 className={cn(
-                  "text-right font-medium tabular-nums md:px-4 md:py-3 md:whitespace-nowrap",
+                  "text-right font-medium tabular-nums lg:px-4 lg:py-3 lg:whitespace-nowrap",
                   entry.minutes > 0 ? "text-success" : "text-foreground",
                 )}
               >
                 {signed(entry.minutes)}
               </td>
-              <td className="text-right text-muted-foreground tabular-nums md:px-4 md:py-3 md:whitespace-nowrap">
-                <span className="md:hidden">{after.toLowerCase()} </span>
+              <td className="text-right text-muted-foreground tabular-nums lg:px-4 lg:py-3 lg:whitespace-nowrap">
+                <span className="lg:hidden">{after.toLowerCase()} </span>
                 {formatMinutes(
                   isUncapped ? 0 - entry.balanceAfter : entry.balanceAfter,
                 )}
               </td>
-              <td className="col-span-2 text-muted-foreground md:px-4 md:py-3">
+              <td className="col-span-2 text-muted-foreground lg:px-4 lg:py-3">
                 {entry.ticketCode !== null && (
                   <span className="font-medium text-foreground">
                     Ticket {entry.ticketCode}

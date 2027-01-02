@@ -25,11 +25,11 @@ const FIELDS: {
     label: "Descripción (solo si es nuevo)",
     className: "min-w-48 flex-1",
   },
-  { key: "quantity", label: "Cantidad", className: "w-24 text-right" },
+  { key: "quantity", label: "Cantidad", className: "w-28 text-right" },
   {
     key: "unitCostUsd",
     label: "Costo unit. USD",
-    className: "w-32 text-right",
+    className: "w-40 text-right",
   },
   {
     key: "serials",

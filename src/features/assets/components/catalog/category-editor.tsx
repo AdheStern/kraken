@@ -102,7 +102,7 @@ export function CategoryEditor({ category, types, onDone }: Props) {
         {category && check(`${key}-on`, "Activo", isActive, setIsActive)}
       </div>
       {!byQuantity && (
-        <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <fieldset className="grid grid-cols-2 gap-2 lg:grid-cols-3">
           <legend className="mb-1 text-[13px] text-muted-foreground">
             Ranuras (0 = no lleva)
           </legend>
@@ -111,11 +111,16 @@ export function CategoryEditor({ category, types, onDone }: Props) {
               key={t.id}
               className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2 py-1 text-sm"
             >
-              <label htmlFor={`${key}-slot-${t.id}`}>{t.name}</label>
+              <label
+                htmlFor={`${key}-slot-${t.id}`}
+                className="min-w-0 break-words"
+              >
+                {t.name}
+              </label>
               <Input
                 id={`${key}-slot-${t.id}`}
                 inputMode="numeric"
-                className="h-8 w-14 text-right"
+                className="h-8 w-14 shrink-0 text-right"
                 value={slots[t.id] ?? "0"}
                 onChange={(e) =>
                   setSlots((s) => ({ ...s, [t.id]: e.target.value }))

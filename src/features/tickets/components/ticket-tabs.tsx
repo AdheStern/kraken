@@ -169,7 +169,7 @@ export function TicketTabs({
 function Label({ text, count }: { text: string; count: number }) {
   return (
     <>
-      {text} <span className="text-xs tabular-nums opacity-70">{count}</span>
+      {text} <span className="text-xs tabular-nums">{count}</span>
     </>
   );
 }

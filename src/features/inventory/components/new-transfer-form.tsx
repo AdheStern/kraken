@@ -78,7 +78,7 @@ export function NewTransferForm({ warehouses, origin, catalog }: Props) {
       summary={units === 1 ? "1 artículo" : `${units} artículos`}
       products={
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <div className="grid gap-1.5">
               <Label className="text-xs text-muted-foreground">
                 <span>

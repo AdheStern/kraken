@@ -118,7 +118,9 @@ export function TicketListTable({
                     {t.code}
                   </Link>
                 </TableCell>
-                <TableCell className="max-w-72 truncate">{t.title}</TableCell>
+                <TableCell className="max-w-72 truncate" title={t.title}>
+                  {t.title}
+                </TableCell>
                 <TableCell className="max-w-48 truncate text-muted-foreground">
                   {t.customerName}
                 </TableCell>

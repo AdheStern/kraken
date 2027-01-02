@@ -55,7 +55,7 @@ export function ParameterCard({ parameter }: { parameter: ParameterView }) {
             onChange={(e) => setValue(e.target.value)}
             className="h-9 text-right tabular-nums"
           />
-          <span className="w-10 shrink-0 text-sm text-muted-foreground">
+          <span className="min-w-10 shrink-0 whitespace-nowrap text-sm text-muted-foreground">
             {definition.unit}
           </span>
         </div>

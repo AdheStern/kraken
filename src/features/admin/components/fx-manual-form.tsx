@@ -23,7 +23,7 @@ export function FxManualForm({ today }: { today: string }) {
 
   return (
     <form
-      className="kr-surface grid gap-4 rounded-xl p-5 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+      className="kr-surface grid gap-4 rounded-xl p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
       onSubmit={async (event) => {
         event.preventDefault();
         setSaved(false);
@@ -70,7 +70,7 @@ export function FxManualForm({ today }: { today: string }) {
       {(saved || error) && (
         <p
           role={error ? "alert" : "status"}
-          className={`text-sm sm:col-span-4 ${error ? "text-destructive" : "text-muted-foreground"}`}
+          className={`text-sm sm:col-span-full ${error ? "text-destructive" : "text-muted-foreground"}`}
         >
           {error ??
             "Cargado. Si el BCB publica ese mismo día, su TC tiene prioridad sobre el manual."}

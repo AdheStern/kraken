@@ -20,7 +20,7 @@ export function TermContractsOpsPanel({ board }: Props) {
           «Soporte por vigencia» en una línea.
         </p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <dl className="flex flex-col gap-1.5 text-sm">
             <Row label="Sin tope" value={String(summary.uncapped)} />
             <Row

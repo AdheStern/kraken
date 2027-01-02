@@ -12,7 +12,7 @@ export function ActivityMonthRow({ marks, delay, still }: Props) {
   return (
     <motion.div
       aria-hidden="true"
-      className="grid h-4 auto-cols-[0.75rem] grid-flow-col gap-[3px] text-[10px] leading-none text-muted-foreground"
+      className="grid h-4 auto-cols-[0.75rem] grid-flow-col gap-[3px] text-[11px] leading-none text-muted-foreground"
       initial={
         still ? false : { opacity: 0, filter: `blur(${LABEL_BLUR_PX}px)` }
       }

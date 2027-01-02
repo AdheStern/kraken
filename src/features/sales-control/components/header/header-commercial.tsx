@@ -119,7 +119,7 @@ export function HeaderCommercial({
           label="Notas aclaratorias"
           htmlFor="cv-notes"
           error={errors.notes?.message}
-          className="sm:col-span-2 lg:col-span-4"
+          className="sm:col-span-full"
         >
           <Textarea
             id="cv-notes"

@@ -83,9 +83,9 @@
   --muted-foreground: oklch(0.48 0.035 260);
   --accent: oklch(0.94 0.02 255);
   --accent-foreground: oklch(0.27 0.06 262);
-  --destructive: oklch(0.55 0.21 27);
-  --success: oklch(0.5 0.13 155);
-  --warning: oklch(0.58 0.14 70);
+  --destructive: oklch(0.5 0.2 27);
+  --success: oklch(0.46 0.12 155);
+  --warning: oklch(0.48 0.11 65);
   --border: oklch(0.9 0.015 255);
   --input: oklch(0.86 0.02 255);
   --ring: oklch(0.55 0.17 256);
@@ -212,6 +212,10 @@
   }
   ::selection {
     background: color-mix(in oklch, var(--brand-bright) 30%, transparent);
+  }
+  /* POR QUÉ: junto a un texto largo en una fila flex, el ícono se encogía hasta desaparecer. */
+  svg.lucide {
+    flex-shrink: 0;
   }
 }
 

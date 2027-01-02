@@ -25,7 +25,7 @@ export const HISTORICAL_COLUMNS: Record<HistoricalKey, Column> = {
   },
   openedOn: {
     label: "Apertura",
-    width: 108,
+    width: 120,
     kind: "date",
     placeholder: "dd/mm/aaaa",
   },
@@ -55,7 +55,7 @@ export const HISTORICAL_COLUMNS: Record<HistoricalKey, Column> = {
   bagId: { label: "Bolsa", width: 230, kind: "select" },
   closedOn: {
     label: "Cierre",
-    width: 108,
+    width: 120,
     kind: "date",
     placeholder: "dd/mm/aaaa",
   },

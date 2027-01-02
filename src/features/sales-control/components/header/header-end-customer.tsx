@@ -57,7 +57,7 @@ export function HeaderEndCustomer({
 
   return (
     <HeaderSection title="Soporte y licencias">
-      <div className="flex items-start gap-3 sm:col-span-2 lg:col-span-4">
+      <div className="flex items-start gap-3 sm:col-span-full">
         <Button
           type="button"
           variant={isLinked ? "outline" : "secondary"}

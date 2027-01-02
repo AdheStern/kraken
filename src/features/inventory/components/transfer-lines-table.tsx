@@ -15,7 +15,7 @@ export function TransferLinesTable({ lines }: { lines: TransferLineView[] }) {
   return (
     <div className="kr-solid overflow-hidden rounded-xl">
       <table className="w-full text-sm">
-        <thead className="hidden border-b text-left text-xs text-muted-foreground md:table-header-group">
+        <thead className="hidden border-b text-left text-xs text-muted-foreground lg:table-header-group">
           <tr>
             <th className="px-4 py-2.5 font-medium">Producto</th>
             {COLUMNS.map(([key, label]) => (
@@ -29,9 +29,9 @@ export function TransferLinesTable({ lines }: { lines: TransferLineView[] }) {
           {lines.map((line) => (
             <tr
               key={line.id}
-              className="grid grid-cols-4 gap-x-3 gap-y-1 px-4 py-3 md:table-row md:px-0 md:py-0"
+              className="grid grid-cols-4 gap-x-3 gap-y-1 px-4 py-3 lg:table-row lg:px-0 lg:py-0"
             >
-              <td className="col-span-4 min-w-0 md:px-4 md:py-3">
+              <td className="col-span-4 min-w-0 lg:px-4 lg:py-3">
                 <span className="font-mono text-xs font-medium">
                   {line.productCode}
                 </span>
@@ -44,13 +44,13 @@ export function TransferLinesTable({ lines }: { lines: TransferLineView[] }) {
                 <td
                   key={key}
                   className={cn(
-                    "text-right tabular-nums md:px-4 md:py-3",
+                    "text-right tabular-nums lg:px-4 lg:py-3",
                     key === "pendingQuantity" &&
                       line.pendingQuantity !== "0.00" &&
                       "font-medium text-warning",
                   )}
                 >
-                  <span className="block text-xs text-muted-foreground md:hidden">
+                  <span className="block text-xs text-muted-foreground lg:hidden">
                     {label}
                   </span>
                   {formatQuantity(line[key])}

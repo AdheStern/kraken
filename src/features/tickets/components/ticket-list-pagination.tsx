@@ -36,7 +36,7 @@ export function TicketListPagination({ page }: { page: PageFacts }) {
   const isFirst = page.page === 1;
   const isLast = page.page === page.pageCount;
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+    <div className="flex flex-col items-center gap-3 lg:flex-row lg:justify-between">
       <output className="text-sm text-muted-foreground tabular-nums">{`Mostrando ${page.firstIndex}–${page.lastIndex} de ${page.total} tickets`}</output>
       {page.pageCount > 1 && (
         <Pagination className="mx-0 w-auto">
@@ -78,7 +78,7 @@ export function TicketListPagination({ page }: { page: PageFacts }) {
             { scroll: false },
           )
         }
-        className="w-36"
+        className="w-44 shrink-0"
         aria-label="Filas por página"
       />
     </div>

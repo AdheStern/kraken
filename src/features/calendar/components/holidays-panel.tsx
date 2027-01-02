@@ -44,7 +44,7 @@ export function HolidaysPanel({ year, holidays, cities }: Props) {
   return (
     <div className="grid gap-3">
       <form
-        className="kr-surface grid gap-2 rounded-xl p-3 sm:grid-cols-[10rem_minmax(0,1fr)_10rem_auto]"
+        className="kr-surface grid gap-2 rounded-xl p-3 sm:grid-cols-2 lg:grid-cols-[10rem_minmax(0,1fr)_10rem_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           add();

@@ -23,7 +23,7 @@ export function AuditFilters({ filters }: { filters: Filters }) {
   return (
     <form
       action="/admin/auditoria"
-      className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+      className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
     >
       <div className="grid gap-1.5">
         <Label htmlFor="auditoria-entidad">Qué cambió</Label>

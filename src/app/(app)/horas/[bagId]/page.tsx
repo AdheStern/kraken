@@ -122,7 +122,7 @@ async function HourBag({
           </p>
         </div>
         {(canChange || detail.canRename) && (
-          <div className="flex w-full flex-wrap items-center gap-1 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-1 lg:w-auto">
             {detail.canRename && (
               <RenameBagDialog
                 bagId={bag.id}

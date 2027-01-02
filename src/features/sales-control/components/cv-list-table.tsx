@@ -105,7 +105,9 @@ export function CvListTable({ page, sort, query, isFiltered }: Props) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="max-w-64 truncate">{row.title}</TableCell>
+                <TableCell className="max-w-64 truncate" title={row.title}>
+                  {row.title}
+                </TableCell>
                 <TableCell className="max-w-48 truncate text-muted-foreground">
                   {row.customerName}
                 </TableCell>

@@ -21,9 +21,9 @@ colors:
   surface-glass-dark: "oklch(0.25 0.05 262 / 0.6)"
   ink-dark: "oklch(0.955 0.008 255)"
   primary-dark: "oklch(0.7 0.13 252)"
-  success-light: "oklch(0.5 0.13 155)"
-  warning-light: "oklch(0.58 0.14 70)"
-  destructive-light: "oklch(0.55 0.21 27)"
+  success-light: "oklch(0.46 0.12 155)"
+  warning-light: "oklch(0.48 0.11 65)"
+  destructive-light: "oklch(0.5 0.2 27)"
   success-dark: "oklch(0.76 0.14 155)"
   warning-dark: "oklch(0.8 0.14 80)"
   destructive-dark: "oklch(0.7 0.18 24)"
@@ -146,7 +146,7 @@ Azul institucional comprometido, neutros teñidos de azul, tres colores de estad
 - **Coral kraken** (kraken-coral, con -deep, -light y blush): **solo** la mascota. Contorno, ventosas y mejillas.
 
 ### Tertiary
-- **Estados** (success, warning, destructive en claro y oscuro): aprobado y activo, riesgo y vencimiento cercano, rechazo y agotado. Aparecen solo donde cargan significado, siempre con texto además del color.
+- **Estados** (success, warning, destructive en claro y oscuro): aprobado y activo, riesgo y vencimiento cercano, rechazo y agotado. Aparecen solo donde cargan significado, siempre con texto además del color. En claro, su texto sobre su propio tinte (hasta 15 %) cumple 4.5:1.
 
 ### Neutral
 - **Fondo y tinta en claro** (ground-light, ink-light, muted-ink-light, border-light).
@@ -173,7 +173,7 @@ Azul institucional comprometido, neutros teñidos de azul, tres colores de estad
 - **Body** (400, 0.875rem, 1.5): textos de apoyo en `muted-foreground`.
 - **Label** (500, 0.875rem): etiquetas de campo y títulos de panel.
 - **Label small** (400, 0.8125rem): celdas de la grilla y etiquetas de formulario en diálogos.
-- **Caption** (400, 0.6875rem): pistas bajo una cifra (nodos de Inicio) y el "by DIMA" del riel.
+- **Caption** (400, 0.6875rem): pistas bajo una cifra (nodos de Inicio) y el "by DIMA" del riel. Es el tamaño mínimo de un texto; por debajo solo van las iniciales de un avatar.
 
 ### Named Rules
 **The One Wordmark Rule.** Nunito se usa solo para el nombre del producto. Los títulos y el saludo van en Geist.
@@ -182,7 +182,7 @@ Azul institucional comprometido, neutros teñidos de azul, tres colores de estad
 
 El login divide el desktop en 7/5: el campo de marca a la izquierda y la columna de acceso a la derecha; en móvil el campo se reduce a una banda de 42svh y la tarjeta se superpone 56 px.
 
-La app es un riel azul a la izquierda (offcanvas en móvil, con el kraken y el wordmark en la cabecera) y un área de trabajo de **max-w-6xl** con márgenes de 16 px en móvil y 24 px desde `sm`. Cada módulo abre con su título y nodo, filtros y luego el contenedor de trabajo; los bloques se separan 20 px. Inicio abre con una banda azul de 2 columnas (saludo | red de módulos) y debajo dos paneles en grilla de 2.
+La app es un riel azul a la izquierda (offcanvas en móvil, con el kraken y el wordmark en la cabecera) y un área de trabajo de **max-w-6xl** con márgenes de 16 px en móvil y 24 px desde `sm`. Cada módulo abre con su título y nodo, filtros y luego el contenedor de trabajo; los bloques se separan 20 px. En tablet el riel abierto deja unos 560 px: las filas y tablas de varias columnas pasan a su forma completa desde `lg`, no antes. Una grilla de una columna lleva `grid-cols-1` (sin él, un nombre largo ensancha la página) y un título nunca se corta en su propia pantalla. Inicio abre con una banda azul de 2 columnas (saludo | red de módulos) y debajo dos paneles en grilla de 2.
 
 ## Elevation & Depth
 

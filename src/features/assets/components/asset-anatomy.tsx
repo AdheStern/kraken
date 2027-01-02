@@ -38,7 +38,7 @@ export function AssetAnatomy({
         </p>
       </div>
       <div className="rounded-xl border border-foreground/15 bg-muted/40 p-3 shadow-sm">
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
           {slots.map((slot) => (
             <SlotTile key={slot.key} slot={slot} />
           ))}

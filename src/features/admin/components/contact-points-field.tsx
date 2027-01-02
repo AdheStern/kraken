@@ -55,7 +55,7 @@ export function ContactPointsField(props: Props) {
         return (
           <div
             key={row.key}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[auto_9rem_minmax(0,1fr)_auto]"
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 lg:grid-cols-[auto_9rem_minmax(0,1fr)_auto]"
           >
             <Button
               type="button"
@@ -102,7 +102,7 @@ export function ContactPointsField(props: Props) {
                 value={row.value}
                 disabled={readOnly}
                 onChange={(value) => update(row.key, { value })}
-                className="col-span-3 order-last sm:order-none sm:col-span-1"
+                className="col-span-3 order-last lg:order-none lg:col-span-1"
               />
             ) : (
               <Input
@@ -111,7 +111,7 @@ export function ContactPointsField(props: Props) {
                 value={row.value}
                 disabled={readOnly}
                 onChange={(e) => update(row.key, { value: e.target.value })}
-                className="col-span-3 order-last sm:order-none sm:col-span-1"
+                className="col-span-3 order-last lg:order-none lg:col-span-1"
               />
             )}
             {!readOnly && (

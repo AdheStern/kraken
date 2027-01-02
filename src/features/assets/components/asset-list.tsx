@@ -29,16 +29,16 @@ export function AssetList({ assets, search, canOperate }: Props) {
         <li key={asset.id}>
           <Link
             href={`/activos/${asset.id}`}
-            className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
           >
             <span className="w-28 shrink-0 font-mono text-xs tabular-nums">
               {asset.tag}
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">
+            <div className="order-first min-w-0 flex-1 basis-full lg:order-none lg:basis-0">
+              <p className="font-medium break-words">
                 {asset.hostname ?? model(asset)}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="text-xs break-words text-muted-foreground">
                 {[
                   asset.hostname && model(asset),
                   asset.configuration || "Sin piezas registradas",
@@ -53,7 +53,7 @@ export function AssetList({ assets, search, canOperate }: Props) {
             {asset.isDomainJoined === false && (
               <Badge variant="destructive">Fuera de dominio</Badge>
             )}
-            <span className="hidden w-44 truncate text-xs text-muted-foreground sm:block">
+            <span className="hidden w-44 truncate text-xs text-muted-foreground lg:block">
               {asset.placeLabel}
             </span>
             <Badge variant="outline">{ASSET_STATUS_LABELS[asset.status]}</Badge>

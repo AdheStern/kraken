@@ -19,7 +19,7 @@ export function ProductTable({ products, search, onlyToReview }: Props) {
         <li
           key={p.id}
           className={cn(
-            "relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)_8rem_5.5rem_10rem_auto]",
+            "relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-sm lg:grid-cols-[11rem_minmax(0,1fr)_8rem_5.5rem_10rem_auto]",
             !p.isActive && "text-muted-foreground",
           )}
         >
@@ -29,13 +29,13 @@ export function ProductTable({ products, search, onlyToReview }: Props) {
           >
             {p.code}
           </Link>
-          <span className="col-span-2 row-start-2 truncate sm:col-span-1 sm:row-start-auto">
+          <span className="col-span-2 row-start-2 truncate lg:col-span-1 lg:row-start-auto">
             {p.description}
           </span>
-          <span className="hidden truncate text-muted-foreground sm:block">
+          <span className="hidden truncate text-muted-foreground lg:block">
             {p.technology ?? "—"}
           </span>
-          <span className="hidden text-muted-foreground sm:block">
+          <span className="hidden text-muted-foreground lg:block">
             {ITEM_TYPE_LABELS[p.itemType]}
           </span>
           <span className="flex justify-end gap-1.5">
@@ -46,7 +46,7 @@ export function ProductTable({ products, search, onlyToReview }: Props) {
             {!p.isActive && <Tag>De baja</Tag>}
           </span>
           <ChevronRight
-            className="hidden size-4 text-muted-foreground sm:block"
+            className="hidden size-4 text-muted-foreground lg:block"
             aria-hidden="true"
           />
         </li>

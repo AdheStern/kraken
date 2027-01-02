@@ -34,13 +34,16 @@ export function CustomerTicketList({
             className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-muted/40"
           >
             <span className="font-medium tabular-nums">{t.code}</span>
-            <span className="min-w-0 flex-1 truncate">{t.title}</span>
+            {/* POR QUÉ: en pantallas angostas el título baja a su propia línea; junto a las etiquetas quedaba en «Renov…». */}
+            <span className="order-1 w-full break-words lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:truncate">
+              {t.title}
+            </span>
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${PRIORITY_CLASSES[t.priority]}`}
             >
               {PRIORITY_LABELS[t.priority]}
             </span>
-            <span className="w-28 text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground lg:w-28">
               {STATUS_LABELS[t.status]}
             </span>
             {t.awaitsAnswer && (
@@ -48,7 +51,7 @@ export function CustomerTicketList({
                 Espera tu respuesta
               </span>
             )}
-            <span className="w-full text-xs text-muted-foreground sm:w-auto">
+            <span className="order-2 w-full text-xs text-muted-foreground lg:order-none lg:w-auto">
               {t.ownerName ?? "Sin encargado"} · {formatDateTime(t.createdAt)}
               {t.scheduledFor &&
                 !t.closedAt &&

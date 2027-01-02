@@ -31,8 +31,8 @@ export function DocProjectList({ projects, search }: Props) {
             className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{p.name}</p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="font-medium break-words">{p.name}</p>
+              <p className="text-xs text-muted-foreground">
                 {p.customerName} · Encargado: {p.ownerName}
                 {p.technologies.length > 0 && ` · ${p.technologies.join(", ")}`}
               </p>

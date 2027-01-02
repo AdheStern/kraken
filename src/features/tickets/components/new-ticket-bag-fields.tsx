@@ -35,7 +35,7 @@ export function NewTicketBagFields({ form, bags }: Props) {
   const placeholder = !customerId
     ? "Elige primero el cliente"
     : bags.length === 0
-      ? "El cliente no tiene bolsas activas para estas áreas"
+      ? "Sin bolsas para estas áreas"
       : "Sin bolsa por ahora";
   return (
     <>

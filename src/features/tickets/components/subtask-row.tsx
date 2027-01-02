@@ -36,7 +36,7 @@ export function SubtaskRow({
   return (
     <li className="flex flex-col gap-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="min-w-0 flex-1 text-sm font-medium">
+        <span className="min-w-0 flex-1 basis-56 text-sm font-medium break-words">
           {subtask.title}
         </span>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

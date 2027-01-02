@@ -14,8 +14,8 @@ export function MailOverview({ status }: { status: MailStatus }) {
   const { transport } = status;
   const Icon = transport.ready ? CircleCheck : TriangleAlert;
   return (
-    <div className="grid grid-cols-3 gap-3 sm:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-      <div className="kr-surface col-span-3 flex gap-3 rounded-xl p-4 sm:col-span-1">
+    <div className="grid grid-cols-3 gap-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+      <div className="kr-surface col-span-3 flex gap-3 rounded-xl p-4 lg:col-span-1">
         <Icon
           className={cn(
             "mt-0.5 size-5 shrink-0",
@@ -25,7 +25,9 @@ export function MailOverview({ status }: { status: MailStatus }) {
         />
         <div className="min-w-0">
           <p className="font-medium">{transport.name}</p>
-          <p className="text-sm text-muted-foreground">{transport.detail}</p>
+          <p className="text-sm break-words text-muted-foreground">
+            {transport.detail}
+          </p>
         </div>
       </div>
       <Stat

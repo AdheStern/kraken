@@ -59,7 +59,7 @@ export function ContactFiltersBar({ customers, areas, users }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nombre, cargo, correo, teléfono, cliente o municipio"
+          placeholder="Nombre, correo o cliente"
           aria-label="Buscar contacto"
           className="h-9 pl-8"
         />

@@ -46,9 +46,9 @@ export function AssetWarehousesPanel({ warehouses, cities }: Props) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <section
-        className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-[8rem_1fr_12rem_12rem_auto] sm:items-end"
+        className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2 lg:grid-cols-[8rem_1fr_12rem_12rem_auto] sm:items-end"
         aria-label="Nuevo almacén"
       >
         <Input
@@ -106,7 +106,7 @@ export function AssetWarehousesPanel({ warehouses, cities }: Props) {
           >
             <span className="w-28 font-mono text-xs">{w.code}</span>
             <span
-              className={`min-w-0 flex-1 ${w.isActive ? "font-medium" : "text-muted-foreground line-through"}`}
+              className={`min-w-0 flex-1 basis-40 ${w.isActive ? "font-medium" : "text-muted-foreground line-through"}`}
             >
               {w.name}
             </span>

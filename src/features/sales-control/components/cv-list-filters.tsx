@@ -98,7 +98,7 @@ export function CvListFilters({ options }: { options: CvListFilterOptions }) {
         options={options.cities}
         emptyLabel="Todas las ciudades"
         onValueChange={(value) => update("ciudad", value)}
-        className="sm:w-44"
+        className="sm:w-52"
         aria-label="Filtrar por ciudad"
       />
       <OptionSelect
@@ -106,7 +106,7 @@ export function CvListFilters({ options }: { options: CvListFilterOptions }) {
         options={options.areas}
         emptyLabel="Todas las áreas"
         onValueChange={(value) => update("area", value)}
-        className="sm:w-44"
+        className="sm:w-52"
         aria-label="Filtrar por área"
       />
       <OptionSelect

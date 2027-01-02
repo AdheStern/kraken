@@ -22,7 +22,7 @@ export function PosScanner({
   onScan,
   inputRef,
   label = "Escanear serial o código",
-  placeholder = "Escanea el serial o el código",
+  placeholder = "Serial o código",
 }: Props) {
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;

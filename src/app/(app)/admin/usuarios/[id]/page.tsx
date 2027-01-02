@@ -70,11 +70,11 @@ async function User({
           image={user.image}
           className="size-14 text-lg"
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-48">
           <h1 className="text-2xl font-semibold tracking-[-0.02em] break-words">
             {user.name}
           </h1>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="text-sm break-words text-muted-foreground">
             {user.email}
             {!user.isActive && " · Dado de baja: no puede entrar"}
           </p>

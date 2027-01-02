@@ -28,7 +28,7 @@ export function IncidentList({
           key={i.id}
           className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm"
         >
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-64">
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-semibold tabular-nums">{i.code}</span>
               <Link
@@ -47,7 +47,7 @@ export function IncidentList({
                 {PRIORITY_LABELS[i.priority]}
               </Badge>
             </p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {i.areaCodes.join(" / ")}
               {i.technologyName && ` · ${i.technologyName}`} · desde{" "}
               {formatDateTime(i.createdAt)}

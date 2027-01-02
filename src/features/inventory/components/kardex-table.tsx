@@ -30,7 +30,7 @@ export function KardexTable({ entries, canReturn = false }: Props) {
   return (
     <div className="kr-solid overflow-hidden rounded-xl">
       <table className="w-full text-sm">
-        <thead className="hidden border-b text-left text-xs text-muted-foreground md:table-header-group">
+        <thead className="hidden border-b text-left text-xs text-muted-foreground lg:table-header-group">
           <tr>
             <th className="px-4 py-2.5 font-medium">Fecha</th>
             <th className="px-4 py-2.5 font-medium">Movimiento</th>
@@ -49,12 +49,12 @@ export function KardexTable({ entries, canReturn = false }: Props) {
             return (
               <tr
                 key={entry.lineId}
-                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 md:table-row md:px-0 md:py-0"
+                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-3 lg:table-row lg:px-0 lg:py-0"
               >
-                <td className="text-muted-foreground tabular-nums md:px-4 md:py-3 md:whitespace-nowrap">
+                <td className="text-muted-foreground tabular-nums lg:px-4 lg:py-3 lg:whitespace-nowrap">
                   {dateTime.format(new Date(entry.createdAt))}
                 </td>
-                <td className="font-medium max-md:order-3 md:px-4 md:py-3">
+                <td className="font-medium max-lg:order-3 lg:px-4 lg:py-3">
                   {MOVEMENT_KIND_LABELS[entry.movementKind]}
                   {entry.receiptOrigin && (
                     <span className="font-normal text-muted-foreground">
@@ -80,27 +80,27 @@ export function KardexTable({ entries, canReturn = false }: Props) {
                 </td>
                 <td
                   className={cn(
-                    "text-right font-medium tabular-nums max-md:order-2 md:px-4 md:py-3",
+                    "text-right font-medium tabular-nums max-lg:order-2 lg:px-4 lg:py-3",
                     isIn ? "text-success" : "text-foreground",
                   )}
                 >
                   {signed(entry.quantity)}
                 </td>
-                <td className="text-right text-muted-foreground tabular-nums max-md:order-4 md:px-4 md:py-3 md:whitespace-nowrap">
-                  <span className="md:hidden">a </span>
+                <td className="text-right text-muted-foreground tabular-nums max-lg:order-4 lg:px-4 lg:py-3 lg:whitespace-nowrap">
+                  <span className="lg:hidden">a </span>
                   {formatAmount(entry.unitCostUsd)}
                 </td>
-                <td className="text-right tabular-nums max-md:order-5 md:px-4 md:py-3 md:whitespace-nowrap">
-                  <span className="text-muted-foreground md:hidden">
+                <td className="text-right tabular-nums max-lg:order-5 lg:px-4 lg:py-3 lg:whitespace-nowrap">
+                  <span className="text-muted-foreground lg:hidden">
                     saldo{" "}
                   </span>
                   {formatQuantity(entry.balanceQuantity)}
                 </td>
-                <td className="text-right text-muted-foreground tabular-nums max-md:order-6 md:px-4 md:py-3 md:whitespace-nowrap">
-                  <span className="md:hidden">USD </span>
+                <td className="text-right text-muted-foreground tabular-nums max-lg:order-6 lg:px-4 lg:py-3 lg:whitespace-nowrap">
+                  <span className="lg:hidden">USD </span>
                   {formatAmount(entry.balanceValueUsd)}
                 </td>
-                <td className="col-span-2 text-muted-foreground max-md:order-7 md:px-4 md:py-3">
+                <td className="col-span-2 text-muted-foreground max-lg:order-7 lg:px-4 lg:py-3">
                   <Origin entry={entry} />
                   <span className="block text-xs">{entry.actorName}</span>
                 </td>

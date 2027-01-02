@@ -47,7 +47,7 @@ export function ContactRow({
       ? `${c.startedOn ?? "…"} → ${c.endedOn ?? "hoy"}${c.exitReason ? ` · ${c.exitReason}` : ""}`
       : null;
   return (
-    <li className="grid gap-1 px-4 py-2.5">
+    <li className="grid grid-cols-1 gap-1 px-4 py-2.5">
       <div
         className={cn(
           "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm",
@@ -66,9 +66,7 @@ export function ContactRow({
             </Link>
           </p>
           {details && (
-            <p className="break-words text-muted-foreground sm:truncate">
-              {details}
-            </p>
+            <p className="break-words text-muted-foreground">{details}</p>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {c.areaCodes.map((code) => (

@@ -13,7 +13,7 @@ export function SimpleCatalogPanel({ kind, items }: Props) {
   const active = items.filter((i) => i.isActive);
   const inactive = items.filter((i) => !i.isActive);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <NewSimpleCatalogItem kind={kind} />
       {active.length === 0 ? (
         <KrakenEmpty compact title="Este catálogo no tiene registros activos.">

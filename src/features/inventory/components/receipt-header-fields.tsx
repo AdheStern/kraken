@@ -30,7 +30,7 @@ type Props = {
 
 export function ReceiptHeaderFields({ warehouses, value, onChange }: Props) {
   return (
-    <div className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2">
+    <div className="kr-surface grid gap-3 rounded-xl p-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
       <Field label="Almacén" required>
         <OptionSelect
           aria-label="Almacén"

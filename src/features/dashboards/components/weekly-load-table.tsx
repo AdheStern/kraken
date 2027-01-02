@@ -30,8 +30,9 @@ export function WeeklyLoadTable({
         administrador del sistema que asigne el rol Ingeniero con su área.
       </p>
     );
+  // TRAMPA: sin «relative», los textos sr-only (absolutos) se salen del scroll de la tabla y ensanchan la página.
   return (
-    <div className="kr-solid overflow-x-auto rounded-xl">
+    <div className="kr-solid relative overflow-x-auto rounded-xl">
       <table className="w-full min-w-[68rem] table-fixed text-sm">
         <caption className="sr-only">
           Tickets trabajados por día y trabajo abierto de cada ingeniero

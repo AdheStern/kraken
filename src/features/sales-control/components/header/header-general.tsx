@@ -32,7 +32,7 @@ export function HeaderGeneral({ form, options, disabled }: Props) {
           required={!disabled}
           htmlFor="cv-title"
           error={errors.title?.message}
-          className="sm:col-span-2 lg:col-span-3"
+          className="sm:col-span-2 xl:col-span-3"
         >
           <Input id="cv-title" disabled={disabled} {...register("title")} />
         </FormField>

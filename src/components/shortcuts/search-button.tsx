@@ -20,7 +20,7 @@ export function SearchButton() {
     >
       <Search aria-hidden="true" />
       <span className="hidden sm:inline">Buscar</span>
-      <kbd className="hidden rounded border bg-muted px-1 font-mono text-[0.65rem] lg:inline">
+      <kbd className="hidden rounded border bg-muted px-1 font-mono text-[0.6875rem] lg:inline">
         Ctrl K
       </kbd>
     </Button>

@@ -24,7 +24,7 @@ export function StockCostBadge({
       role="img"
       title={title}
       aria-label={title}
-      className={`flex h-5 shrink-0 items-center justify-center rounded px-1 text-[10px] font-semibold ${
+      className={`flex h-5 shrink-0 items-center justify-center rounded px-1 text-[11px] font-semibold ${
         isStockCost
           ? "bg-primary/10 text-primary"
           : "bg-muted text-muted-foreground"

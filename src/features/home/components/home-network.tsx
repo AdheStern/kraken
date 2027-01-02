@@ -30,10 +30,10 @@ export function HomeNetwork({ greeting, subtitle, nodes }: Props) {
   return (
     <section
       aria-label="Resumen"
-      className="kr-panel relative overflow-hidden rounded-xl text-white shadow-[0_24px_60px_-28px_oklch(0.3_0.13_262/0.8)] md:grid md:min-h-72 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"
+      className="kr-panel relative overflow-hidden rounded-xl text-white shadow-[0_24px_60px_-28px_oklch(0.3_0.13_262/0.8)] lg:grid lg:min-h-72 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"
     >
-      <div className="relative z-10 flex flex-col justify-center gap-2 p-6 md:p-8">
-        <h1 className="text-3xl font-semibold tracking-[-0.03em] md:text-4xl">
+      <div className="relative z-10 flex flex-col justify-center gap-2 p-6 lg:p-8">
+        <h1 className="text-3xl font-semibold tracking-[-0.03em] lg:text-4xl">
           {greeting}
         </h1>
         <p className="max-w-sm text-sm text-white/80">{subtitle}</p>
@@ -43,7 +43,7 @@ export function HomeNetwork({ greeting, subtitle, nodes }: Props) {
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="absolute inset-0 hidden size-full md:block"
+          className="absolute inset-0 hidden size-full lg:block"
         >
           {placed.map((node, i) => (
             <g key={node.key}>
@@ -74,7 +74,7 @@ export function HomeNetwork({ greeting, subtitle, nodes }: Props) {
           ))}
         </svg>
         <div
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] border-white/90 bg-(--panel-base) p-2 shadow-[0_0_0_10px_oklch(1_0_0/0.08)] max-md:static max-md:mx-6 max-md:w-fit max-md:translate-0"
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] border-white/90 bg-(--panel-base) p-2 shadow-[0_0_0_10px_oklch(1_0_0/0.08)] max-lg:static max-lg:mx-6 max-lg:w-fit max-lg:translate-0"
           style={{ left: `${CENTER.x}%`, top: `${CENTER.y}%` }}
         >
           <KrakenMark
@@ -82,11 +82,11 @@ export function HomeNetwork({ greeting, subtitle, nodes }: Props) {
             mood={nodes.some((n) => n.isAlert) ? "alert" : "idle"}
           />
         </div>
-        <ul className="grid grid-cols-2 gap-2 p-6 md:contents">
+        <ul className="grid grid-cols-2 gap-2 p-6 lg:contents">
           {placed.map((node, i) => (
             <li
               key={node.key}
-              className="md:absolute md:-translate-x-1/2 md:-translate-y-1/2"
+              className="lg:absolute lg:-translate-x-1/2 lg:-translate-y-1/2"
               style={{ left: `${SLOTS[i].x}%`, top: `${SLOTS[i].y}%` }}
             >
               <Link

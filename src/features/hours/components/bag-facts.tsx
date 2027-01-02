@@ -38,11 +38,11 @@ export function BagFacts({ bag }: { bag: BagSummary }) {
     },
   ];
   return (
-    <dl className="kr-solid grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border/70 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+    <dl className="kr-solid flex flex-wrap gap-px overflow-hidden rounded-xl bg-border/70">
       {facts.map((fact) => (
         <div
           key={fact.label}
-          className="flex flex-col gap-1 bg-(--surface-solid) px-4 py-3"
+          className="flex grow basis-36 flex-col gap-1 bg-(--surface-solid) px-4 py-3"
         >
           <dt className="text-xs text-muted-foreground">{fact.label}</dt>
           <dd

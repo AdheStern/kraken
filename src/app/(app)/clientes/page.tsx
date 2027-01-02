@@ -38,7 +38,7 @@ const VIEWS = [
     key: "grupos",
     label: "Grupos",
     href: "/clientes?vista=grupos",
-    placeholder: "Buscar por grupo o por una de sus empresas",
+    placeholder: "Grupo o una de sus empresas",
   },
   {
     key: "proveedores",

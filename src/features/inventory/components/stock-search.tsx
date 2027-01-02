@@ -22,7 +22,7 @@ export function StockSearch({
           name="q"
           type="search"
           defaultValue={defaultValue}
-          placeholder="Buscar por código, descripción o serial"
+          placeholder="Código, descripción o serial"
           aria-label="Buscar por código, descripción o serial"
           className="h-9 pl-9"
         />

@@ -21,7 +21,7 @@ export function ProjectList({ projects }: { projects: ProjectView[] }) {
           key={p.id}
           className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm"
         >
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-64">
             <p className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/tickets/proyectos/${p.id}`}
@@ -33,7 +33,7 @@ export function ProjectList({ projects }: { projects: ProjectView[] }) {
                 <Badge variant="secondary">Cerrado</Badge>
               )}
             </p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               <span className="font-medium tabular-nums">{p.code}</span> ·{" "}
               {p.customerName} · {p.areaCodes.join(" / ")}
               {(p.startsOn || p.endsOn) &&

@@ -87,7 +87,7 @@ export function DashboardFilterBar({
               label: p.label,
             }))}
             onChange={(v) => update("periodo", v)}
-            className="sm:w-44"
+            className="sm:w-52"
           />
         </>
       )}
@@ -97,7 +97,7 @@ export function DashboardFilterBar({
           value={params.get("area") ?? ALL}
           options={[{ id: ALL, label: "Todas las áreas" }, ...areas]}
           onChange={(v) => update("area", v)}
-          className="sm:w-44"
+          className="col-span-2 sm:w-52"
         />
       )}
       {showCity && cities.length > 1 && (
@@ -106,7 +106,7 @@ export function DashboardFilterBar({
           value={params.get("ciudad") ?? ALL}
           options={[{ id: ALL, label: "Todas las ciudades" }, ...cities]}
           onChange={(v) => update("ciudad", v)}
-          className="sm:w-44"
+          className="col-span-2 sm:w-52"
         />
       )}
       {customers.length > 0 && (
@@ -124,7 +124,7 @@ export function DashboardFilterBar({
           value={params.get("origen") ?? "CLIENTES"}
           options={ORIGINS}
           onChange={(v) => update("origen", v === "CLIENTES" ? "" : v)}
-          className="sm:w-52"
+          className="col-span-2 sm:w-52"
         />
       )}
     </div>

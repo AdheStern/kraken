@@ -5,6 +5,11 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type E2E_USERS, storageFor } from "./users";
 
 const YEAR = String(new Date().getFullYear());
+// TRAMPA: la venta demo más reciente de DIMATEL es de hace 92 días (dev-dashboards-data.ts): de enero a marzo cae en
+// el año anterior.
+const DIMATEL_YEAR = String(
+  new Date(Date.now() - 92 * 86_400_000).getFullYear(),
+);
 
 async function as(
   browser: Browser,
@@ -20,14 +25,16 @@ test("el GG entra al tablero de ventas, ve todas las áreas y exporta a Excel", 
   const page = await as(browser, "gg");
   await page.goto("/tableros");
   await page.waitForURL(/\/tableros\/ventas/);
+  const table = page.locator("table").filter({ hasText: "Participación" });
+  await page.goto(`/tableros/ventas?periodo=${DIMATEL_YEAR}`);
+  await expect(table.getByText("DIMATEL")).toBeVisible();
+
   await page.goto(`/tableros/ventas?periodo=${YEAR}`);
   await expect(
     page.getByRole("heading", { name: "Tablero de ventas" }),
   ).toBeVisible();
   await expect(page.getByText(`Ventas por mes · ${YEAR}`)).toBeVisible();
-  const table = page.locator("table").filter({ hasText: "Participación" });
   await expect(table.getByText("DIMANET")).toBeVisible();
-  await expect(table.getByText("DIMATEL")).toBeVisible();
   await expect(page.getByText(/de la meta de US\$/)).toBeVisible();
 
   const desglose = page.getByRole("navigation", { name: "Desglose" });
